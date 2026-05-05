@@ -1,7 +1,11 @@
+import {router} from "./app/routes/router.tsx";
+import {QueryProvider} from "./app/providers/query-provider.tsx";
+import {RouterProvider} from "react-router-dom";
+
 export default function App() {
   return (
-    <div className="bg-black text-white min-h-screen flex items-center justify-center">
-      <h1 className="text-blue-500 text-4xl">ld-portfolio-ui</h1>
-    </div>
+    <QueryProvider>
+      <RouterProvider router={router} />
+    </QueryProvider>
   );
 }
