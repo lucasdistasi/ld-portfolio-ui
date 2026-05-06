@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "ignoreDeprecations": "6.0", // error TS5101: Option 'baseUrl' is deprecated and will stop functioning in TypeScript 7.0
+    "ignoreDeprecations": "6.0", // FIXME - error TS5101: Option 'baseUrl' is deprecated and will stop functioning in TypeScript 7.0
     "baseUrl": ".",
     "paths": {
       "@/*": [
