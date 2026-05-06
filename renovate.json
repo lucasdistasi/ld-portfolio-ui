@@ -2,5 +2,64 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "enabledManagers": [
+    "npm",
+    "dockerfile"
+  ],
+  "schedule": [
+    "* * * * 5"
+  ],
+  "reviewers": [
+    "lucasdistasi"
+  ],
+  "assignees": [
+    "lucasdistasi"
+  ],
+  "labels": [
+    "dependencies",
+    "renovate",
+    "bot",
+    "automatic"
+  ],
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["patch", "minor"],
+      "excludePackageNames": [
+        "react",
+        "react-dom",
+        "vite",
+        "typescript",
+        "@vitejs/plugin-react"
+      ],
+      "groupName": "safe-non-major-updates"
+    },
+    {
+      "matchPackageNames": [
+        "react",
+        "react-dom"
+      ],
+      "groupName": "react-core"
+    },
+    {
+      "matchPackageNames": [
+        "vite",
+        "@vitejs/plugin-react"
+      ],
+      "groupName": "vite-ecosystem"
+    },
+    {
+      "matchPackageNames": [
+        "typescript",
+        "@types/node",
+        "@types/react",
+        "@types/react-dom"
+      ],
+      "groupName": "typescript-ecosystem"
+    },
+    {
+      "matchDepTypes": ["devDependencies"],
+      "groupName": "dev-dependencies"
+    }
   ]
 }
