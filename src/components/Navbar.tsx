@@ -1,4 +1,5 @@
 import {Button} from "@/shadcn/components/ui/button"
+import {Link} from "react-router-dom"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,19 +12,16 @@ export function Navbar() {
   return (
     <header className="border-b border-zinc-800 bg-zinc-900 text-zinc-100">
       <div className="flex h-16 items-center justify-between px-6">
-
-        {/* Left */}
         <div className="flex items-center gap-4">
           <span className="font-semibold text-lg text-zinc-100">Portfolio</span>
         </div>
 
-        {/* Right */}
         <div className="flex items-center gap-4">
 
-          {/* Home */}
-          <Button variant="ghost" className="text-zinc-100 hover:bg-zinc-800 hover:text-white">Home</Button>
+          <Button variant="ghost" className="text-zinc-100 hover:bg-zinc-800 hover:text-white" asChild>
+            <Link to="/">Home</Link>
+          </Button>
 
-          {/* Crypto */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -34,6 +32,9 @@ export function Navbar() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="bg-zinc-900 border-zinc-800 text-zinc-100">
+              <DropdownMenuItem className="hover:bg-zinc-800 focus:bg-zinc-800 focus:text-white">
+                Cryptos
+              </DropdownMenuItem>
               <DropdownMenuItem className="hover:bg-zinc-800 focus:bg-zinc-800 focus:text-white">
                 Platforms
               </DropdownMenuItem>
@@ -49,7 +50,6 @@ export function Navbar() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Stock */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -61,6 +61,9 @@ export function Navbar() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="bg-zinc-900 border-zinc-800 text-zinc-100">
               <DropdownMenuItem className="hover:bg-zinc-800 focus:bg-zinc-800 focus:text-white">
+                Stocks
+              </DropdownMenuItem>
+              <DropdownMenuItem className="hover:bg-zinc-800 focus:bg-zinc-800 focus:text-white">
                 Brokers
               </DropdownMenuItem>
               <DropdownMenuItem className="hover:bg-zinc-800 focus:bg-zinc-800 focus:text-white">
@@ -69,7 +72,6 @@ export function Navbar() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* Gold */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -80,6 +82,9 @@ export function Navbar() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="bg-zinc-900 border-zinc-800 text-zinc-100">
+              <DropdownMenuItem className="hover:bg-zinc-800 focus:bg-zinc-800 focus:text-white">
+                Items
+              </DropdownMenuItem>
               <DropdownMenuItem className="hover:bg-zinc-800 focus:bg-zinc-800 focus:text-white">
                 Suppliers
               </DropdownMenuItem>
