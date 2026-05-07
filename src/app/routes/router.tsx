@@ -1,8 +1,9 @@
 import { createBrowserRouter } from 'react-router-dom';
+import PortfolioHomePage from "@/modules/portfolio/PortfolioHomePage.tsx";
 
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <div className="text-blue-500 text-4xl">ld-portfolio-ui</div>,
+    element: <PortfolioHomePage/>,
   },
 ]);
