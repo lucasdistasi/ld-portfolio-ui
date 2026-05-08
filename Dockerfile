@@ -1,5 +1,5 @@
 # 1. build stage
-FROM node:24.12.0-alpine AS builder
+FROM node:24.15.0-alpine AS builder
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
 RUN corepack enable && corepack prepare pnpm@10.33.3 --activate
@@ -8,7 +8,7 @@ COPY . .
 RUN pnpm build
 
 # 2. production stage (nginx, non-root)
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.30-alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 # SPA routing fix
