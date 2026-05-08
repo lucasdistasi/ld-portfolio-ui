@@ -1,0 +1,34 @@
+import {Card, CardContent, CardHeader, CardTitle} from "@/shadcn/components/ui/card"
+
+interface FearGreedCardProps {
+  title: string
+  value: number
+}
+
+function getClassification(value: number): { label: string; color: string } {
+  if (value <= 24) return {label: "Extreme Fear", color: "text-red-500"}
+  if (value <= 44) return {label: "Fear", color: "text-orange-400"}
+  if (value <= 55) return {label: "Neutral", color: "text-yellow-400"}
+  if (value <= 74) return {label: "Greed", color: "text-lime-400"}
+  return {label: "Extreme Greed", color: "text-emerald-400"}
+}
+
+export function FearGreedCard({title, value}: FearGreedCardProps) {
+  const {label, color} = getClassification(value)
+
+  return (
+    <Card className="bg-zinc-900 border-zinc-800 text-zinc-100">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm font-medium text-zinc-400 uppercase tracking-wide">
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col items-center justify-center py-6 gap-2">
+        <span className={`text-7xl font-bold tabular-nums ${color}`}>
+          {value}
+        </span>
+        <span className={`text-base font-semibold ${color}`}>{label}</span>
+      </CardContent>
+    </Card>
+  )
+}
