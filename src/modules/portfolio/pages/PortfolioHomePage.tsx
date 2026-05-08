@@ -1,9 +1,9 @@
-import {Navbar} from "@/components/Navbar.tsx"
-import {PortfolioCard} from "@/modules/portfolio/components/PortfolioCard"
-import {BalanceChart} from "@/modules/portfolio/components/BalanceChart.tsx"
-import {FearGreedCard} from "@/modules/portfolio/components/FearGreedCard"
-import {AllocationChart} from "@/modules/portfolio/components/AllocationChart"
-import {LatestTransactions} from "@/modules/portfolio/components/LatestTransactions.tsx";
+import { Navbar } from "@/shared/components/Navbar.tsx";
+import { PortfolioCard } from "@/modules/portfolio/components/PortfolioCard";
+import { BalanceChart } from "@/modules/portfolio/components/BalanceChart.tsx";
+import { FearGreedCard } from "@/modules/portfolio/components/FearGreedCard";
+import { AllocationChart } from "@/modules/portfolio/components/AllocationChart";
+import { LatestTransactions } from "@/modules/portfolio/components/LatestTransactions.tsx";
 
 const PORTFOLIO_CARDS = [
   {
@@ -14,13 +14,13 @@ const PORTFOLIO_CARDS = [
   },
   {
     title: "Crypto",
-    currentBalance: 18200.40,
+    currentBalance: 18200.4,
     percentageChange24h: -1.12,
-    netChange24h: -206.50,
+    netChange24h: -206.5,
   },
   {
     title: "Stocks",
-    currentBalance: 15800.00,
+    currentBalance: 15800.0,
     percentageChange24h: 0.87,
     netChange24h: 136.46,
   },
@@ -28,15 +28,14 @@ const PORTFOLIO_CARDS = [
     title: "Gold",
     currentBalance: 8350.35,
     percentageChange24h: 3.21,
-    netChange24h: 259.20,
+    netChange24h: 259.2,
   },
-]
+];
 
 const PortfolioHomePage = () => {
-
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <Navbar/>
+      <Navbar />
       <main className="mx-auto max-w-11/12 px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {PORTFOLIO_CARDS.map((card) => (
@@ -45,23 +44,23 @@ const PortfolioHomePage = () => {
         </div>
 
         <div className="mt-6">
-          <BalanceChart/>
+          <BalanceChart />
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <AllocationChart/>
+          <AllocationChart />
           <div className="flex flex-col gap-6">
-            <FearGreedCard title="Crypto Fear & Greed Index" value={28}/>
-            <FearGreedCard title="Stocks Fear & Greed Index" value={61}/>
+            <FearGreedCard title="Crypto Fear & Greed Index" value={28} />
+            <FearGreedCard title="Stocks Fear & Greed Index" value={61} />
           </div>
         </div>
 
         <div className="mt-6">
-          <LatestTransactions/>
+          <LatestTransactions />
         </div>
       </main>
     </div>
-  )
-}
+  );
+};
 
-export default PortfolioHomePage
+export default PortfolioHomePage;

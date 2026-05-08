@@ -1,12 +1,12 @@
-import {Button} from "@/shadcn/components/ui/button"
-import {Link} from "react-router-dom"
+import { Button } from "@/shadcn/components/ui/button";
+import { Link } from "react-router-dom";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/shadcn/components/ui/dropdown-menu"
-import {ChevronDown} from "lucide-react"
+} from "@/shadcn/components/ui/dropdown-menu";
+import { ChevronDown } from "lucide-react";
 
 export function Navbar() {
   return (
@@ -17,8 +17,11 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-4">
-
-          <Button variant="ghost" className="text-zinc-100 hover:bg-zinc-800 hover:text-white" asChild>
+          <Button
+            variant="ghost"
+            className="text-zinc-100 hover:bg-zinc-800 hover:text-white"
+            asChild
+          >
             <Link to="/">Home</Link>
           </Button>
 
@@ -28,10 +31,13 @@ export function Navbar() {
                 variant="ghost"
                 className="flex items-center gap-1 text-zinc-100 hover:bg-zinc-800 hover:text-white"
               >
-                Crypto <ChevronDown className="h-4 w-4 opacity-60"/>
+                Crypto <ChevronDown className="h-4 w-4 opacity-60" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="bg-zinc-900 border-zinc-800 text-zinc-100">
+            <DropdownMenuContent
+              align="start"
+              className="bg-zinc-900 border-zinc-800 text-zinc-100"
+            >
               <DropdownMenuItem className="hover:bg-zinc-800 focus:bg-zinc-800 focus:text-white">
                 Cryptos
               </DropdownMenuItem>
@@ -56,10 +62,13 @@ export function Navbar() {
                 variant="ghost"
                 className="flex items-center gap-1 text-zinc-100 hover:bg-zinc-800 hover:text-white"
               >
-                Stock <ChevronDown className="h-4 w-4 opacity-60"/>
+                Stock <ChevronDown className="h-4 w-4 opacity-60" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="bg-zinc-900 border-zinc-800 text-zinc-100">
+            <DropdownMenuContent
+              align="start"
+              className="bg-zinc-900 border-zinc-800 text-zinc-100"
+            >
               <DropdownMenuItem className="hover:bg-zinc-800 focus:bg-zinc-800 focus:text-white">
                 Stocks
               </DropdownMenuItem>
@@ -78,10 +87,13 @@ export function Navbar() {
                 variant="ghost"
                 className="flex items-center gap-1 text-zinc-100 hover:bg-zinc-800 hover:text-white"
               >
-                Gold <ChevronDown className="h-4 w-4 opacity-60"/>
+                Gold <ChevronDown className="h-4 w-4 opacity-60" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="bg-zinc-900 border-zinc-800 text-zinc-100">
+            <DropdownMenuContent
+              align="start"
+              className="bg-zinc-900 border-zinc-800 text-zinc-100"
+            >
               <DropdownMenuItem className="hover:bg-zinc-800 focus:bg-zinc-800 focus:text-white">
                 Items
               </DropdownMenuItem>
@@ -96,5 +108,5 @@ export function Navbar() {
         </div>
       </div>
     </header>
-  )
+  );
 }
