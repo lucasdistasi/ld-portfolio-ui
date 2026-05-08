@@ -1,27 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ],
-  "enabledManagers": [
-    "npm",
-    "dockerfile"
-  ],
-  "schedule": [
-    "* * * * 5"
-  ],
-  "reviewers": [
-    "lucasdistasi"
-  ],
-  "assignees": [
-    "lucasdistasi"
-  ],
-  "labels": [
-    "dependencies",
-    "renovate",
-    "bot",
-    "automatic"
-  ],
+  "extends": ["config:recommended"],
+  "enabledManagers": ["npm", "dockerfile"],
+  "minimumReleaseAge": "7 days",
+  "schedule": ["* 20-23 * * 2,5"],
+  "reviewers": ["lucasdistasi"],
+  "assignees": ["lucasdistasi"],
+  "labels": ["dependencies", "renovate", "bot", "automatic"],
   "packageRules": [
     {
       "matchUpdateTypes": ["patch", "minor"],
@@ -35,17 +20,11 @@
       "groupName": "safe-non-major-updates"
     },
     {
-      "matchPackageNames": [
-        "react",
-        "react-dom"
-      ],
+      "matchPackageNames": ["react", "react-dom"],
       "groupName": "react-core"
     },
     {
-      "matchPackageNames": [
-        "vite",
-        "@vitejs/plugin-react"
-      ],
+      "matchPackageNames": ["vite", "@vitejs/plugin-react"],
       "groupName": "vite-ecosystem"
     },
     {
