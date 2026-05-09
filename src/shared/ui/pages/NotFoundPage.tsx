@@ -4,10 +4,10 @@ import { Button } from "@/shadcn/components/ui/button";
 
 export default function NotFoundPage() {
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center gap-6">
+    <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-6">
       <p className="text-8xl font-bold text-violet-500">404</p>
-      <h1 className="text-2xl font-semibold text-zinc-100">Page Not Found</h1>
-      <p className="text-zinc-400 text-sm">
+      <h1 className="text-2xl font-semibold text-foreground">Page Not Found</h1>
+      <p className="text-muted-foreground text-sm">
         The page you're looking for doesn't exist or has been moved.
       </p>
       <Button

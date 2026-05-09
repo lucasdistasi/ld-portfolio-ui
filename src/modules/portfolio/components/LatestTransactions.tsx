@@ -1,4 +1,9 @@
-import {Card, CardContent, CardHeader, CardTitle} from "@/shadcn/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shadcn/components/ui/card";
 import {
   Table,
   TableBody,
@@ -6,19 +11,19 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/shadcn/components/ui/table"
+} from "@/shadcn/components/ui/table";
 
-type TransactionType = "Buy" | "Sell"
+type TransactionType = "Buy" | "Sell";
 
 interface Transaction {
-  id: number
-  date: string
-  asset: string
-  category: "Crypto" | "Stock" | "Gold"
-  type: TransactionType
-  quantity: number
-  price: number
-  total: number
+  id: number;
+  date: string;
+  asset: string;
+  category: "Crypto" | "Stock" | "Gold";
+  type: TransactionType;
+  quantity: number;
+  price: number;
+  total: number;
 }
 
 const MOCK_TRANSACTIONS: Transaction[] = [
@@ -29,8 +34,8 @@ const MOCK_TRANSACTIONS: Transaction[] = [
     category: "Crypto",
     type: "Buy",
     quantity: 0.25,
-    price: 62400.00,
-    total: 15600.00
+    price: 62400.0,
+    total: 15600.0,
   },
   {
     id: 2,
@@ -39,8 +44,8 @@ const MOCK_TRANSACTIONS: Transaction[] = [
     category: "Stock",
     type: "Sell",
     quantity: 10,
-    price: 189.50,
-    total: 1895.00
+    price: 189.5,
+    total: 1895.0,
   },
   {
     id: 3,
@@ -49,8 +54,8 @@ const MOCK_TRANSACTIONS: Transaction[] = [
     category: "Crypto",
     type: "Buy",
     quantity: 1.5,
-    price: 3120.00,
-    total: 4680.00
+    price: 3120.0,
+    total: 4680.0,
   },
   {
     id: 4,
@@ -59,8 +64,8 @@ const MOCK_TRANSACTIONS: Transaction[] = [
     category: "Gold",
     type: "Buy",
     quantity: 2,
-    price: 2340.50,
-    total: 4681.00
+    price: 2340.5,
+    total: 4681.0,
   },
   {
     id: 5,
@@ -69,8 +74,8 @@ const MOCK_TRANSACTIONS: Transaction[] = [
     category: "Stock",
     type: "Buy",
     quantity: 5,
-    price: 875.20,
-    total: 4376.00
+    price: 875.2,
+    total: 4376.0,
   },
   {
     id: 6,
@@ -79,8 +84,8 @@ const MOCK_TRANSACTIONS: Transaction[] = [
     category: "Crypto",
     type: "Sell",
     quantity: 12,
-    price: 148.30,
-    total: 1779.60
+    price: 148.3,
+    total: 1779.6,
   },
   {
     id: 7,
@@ -89,8 +94,8 @@ const MOCK_TRANSACTIONS: Transaction[] = [
     category: "Stock",
     type: "Buy",
     quantity: 3,
-    price: 415.80,
-    total: 1247.40
+    price: 415.8,
+    total: 1247.4,
   },
   {
     id: 8,
@@ -99,8 +104,8 @@ const MOCK_TRANSACTIONS: Transaction[] = [
     category: "Gold",
     type: "Sell",
     quantity: 1,
-    price: 2310.00,
-    total: 2310.00
+    price: 2310.0,
+    total: 2310.0,
   },
   {
     id: 9,
@@ -110,7 +115,7 @@ const MOCK_TRANSACTIONS: Transaction[] = [
     type: "Buy",
     quantity: 500,
     price: 0.45,
-    total: 225.00
+    total: 225.0,
   },
   {
     id: 10,
@@ -119,62 +124,85 @@ const MOCK_TRANSACTIONS: Transaction[] = [
     category: "Stock",
     type: "Sell",
     quantity: 4,
-    price: 172.60,
-    total: 690.40
+    price: 172.6,
+    total: 690.4,
   },
-]
+];
 
 const CATEGORY_COLORS: Record<Transaction["category"], string> = {
   Crypto: "text-violet-400",
   Stock: "text-blue-400",
   Gold: "text-amber-400",
-}
+};
 
 const TYPE_STYLES: Record<TransactionType, string> = {
   Buy: "bg-emerald-900/40 text-emerald-400 border border-emerald-700/50",
   Sell: "bg-red-900/40 text-red-400 border border-red-700/50",
-}
+};
 
 export function LatestTransactions() {
   return (
-    <Card className="bg-zinc-900 border-zinc-800 text-zinc-100">
+    <Card className="bg-card border-border text-card-foreground">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base font-semibold text-zinc-100">
+        <CardTitle className="text-base font-semibold text-foreground">
           Latest Transactions
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
         <Table>
           <TableHeader>
-            <TableRow className="border-zinc-800 hover:bg-transparent">
-              <TableHead className="text-zinc-400">Date</TableHead>
-              <TableHead className="text-zinc-400">Asset</TableHead>
-              <TableHead className="text-zinc-400">Category</TableHead>
-              <TableHead className="text-zinc-400">Type</TableHead>
-              <TableHead className="text-zinc-400 text-right">Quantity</TableHead>
-              <TableHead className="text-zinc-400 text-right">Price</TableHead>
-              <TableHead className="text-zinc-400 text-right">Total</TableHead>
+            <TableRow className="border-border hover:bg-transparent">
+              <TableHead className="text-muted-foreground">Date</TableHead>
+              <TableHead className="text-muted-foreground">Asset</TableHead>
+              <TableHead className="text-muted-foreground">Category</TableHead>
+              <TableHead className="text-muted-foreground">Type</TableHead>
+              <TableHead className="text-muted-foreground text-right">
+                Quantity
+              </TableHead>
+              <TableHead className="text-muted-foreground text-right">
+                Price
+              </TableHead>
+              <TableHead className="text-muted-foreground text-right">
+                Total
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {MOCK_TRANSACTIONS.map((tx) => (
-              <TableRow key={tx.id} className="border-zinc-800 hover:bg-zinc-800/50">
-                <TableCell className="text-zinc-400 text-sm">{tx.date}</TableCell>
+              <TableRow
+                key={tx.id}
+                className="border-border hover:bg-accent/50"
+              >
+                <TableCell className="text-muted-foreground text-sm">
+                  {tx.date}
+                </TableCell>
                 <TableCell className="font-medium">{tx.asset}</TableCell>
-                <TableCell className={`text-sm font-medium ${CATEGORY_COLORS[tx.category]}`}>
+                <TableCell
+                  className={`text-sm font-medium ${CATEGORY_COLORS[tx.category]}`}
+                >
                   {tx.category}
                 </TableCell>
                 <TableCell>
-                  <span className={`px-2 py-0.5 rounded text-xs font-semibold ${TYPE_STYLES[tx.type]}`}>
+                  <span
+                    className={`px-2 py-0.5 rounded text-xs font-semibold ${TYPE_STYLES[tx.type]}`}
+                  >
                     {tx.type}
                   </span>
                 </TableCell>
-                <TableCell className="text-right text-zinc-300">{tx.quantity}</TableCell>
-                <TableCell className="text-right text-zinc-300">
-                  ${tx.price.toLocaleString("en-US", {minimumFractionDigits: 2})}
+                <TableCell className="text-right text-foreground/80">
+                  {tx.quantity}
+                </TableCell>
+                <TableCell className="text-right text-foreground/80">
+                  $
+                  {tx.price.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                  })}
                 </TableCell>
                 <TableCell className="text-right font-semibold">
-                  ${tx.total.toLocaleString("en-US", {minimumFractionDigits: 2})}
+                  $
+                  {tx.total.toLocaleString("en-US", {
+                    minimumFractionDigits: 2,
+                  })}
                 </TableCell>
               </TableRow>
             ))}
@@ -182,5 +210,5 @@ export function LatestTransactions() {
         </Table>
       </CardContent>
     </Card>
-  )
+  );
 }
