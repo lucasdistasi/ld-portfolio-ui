@@ -15,8 +15,15 @@ import {
 } from "@/shadcn/components/ui/card";
 import { Button } from "@/shadcn/components/ui/button";
 import { ChartContainer } from "@/shadcn/components/ui/chart";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shadcn/components/ui/select";
 
-type RangeKey = "1D" | "3D" | "1W";
+type RangeKey = "1D" | "3D" | "1W" | "1M" | "3M" | "6M" | "1Y" | "ALL";
 
 interface DataPoint {
   label: string;
@@ -50,6 +57,77 @@ const MOCK_DATA: Record<RangeKey, DataPoint[]> = {
     { label: "Sat", balance: 38100 },
     { label: "Sun", balance: 42350 },
   ],
+  "1M": [
+    { label: "Apr 9", balance: 33000 },
+    { label: "Apr 13", balance: 48500 },
+    { label: "Apr 17", balance: 29800 },
+    { label: "Apr 21", balance: 61200 },
+    { label: "Apr 25", balance: 38700 },
+    { label: "Apr 29", balance: 54100 },
+    { label: "May 3", balance: 31500 },
+    { label: "May 7", balance: 42350 },
+  ],
+  "3M": [
+    { label: "Feb", balance: 28000 },
+    { label: "Feb W2", balance: 44000 },
+    { label: "Feb W3", balance: 32000 },
+    { label: "Feb W4", balance: 51000 },
+    { label: "Mar W1", balance: 38000 },
+    { label: "Mar W2", balance: 62000 },
+    { label: "Mar W3", balance: 29000 },
+    { label: "Mar W4", balance: 55000 },
+    { label: "Apr W1", balance: 36000 },
+    { label: "Apr W2", balance: 47000 },
+    { label: "Apr W3", balance: 31000 },
+    { label: "May", balance: 42350 },
+  ],
+  "6M": [
+    { label: "Nov", balance: 21000 },
+    { label: "Dec", balance: 35000 },
+    { label: "Jan", balance: 28000 },
+    { label: "Feb", balance: 48000 },
+    { label: "Mar", balance: 39000 },
+    { label: "Apr", balance: 61000 },
+    { label: "May", balance: 42350 },
+  ],
+  "1Y": [
+    { label: "May 25", balance: 15000 },
+    { label: "Jun 25", balance: 22000 },
+    { label: "Jul 25", balance: 18000 },
+    { label: "Aug 25", balance: 31000 },
+    { label: "Sep 25", balance: 25000 },
+    { label: "Oct 25", balance: 42000 },
+    { label: "Nov 25", balance: 33000 },
+    { label: "Dec 25", balance: 51000 },
+    { label: "Jan 26", balance: 38000 },
+    { label: "Feb 26", balance: 56000 },
+    { label: "Mar 26", balance: 41000 },
+    { label: "Apr 26", balance: 63000 },
+    { label: "May 26", balance: 42350 },
+  ],
+  ALL: [
+    { label: "2021", balance: 5000 },
+    { label: "Q2 21", balance: 18000 },
+    { label: "Q3 21", balance: 11000 },
+    { label: "Q4 21", balance: 34000 },
+    { label: "2022", balance: 22000 },
+    { label: "Q2 22", balance: 9000 },
+    { label: "Q3 22", balance: 14000 },
+    { label: "Q4 22", balance: 8000 },
+    { label: "2023", balance: 19000 },
+    { label: "Q2 23", balance: 31000 },
+    { label: "Q3 23", balance: 24000 },
+    { label: "Q4 23", balance: 45000 },
+    { label: "2024", balance: 38000 },
+    { label: "Q2 24", balance: 57000 },
+    { label: "Q3 24", balance: 43000 },
+    { label: "Q4 24", balance: 61000 },
+    { label: "2025", balance: 48000 },
+    { label: "Q2 25", balance: 35000 },
+    { label: "Q3 25", balance: 52000 },
+    { label: "Q4 25", balance: 67000 },
+    { label: "2026", balance: 42350 },
+  ],
 };
 
 interface CustomTooltipProps {
@@ -78,9 +156,14 @@ const RANGE_LABELS: Record<RangeKey, string> = {
   "1D": "Balance — Last 24 Hours",
   "3D": "Balance — Last 3 Days",
   "1W": "Balance — Last Week",
+  "1M": "Balance — Last Month",
+  "3M": "Balance — Last 3 Months",
+  "6M": "Balance — Last 6 Months",
+  "1Y": "Balance — Last Year",
+  ALL: "Balance — All Time",
 };
 
-const RANGES: RangeKey[] = ["1D", "3D", "1W"];
+const RANGES: RangeKey[] = ["1D", "3D", "1W", "1M", "3M", "6M", "1Y", "ALL"];
 
 const chartConfig = {
   balance: {
@@ -100,7 +183,27 @@ export function BalanceChart() {
           {RANGE_LABELS[range]}
         </CardTitle>
 
-        <div className="flex gap-2">
+        {/* Low res combobox */}
+        <div className="md:hidden">
+          <Select
+            value={range}
+            onValueChange={(value) => setRange(value as RangeKey)}
+          >
+            <SelectTrigger className="w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {RANGES.map((rangeKey) => (
+                <SelectItem key={rangeKey} value={rangeKey}>
+                  {RANGE_LABELS[rangeKey].replace("Balance — ", "")}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Desktop: buttons */}
+        <div className="hidden md:flex gap-2">
           {RANGES.map((r) => (
             <Button
               key={r}
