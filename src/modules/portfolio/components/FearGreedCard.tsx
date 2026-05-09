@@ -1,25 +1,30 @@
-import {Card, CardContent, CardHeader, CardTitle} from "@/shadcn/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/shadcn/components/ui/card";
 
 interface FearGreedCardProps {
-  title: string
-  value: number
+  title: string;
+  value: number;
 }
 
 function getClassification(value: number): { label: string; color: string } {
-  if (value <= 24) return {label: "Extreme Fear", color: "text-red-500"}
-  if (value <= 44) return {label: "Fear", color: "text-orange-400"}
-  if (value <= 55) return {label: "Neutral", color: "text-yellow-400"}
-  if (value <= 74) return {label: "Greed", color: "text-lime-400"}
-  return {label: "Extreme Greed", color: "text-emerald-400"}
+  if (value <= 24) return { label: "Extreme Fear", color: "text-red-500" };
+  if (value <= 44) return { label: "Fear", color: "text-orange-400" };
+  if (value <= 55) return { label: "Neutral", color: "text-yellow-400" };
+  if (value <= 74) return { label: "Greed", color: "text-lime-400" };
+  return { label: "Extreme Greed", color: "text-emerald-400" };
 }
 
-export function FearGreedCard({title, value}: FearGreedCardProps) {
-  const {label, color} = getClassification(value)
+export function FearGreedCard({ title, value }: FearGreedCardProps) {
+  const { label, color } = getClassification(value);
 
   return (
-    <Card className="bg-zinc-900 border-zinc-800 text-zinc-100">
+    <Card className="bg-card border-border text-card-foreground">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-zinc-400 uppercase tracking-wide">
+        <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
           {title}
         </CardTitle>
       </CardHeader>
@@ -30,5 +35,5 @@ export function FearGreedCard({title, value}: FearGreedCardProps) {
         <span className={`text-base font-semibold ${color}`}>{label}</span>
       </CardContent>
     </Card>
-  )
+  );
 }
