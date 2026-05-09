@@ -37,7 +37,7 @@ const PortfolioHomePage = () => {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <Navbar />
-      <main className="mx-auto w-full max-w-11/12 flex-1 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="w-full max-w-[95%] mx-auto flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {PORTFOLIO_CARDS.map((card) => (
             <PortfolioCard key={card.title} {...card} />
