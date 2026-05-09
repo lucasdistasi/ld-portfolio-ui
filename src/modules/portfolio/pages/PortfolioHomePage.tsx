@@ -1,4 +1,5 @@
 import { Navbar } from "@/shared/components/Navbar.tsx";
+import { Footer } from "@/shared/components/Footer.tsx";
 import { PortfolioCard } from "@/modules/portfolio/components/PortfolioCard";
 import { BalanceChart } from "@/modules/portfolio/components/BalanceChart.tsx";
 import { FearGreedCard } from "@/modules/portfolio/components/FearGreedCard";
@@ -34,9 +35,9 @@ const PORTFOLIO_CARDS = [
 
 const PortfolioHomePage = () => {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
       <Navbar />
-      <main className="mx-auto max-w-11/12 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-11/12 flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {PORTFOLIO_CARDS.map((card) => (
             <PortfolioCard key={card.title} {...card} />
@@ -59,6 +60,7 @@ const PortfolioHomePage = () => {
           <LatestTransactions />
         </div>
       </main>
+      <Footer />
     </div>
   );
 };
