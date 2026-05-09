@@ -43,7 +43,7 @@ export function AllocationChart() {
           Portfolio Allocation
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-row items-center gap-4 py-4 px-6">
+      <CardContent className="flex flex-row items-center justify-center gap-4 py-4 px-6">
         <ChartContainer config={chartConfig} className="h-64 w-64 shrink-0">
           <PieChart>
             <Pie
@@ -60,7 +60,7 @@ export function AllocationChart() {
           </PieChart>
         </ChartContainer>
 
-        <div className="flex flex-col gap-4">
+        <div className="hidden min-[500px]:flex flex-col gap-4">
           {ALLOCATION_DATA.map((entry) => (
             <div key={entry.name} className="flex items-center gap-3">
               <span
