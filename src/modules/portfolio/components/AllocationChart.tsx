@@ -1,22 +1,22 @@
-import { PieChart, Pie, Tooltip } from "recharts";
+import { PieChart, Pie, Tooltip } from 'recharts';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@/shadcn/components/ui/card";
-import { ChartContainer } from "@/shadcn/components/ui/chart";
+} from '@/shadcn/components/ui/card';
+import { ChartContainer } from '@/shadcn/components/ui/chart';
 
 const ALLOCATION_DATA = [
-  { name: "Crypto", value: 43, color: "#a78bfa", fill: "#a78bfa" },
-  { name: "Stocks", value: 37, color: "#60a5fa", fill: "#60a5fa" },
-  { name: "Gold", value: 20, color: "#fbbf24", fill: "#fbbf24" },
+  { name: 'Crypto', value: 43, color: '#a78bfa', fill: '#a78bfa' },
+  { name: 'Stocks', value: 37, color: '#60a5fa', fill: '#60a5fa' },
+  { name: 'Gold', value: 20, color: '#fbbf24', fill: '#fbbf24' },
 ];
 
 const chartConfig = {
-  Crypto: { label: "Crypto", color: "#a78bfa" },
-  Stocks: { label: "Stocks", color: "#60a5fa" },
-  Gold: { label: "Gold", color: "#fbbf24" },
+  Crypto: { label: 'Crypto', color: '#a78bfa' },
+  Stocks: { label: 'Stocks', color: '#60a5fa' },
+  Gold: { label: 'Gold', color: '#fbbf24' },
 };
 
 interface CustomTooltipProps {

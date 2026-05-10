@@ -1,6 +1,6 @@
-import { useTheme } from "@/shared/hooks/useTheme";
-import DarkButton from "./DarkButton";
-import LightButton from "./LightButton";
+import { useTheme } from '@/shared/hooks/useTheme';
+import DarkButton from './DarkButton';
+import LightButton from './LightButton';
 
 export function DarkModeToggle() {
   const { isDark, toggle } = useTheme();
