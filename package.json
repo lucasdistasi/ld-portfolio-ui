@@ -7,8 +7,12 @@
     "prepare": "husky",
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "preview": "vite preview",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "check": "eslint . && prettier --check .",
+    "fix": "eslint . --fix && prettier --write ."
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [
