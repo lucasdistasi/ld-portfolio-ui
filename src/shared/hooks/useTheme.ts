@@ -1,26 +1,25 @@
-import { useEffect, useState } from 'react';
+import { create } from 'zustand';
 
-type Theme = 'dark' | 'light';
-
-export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const stored = localStorage.getItem('color-theme') as Theme | null;
-    return stored === 'light' ? 'light' : 'dark';
-  });
-
-  useEffect(() => {
-    const root = document.documentElement;
-
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-
-    localStorage.setItem('color-theme', theme);
-  }, [theme]);
-
-  const toggle = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-
-  return { theme, toggle, isDark: theme === 'dark' };
+interface ThemeState {
+  isDark: boolean;
+  toggle: () => void;
 }
+
+function applyTheme(isDark: boolean) {
+  document.documentElement.classList.toggle('dark', isDark);
+  localStorage.setItem('color-theme', isDark ? 'dark' : 'light');
+}
+
+const initialIsDark = localStorage.getItem('color-theme') !== 'light';
+
+export const useTheme = create<ThemeState>()((set) => ({
+  isDark: initialIsDark,
+
+  toggle: () =>
+    set((themeState) => {
+      const next = !themeState.isDark;
+      applyTheme(next);
+
+      return { isDark: next };
+    }),
+}));
