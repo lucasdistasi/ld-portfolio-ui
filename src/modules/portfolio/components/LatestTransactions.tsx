@@ -149,7 +149,7 @@ export function LatestTransactions() {
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
-        <Table>
+        <Table className="[&_th:first-child]:pl-6 [&_th:last-child]:pr-6 [&_td:first-child]:pl-6 [&_td:last-child]:pr-6">
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
               <TableHead className="text-muted-foreground">Date</TableHead>

@@ -4,6 +4,7 @@ import { PortfolioCard } from "@/modules/portfolio/components/PortfolioCard";
 import { BalanceChart } from "@/modules/portfolio/components/BalanceChart.tsx";
 import { FearGreedCard } from "@/modules/portfolio/components/FearGreedCard";
 import { AllocationChart } from "@/modules/portfolio/components/AllocationChart";
+import { TopAssetsChart } from "@/modules/portfolio/components/TopAssetsChart";
 import { LatestTransactions } from "@/modules/portfolio/components/LatestTransactions.tsx";
 
 const PORTFOLIO_CARDS = [
@@ -48,9 +49,10 @@ const PortfolioHomePage = () => {
           <BalanceChart />
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 2xl:grid-cols-3">
           <AllocationChart />
-          <div className="flex flex-col gap-6">
+          <TopAssetsChart />
+          <div className="flex flex-col gap-6 md:grid md:grid-cols-2 2xl:flex 2xl:flex-col">
             <FearGreedCard title="Crypto Fear & Greed Index" value={28} />
             <FearGreedCard title="Stocks Fear & Greed Index" value={61} />
           </div>
