@@ -8,12 +8,7 @@ import eslintConfigPrettier from 'eslint-config-prettier';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
-  globalIgnores([
-    'dist',
-    'node_modules',
-    'postcss.config.js',
-    'src/shadcn/**/*',
-  ]),
+  globalIgnores(['dist', 'node_modules', 'src/shadcn/**/*']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
