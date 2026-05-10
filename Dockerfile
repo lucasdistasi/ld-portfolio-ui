@@ -2,7 +2,7 @@
 FROM node:24.15.0-alpine AS builder
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
-RUN corepack enable && corepack prepare pnpm@10.33.3 --activate
+RUN corepack enable
 RUN pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm build
