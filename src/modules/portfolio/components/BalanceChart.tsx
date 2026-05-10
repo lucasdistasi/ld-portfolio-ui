@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 import {
   CartesianGrid,
   Area,
@@ -6,24 +6,24 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-} from "recharts";
+} from 'recharts';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@/shadcn/components/ui/card";
-import { Button } from "@/shadcn/components/ui/button";
-import { ChartContainer } from "@/shadcn/components/ui/chart";
+} from '@/shadcn/components/ui/card';
+import { Button } from '@/shadcn/components/ui/button';
+import { ChartContainer } from '@/shadcn/components/ui/chart';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shadcn/components/ui/select";
+} from '@/shadcn/components/ui/select';
 
-type RangeKey = "1D" | "3D" | "1W" | "1M" | "3M" | "6M" | "1Y" | "ALL";
+type RangeKey = '1D' | '3D' | '1W' | '1M' | '3M' | '6M' | '1Y' | 'ALL';
 
 interface DataPoint {
   label: string;
@@ -31,102 +31,102 @@ interface DataPoint {
 }
 
 const MOCK_DATA: Record<RangeKey, DataPoint[]> = {
-  "1D": [
-    { label: "00:00", balance: 38400 },
-    { label: "04:00", balance: 44200 },
-    { label: "08:00", balance: 39800 },
-    { label: "12:00", balance: 47500 },
-    { label: "16:00", balance: 35100 },
-    { label: "20:00", balance: 51200 },
-    { label: "23:59", balance: 42350 },
+  '1D': [
+    { label: '00:00', balance: 38400 },
+    { label: '04:00', balance: 44200 },
+    { label: '08:00', balance: 39800 },
+    { label: '12:00', balance: 47500 },
+    { label: '16:00', balance: 35100 },
+    { label: '20:00', balance: 51200 },
+    { label: '23:59', balance: 42350 },
   ],
-  "3D": [
-    { label: "Day 1 AM", balance: 52000 },
-    { label: "Day 1 PM", balance: 34500 },
-    { label: "Day 2 AM", balance: 61200 },
-    { label: "Day 2 PM", balance: 29800 },
-    { label: "Day 3 AM", balance: 55400 },
-    { label: "Day 3 PM", balance: 42350 },
+  '3D': [
+    { label: 'Day 1 AM', balance: 52000 },
+    { label: 'Day 1 PM', balance: 34500 },
+    { label: 'Day 2 AM', balance: 61200 },
+    { label: 'Day 2 PM', balance: 29800 },
+    { label: 'Day 3 AM', balance: 55400 },
+    { label: 'Day 3 PM', balance: 42350 },
   ],
-  "1W": [
-    { label: "Mon", balance: 55000 },
-    { label: "Tue", balance: 31200 },
-    { label: "Wed", balance: 67400 },
-    { label: "Thu", balance: 28900 },
-    { label: "Fri", balance: 59800 },
-    { label: "Sat", balance: 38100 },
-    { label: "Sun", balance: 42350 },
+  '1W': [
+    { label: 'Mon', balance: 55000 },
+    { label: 'Tue', balance: 31200 },
+    { label: 'Wed', balance: 67400 },
+    { label: 'Thu', balance: 28900 },
+    { label: 'Fri', balance: 59800 },
+    { label: 'Sat', balance: 38100 },
+    { label: 'Sun', balance: 42350 },
   ],
-  "1M": [
-    { label: "Apr 9", balance: 33000 },
-    { label: "Apr 13", balance: 48500 },
-    { label: "Apr 17", balance: 29800 },
-    { label: "Apr 21", balance: 61200 },
-    { label: "Apr 25", balance: 38700 },
-    { label: "Apr 29", balance: 54100 },
-    { label: "May 3", balance: 31500 },
-    { label: "May 7", balance: 42350 },
+  '1M': [
+    { label: 'Apr 9', balance: 33000 },
+    { label: 'Apr 13', balance: 48500 },
+    { label: 'Apr 17', balance: 29800 },
+    { label: 'Apr 21', balance: 61200 },
+    { label: 'Apr 25', balance: 38700 },
+    { label: 'Apr 29', balance: 54100 },
+    { label: 'May 3', balance: 31500 },
+    { label: 'May 7', balance: 42350 },
   ],
-  "3M": [
-    { label: "Feb", balance: 28000 },
-    { label: "Feb W2", balance: 44000 },
-    { label: "Feb W3", balance: 32000 },
-    { label: "Feb W4", balance: 51000 },
-    { label: "Mar W1", balance: 38000 },
-    { label: "Mar W2", balance: 62000 },
-    { label: "Mar W3", balance: 29000 },
-    { label: "Mar W4", balance: 55000 },
-    { label: "Apr W1", balance: 36000 },
-    { label: "Apr W2", balance: 47000 },
-    { label: "Apr W3", balance: 31000 },
-    { label: "May", balance: 42350 },
+  '3M': [
+    { label: 'Feb', balance: 28000 },
+    { label: 'Feb W2', balance: 44000 },
+    { label: 'Feb W3', balance: 32000 },
+    { label: 'Feb W4', balance: 51000 },
+    { label: 'Mar W1', balance: 38000 },
+    { label: 'Mar W2', balance: 62000 },
+    { label: 'Mar W3', balance: 29000 },
+    { label: 'Mar W4', balance: 55000 },
+    { label: 'Apr W1', balance: 36000 },
+    { label: 'Apr W2', balance: 47000 },
+    { label: 'Apr W3', balance: 31000 },
+    { label: 'May', balance: 42350 },
   ],
-  "6M": [
-    { label: "Nov", balance: 21000 },
-    { label: "Dec", balance: 35000 },
-    { label: "Jan", balance: 28000 },
-    { label: "Feb", balance: 48000 },
-    { label: "Mar", balance: 39000 },
-    { label: "Apr", balance: 61000 },
-    { label: "May", balance: 42350 },
+  '6M': [
+    { label: 'Nov', balance: 21000 },
+    { label: 'Dec', balance: 35000 },
+    { label: 'Jan', balance: 28000 },
+    { label: 'Feb', balance: 48000 },
+    { label: 'Mar', balance: 39000 },
+    { label: 'Apr', balance: 61000 },
+    { label: 'May', balance: 42350 },
   ],
-  "1Y": [
-    { label: "May 25", balance: 15000 },
-    { label: "Jun 25", balance: 22000 },
-    { label: "Jul 25", balance: 18000 },
-    { label: "Aug 25", balance: 31000 },
-    { label: "Sep 25", balance: 25000 },
-    { label: "Oct 25", balance: 42000 },
-    { label: "Nov 25", balance: 33000 },
-    { label: "Dec 25", balance: 51000 },
-    { label: "Jan 26", balance: 38000 },
-    { label: "Feb 26", balance: 56000 },
-    { label: "Mar 26", balance: 41000 },
-    { label: "Apr 26", balance: 63000 },
-    { label: "May 26", balance: 42350 },
+  '1Y': [
+    { label: 'May 25', balance: 15000 },
+    { label: 'Jun 25', balance: 22000 },
+    { label: 'Jul 25', balance: 18000 },
+    { label: 'Aug 25', balance: 31000 },
+    { label: 'Sep 25', balance: 25000 },
+    { label: 'Oct 25', balance: 42000 },
+    { label: 'Nov 25', balance: 33000 },
+    { label: 'Dec 25', balance: 51000 },
+    { label: 'Jan 26', balance: 38000 },
+    { label: 'Feb 26', balance: 56000 },
+    { label: 'Mar 26', balance: 41000 },
+    { label: 'Apr 26', balance: 63000 },
+    { label: 'May 26', balance: 42350 },
   ],
   ALL: [
-    { label: "2021", balance: 5000 },
-    { label: "Q2 21", balance: 18000 },
-    { label: "Q3 21", balance: 11000 },
-    { label: "Q4 21", balance: 34000 },
-    { label: "2022", balance: 22000 },
-    { label: "Q2 22", balance: 9000 },
-    { label: "Q3 22", balance: 14000 },
-    { label: "Q4 22", balance: 8000 },
-    { label: "2023", balance: 19000 },
-    { label: "Q2 23", balance: 31000 },
-    { label: "Q3 23", balance: 24000 },
-    { label: "Q4 23", balance: 45000 },
-    { label: "2024", balance: 38000 },
-    { label: "Q2 24", balance: 57000 },
-    { label: "Q3 24", balance: 43000 },
-    { label: "Q4 24", balance: 61000 },
-    { label: "2025", balance: 48000 },
-    { label: "Q2 25", balance: 35000 },
-    { label: "Q3 25", balance: 52000 },
-    { label: "Q4 25", balance: 67000 },
-    { label: "2026", balance: 42350 },
+    { label: '2021', balance: 5000 },
+    { label: 'Q2 21', balance: 18000 },
+    { label: 'Q3 21', balance: 11000 },
+    { label: 'Q4 21', balance: 34000 },
+    { label: '2022', balance: 22000 },
+    { label: 'Q2 22', balance: 9000 },
+    { label: 'Q3 22', balance: 14000 },
+    { label: 'Q4 22', balance: 8000 },
+    { label: '2023', balance: 19000 },
+    { label: 'Q2 23', balance: 31000 },
+    { label: 'Q3 23', balance: 24000 },
+    { label: 'Q4 23', balance: 45000 },
+    { label: '2024', balance: 38000 },
+    { label: 'Q2 24', balance: 57000 },
+    { label: 'Q3 24', balance: 43000 },
+    { label: 'Q4 24', balance: 61000 },
+    { label: '2025', balance: 48000 },
+    { label: 'Q2 25', balance: 35000 },
+    { label: 'Q3 25', balance: 52000 },
+    { label: 'Q4 25', balance: 67000 },
+    { label: '2026', balance: 42350 },
   ],
 };
 
@@ -144,7 +144,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
       <p className="text-xs text-muted-foreground mb-1">{label}</p>
       <p className="text-sm font-semibold text-violet-400">
         $
-        {Number(payload[0].value).toLocaleString("en-US", {
+        {Number(payload[0].value).toLocaleString('en-US', {
           minimumFractionDigits: 2,
         })}
       </p>
@@ -153,27 +153,27 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 }
 
 const RANGE_LABELS: Record<RangeKey, string> = {
-  "1D": "Balance — Last 24 Hours",
-  "3D": "Balance — Last 3 Days",
-  "1W": "Balance — Last Week",
-  "1M": "Balance — Last Month",
-  "3M": "Balance — Last 3 Months",
-  "6M": "Balance — Last 6 Months",
-  "1Y": "Balance — Last Year",
-  ALL: "Balance — All Time",
+  '1D': 'Balance — Last 24 Hours',
+  '3D': 'Balance — Last 3 Days',
+  '1W': 'Balance — Last Week',
+  '1M': 'Balance — Last Month',
+  '3M': 'Balance — Last 3 Months',
+  '6M': 'Balance — Last 6 Months',
+  '1Y': 'Balance — Last Year',
+  ALL: 'Balance — All Time',
 };
 
-const RANGES: RangeKey[] = ["1D", "3D", "1W", "1M", "3M", "6M", "1Y", "ALL"];
+const RANGES: RangeKey[] = ['1D', '3D', '1W', '1M', '3M', '6M', '1Y', 'ALL'];
 
 const chartConfig = {
   balance: {
-    label: "Balance",
-    color: "#a78bfa",
+    label: 'Balance',
+    color: '#a78bfa',
   },
 };
 
 export function BalanceChart() {
-  const [range, setRange] = useState<RangeKey>("1W");
+  const [range, setRange] = useState<RangeKey>('1W');
   const data = MOCK_DATA[range];
 
   return (
@@ -195,7 +195,7 @@ export function BalanceChart() {
             <SelectContent>
               {RANGES.map((rangeKey) => (
                 <SelectItem key={rangeKey} value={rangeKey}>
-                  {RANGE_LABELS[rangeKey].replace("Balance — ", "")}
+                  {RANGE_LABELS[rangeKey].replace('Balance — ', '')}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -208,11 +208,11 @@ export function BalanceChart() {
             <Button
               key={r}
               size="sm"
-              variant={range === r ? "default" : "ghost"}
+              variant={range === r ? 'default' : 'ghost'}
               className={
                 range === r
-                  ? "bg-violet-600 hover:bg-violet-700 text-white"
-                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                  ? 'bg-violet-600 hover:bg-violet-700 text-white'
+                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
               }
               onClick={() => setRange(r)}
             >
@@ -237,12 +237,12 @@ export function BalanceChart() {
             <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
             <XAxis
               dataKey="label"
-              tick={{ fill: "var(--color-muted-foreground)", fontSize: 12 }}
-              axisLine={{ stroke: "var(--color-border)" }}
+              tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
+              axisLine={{ stroke: 'var(--color-border)' }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: "var(--color-muted-foreground)", fontSize: 12 }}
+              tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(v) => `$${(v / 1000).toFixed(1)}k`}

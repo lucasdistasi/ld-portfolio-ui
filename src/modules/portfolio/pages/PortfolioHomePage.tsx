@@ -1,33 +1,33 @@
-import { Navbar } from "@/shared/components/Navbar.tsx";
-import { Footer } from "@/shared/components/Footer.tsx";
-import { PortfolioCard } from "@/modules/portfolio/components/PortfolioCard";
-import { BalanceChart } from "@/modules/portfolio/components/BalanceChart.tsx";
-import { FearGreedCard } from "@/modules/portfolio/components/FearGreedCard";
-import { AllocationChart } from "@/modules/portfolio/components/AllocationChart";
-import { TopAssetsChart } from "@/modules/portfolio/components/TopAssetsChart";
-import { LatestTransactions } from "@/modules/portfolio/components/LatestTransactions.tsx";
+import { Navbar } from '@/shared/components/Navbar.tsx';
+import { Footer } from '@/shared/components/Footer.tsx';
+import { PortfolioCard } from '@/modules/portfolio/components/PortfolioCard';
+import { BalanceChart } from '@/modules/portfolio/components/BalanceChart.tsx';
+import { FearGreedCard } from '@/modules/portfolio/components/FearGreedCard';
+import { AllocationChart } from '@/modules/portfolio/components/AllocationChart';
+import { TopAssetsChart } from '@/modules/portfolio/components/TopAssetsChart';
+import { LatestTransactions } from '@/modules/portfolio/components/LatestTransactions.tsx';
 
 const PORTFOLIO_CARDS = [
   {
-    title: "Total",
+    title: 'Total',
     currentBalance: 42350.75,
     percentageChange24h: 2.34,
     netChange24h: 968.12,
   },
   {
-    title: "Crypto",
+    title: 'Crypto',
     currentBalance: 18200.4,
     percentageChange24h: -1.12,
     netChange24h: -206.5,
   },
   {
-    title: "Stocks",
+    title: 'Stocks',
     currentBalance: 15800.0,
     percentageChange24h: 0.87,
     netChange24h: 136.46,
   },
   {
-    title: "Gold",
+    title: 'Gold',
     currentBalance: 8350.35,
     percentageChange24h: 3.21,
     netChange24h: 259.2,

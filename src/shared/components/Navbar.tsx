@@ -1,14 +1,14 @@
-import { useState } from "react";
-import { Button } from "@/shadcn/components/ui/button";
-import { Link } from "react-router-dom";
+import { useState } from 'react';
+import { Button } from '@/shadcn/components/ui/button';
+import { Link } from 'react-router-dom';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/shadcn/components/ui/dropdown-menu";
-import { ChevronDown, Menu, X } from "lucide-react";
-import { DarkModeToggle } from "@/shared/components/DarkModeToggle";
+} from '@/shadcn/components/ui/dropdown-menu';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import { DarkModeToggle } from '@/shared/components/DarkModeToggle';
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -118,7 +118,7 @@ export function Navbar() {
           <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Crypto
           </p>
-          {["Cryptos", "Platforms", "Goals", "Targets", "Transactions"].map(
+          {['Cryptos', 'Platforms', 'Goals', 'Targets', 'Transactions'].map(
             (item) => (
               <button
                 key={item}
@@ -134,7 +134,7 @@ export function Navbar() {
           <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Stock
           </p>
-          {["Stocks", "Brokers", "Transactions"].map((item) => (
+          {['Stocks', 'Brokers', 'Transactions'].map((item) => (
             <button
               key={item}
               onClick={close}
@@ -148,7 +148,7 @@ export function Navbar() {
           <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Gold
           </p>
-          {["Items", "Suppliers", "Transactions"].map((item) => (
+          {['Items', 'Suppliers', 'Transactions'].map((item) => (
             <button
               key={item}
               onClick={close}
