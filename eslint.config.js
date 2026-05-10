@@ -8,11 +8,7 @@ import eslintConfigPrettier from 'eslint-config-prettier';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
 export default defineConfig([
-  globalIgnores([
-    'dist',
-    'node_modules',
-    'postcss.config.js',
-  ]),
+  globalIgnores(['dist', 'node_modules', 'postcss.config.js', 'src/shadcn/**/*']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -25,7 +21,7 @@ export default defineConfig([
       parserOptions: {
         ecmaVersion: 'latest',
         sourceType: 'module',
-        project: ['./tsconfig.json', './tsconfig.node.json'],
+        project: ['./tsconfig.app.json', './tsconfig.node.json'],
         tsconfigRootDir: import.meta.dirname,
       },
       globals: {
