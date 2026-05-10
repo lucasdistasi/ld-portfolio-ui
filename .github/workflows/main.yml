@@ -10,4 +10,4 @@ permissions:
 
 jobs:
   call-check-and-test:
-    uses: lucasdistasi/ci-workflows/.github/workflows/check-and-test-node.yml@v2.3.0
+    uses: lucasdistasi/ci-workflows/.github/workflows/check-and-test-node.yml@43edae892804c59d1a3841268c959a0d4d12a76c
