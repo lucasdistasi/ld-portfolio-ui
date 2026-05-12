@@ -41,7 +41,9 @@ export function Navbar() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuItem>Cryptos</DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/cryptos">Cryptos</Link>
+              </DropdownMenuItem>
               <DropdownMenuItem>Platforms</DropdownMenuItem>
               <DropdownMenuItem>Goals</DropdownMenuItem>
               <DropdownMenuItem>Targets</DropdownMenuItem>
