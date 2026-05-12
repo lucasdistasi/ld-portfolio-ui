@@ -12,7 +12,7 @@ export default function ErrorPage() {
       </p>
       <Button
         asChild
-        className="bg-violet-600 hover:bg-violet-700 text-white gap-2"
+        className="bg-blue-600 hover:bg-blue-700 text-white gap-2"
       >
         <Link to="/">
           <House className="h-4 w-4" /> Go back home

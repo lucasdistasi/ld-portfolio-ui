@@ -142,7 +142,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   return (
     <div className="rounded-lg border border-border bg-popover px-3 py-2 shadow-lg">
       <p className="text-xs text-muted-foreground mb-1">{label}</p>
-      <p className="text-sm font-semibold text-violet-400">
+      <p className="text-sm font-semibold text-blue-400">
         $
         {Number(payload[0].value).toLocaleString('en-US', {
           minimumFractionDigits: 2,
