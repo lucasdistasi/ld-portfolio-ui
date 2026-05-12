@@ -130,8 +130,8 @@ const MOCK_TRANSACTIONS: Transaction[] = [
 ];
 
 const CATEGORY_COLORS: Record<Transaction['category'], string> = {
-  Crypto: 'text-violet-400',
-  Stock: 'text-blue-400',
+  Crypto: 'text-blue-400',
+  Stock: 'text-violet-400',
   Gold: 'text-amber-400',
 };
 
