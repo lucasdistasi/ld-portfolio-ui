@@ -10,6 +10,48 @@ import {
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { DarkModeToggle } from '@/shared/components/DarkModeToggle';
 
+interface NavChild {
+  label: string;
+  to?: string;
+}
+
+interface NavItem {
+  label: string;
+  to?: string; // if set → plain link, no dropdown
+  children?: NavChild[];
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { label: 'Home', to: '/' },
+  {
+    label: 'Crypto',
+    children: [
+      { label: 'Insights', to: '/cryptos/insights' },
+      { label: 'Cryptos', to: '/cryptos' },
+      { label: 'Platforms', to: '/cryptos/platforms' },
+      { label: 'Goals' },
+      { label: 'Targets' },
+      { label: 'Transactions' },
+    ],
+  },
+  {
+    label: 'Stock',
+    children: [
+      { label: 'Stocks' },
+      { label: 'Brokers' },
+      { label: 'Transactions' },
+    ],
+  },
+  {
+    label: 'Gold',
+    children: [
+      { label: 'Items' },
+      { label: 'Suppliers' },
+      { label: 'Transactions' },
+    ],
+  },
+];
+
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const close = () => setMenuOpen(false);
@@ -22,74 +64,46 @@ export function Navbar() {
 
         {/* Desktop nav */}
         <div className="hidden sm:flex items-center gap-4">
-          <Button
-            variant="ghost"
-            className="text-foreground hover:bg-accent hover:text-accent-foreground"
-            asChild
-          >
-            <Link to="/">Home</Link>
-          </Button>
-
-          {/* Crypto */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+          {NAV_ITEMS.map((item) =>
+            !item.children ? (
               <Button
+                key={item.label}
                 variant="ghost"
-                className="flex items-center gap-1 text-foreground hover:bg-accent hover:text-accent-foreground"
+                className="text-foreground hover:bg-accent hover:text-accent-foreground"
+                asChild
               >
-                Crypto <ChevronDown className="h-4 w-4 opacity-60" />
+                <Link to={item.to!}>{item.label}</Link>
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem asChild className="cursor-pointer">
-                <Link to="/cryptos/insights">Insights</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className="cursor-pointer">
-                <Link to="/cryptos">Cryptos</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className="cursor-pointer">
-                <Link to="/cryptos/platforms">Platforms</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem>Goals</DropdownMenuItem>
-              <DropdownMenuItem>Targets</DropdownMenuItem>
-              <DropdownMenuItem>Transactions</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* Stock */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="flex items-center gap-1 text-foreground hover:bg-accent hover:text-accent-foreground"
-              >
-                Stock <ChevronDown className="h-4 w-4 opacity-60" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem>Stocks</DropdownMenuItem>
-              <DropdownMenuItem>Brokers</DropdownMenuItem>
-              <DropdownMenuItem>Transactions</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* Gold */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="flex items-center gap-1 text-foreground hover:bg-accent hover:text-accent-foreground"
-              >
-                Gold <ChevronDown className="h-4 w-4 opacity-60" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem>Items</DropdownMenuItem>
-              <DropdownMenuItem>Suppliers</DropdownMenuItem>
-              <DropdownMenuItem>Transactions</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
+            ) : (
+              <DropdownMenu key={item.label}>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="flex items-center gap-1 text-foreground hover:bg-accent hover:text-accent-foreground"
+                  >
+                    {item.label} <ChevronDown className="h-4 w-4 opacity-60" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  {item.children.map((child) =>
+                    child.to ? (
+                      <DropdownMenuItem
+                        key={child.label}
+                        asChild
+                        className="cursor-pointer"
+                      >
+                        <Link to={child.to}>{child.label}</Link>
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem key={child.label}>
+                        {child.label}
+                      </DropdownMenuItem>
+                    ),
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ),
+          )}
           <DarkModeToggle />
         </div>
 
@@ -113,57 +127,44 @@ export function Navbar() {
       {/* Mobile menu */}
       {menuOpen && (
         <nav className="sm:hidden border-t border-border px-4 py-3 flex flex-col gap-1 items-center">
-          <Link
-            to="/"
-            onClick={close}
-            className="block w-full text-center rounded-md px-3 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
-          >
-            Home
-          </Link>
-
-          {/* Crypto group */}
-          <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Crypto
-          </p>
-          {['Cryptos', 'Platforms', 'Goals', 'Targets', 'Transactions'].map(
-            (item) => (
-              <button
-                key={item}
+          {NAV_ITEMS.map((item) =>
+            !item.children ? (
+              <Link
+                key={item.label}
+                to={item.to!}
                 onClick={close}
-                className="w-full text-center rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                className="block w-full text-center rounded-md px-3 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
               >
-                {item}
-              </button>
+                {item.label}
+              </Link>
+            ) : (
+              <div key={item.label} className="w-full">
+                <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground text-center">
+                  {item.label}
+                </p>
+                {item.children.map((child) =>
+                  child.to ? (
+                    <Link
+                      key={child.label}
+                      to={child.to}
+                      onClick={close}
+                      className="block w-full text-center rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                    >
+                      {child.label}
+                    </Link>
+                  ) : (
+                    <button
+                      key={child.label}
+                      onClick={close}
+                      className="w-full text-center rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                    >
+                      {child.label}
+                    </button>
+                  ),
+                )}
+              </div>
             ),
           )}
-
-          {/* Stock group */}
-          <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Stock
-          </p>
-          {['Stocks', 'Brokers', 'Transactions'].map((item) => (
-            <button
-              key={item}
-              onClick={close}
-              className="w-full text-center rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
-            >
-              {item}
-            </button>
-          ))}
-
-          {/* Gold group */}
-          <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Gold
-          </p>
-          {['Items', 'Suppliers', 'Transactions'].map((item) => (
-            <button
-              key={item}
-              onClick={close}
-              className="w-full text-center rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
-            >
-              {item}
-            </button>
-          ))}
         </nav>
       )}
     </header>
