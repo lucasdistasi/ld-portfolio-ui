@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { Navbar } from '@/shared/components/Navbar.tsx';
-import { Footer } from '@/shared/components/Footer.tsx';
 import {
   Table,
   TableBody,
@@ -239,167 +237,163 @@ const CryptosPage = () => {
   const hasMore = visible < filtered.length;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <Navbar />
-      <main className="w-full max-w-[95%] mx-auto flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-semibold">Cryptos</h1>
-          <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-            + Add Transaction
-          </Button>
+    <>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-semibold">Cryptos</h1>
+        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+          + Add Transaction
+        </Button>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-wrap items-end gap-3 mb-4">
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-muted-foreground">Search</span>
+          <Input
+            placeholder="Name or ticker..."
+            value={search}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              setSearch(e.target.value)
+            }
+            className="w-48 bg-card border-border"
+          />
         </div>
 
-        {/* Filters */}
-        <div className="flex flex-wrap items-end gap-3 mb-4">
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Search</span>
-            <Input
-              placeholder="Name or ticker..."
-              value={search}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setSearch(e.target.value)
-              }
-              className="w-48 bg-card border-border"
-            />
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Sort by</span>
-            <Select
-              value={sortField}
-              onValueChange={(v) => setSortField(v as SortField)}
-            >
-              <SelectTrigger className="w-36 bg-card border-border">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="rank">Rank</SelectItem>
-                <SelectItem value="name">Name</SelectItem>
-                <SelectItem value="price">Price</SelectItem>
-                <SelectItem value="change24h">24h %</SelectItem>
-                <SelectItem value="marketCap">Market Cap</SelectItem>
-                <SelectItem value="balance">Balance</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Order</span>
-            <Select
-              value={sortDir}
-              onValueChange={(v) => setSortDir(v as SortDir)}
-            >
-              <SelectTrigger className="w-28 bg-card border-border">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="asc">Ascending</SelectItem>
-                <SelectItem value="desc">Descending</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Button
-            className="bg-blue-600 hover:bg-blue-700 text-white"
-            onClick={handleApply}
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-muted-foreground">Sort by</span>
+          <Select
+            value={sortField}
+            onValueChange={(v) => setSortField(v as SortField)}
           >
-            Apply
-          </Button>
+            <SelectTrigger className="w-36 bg-card border-border">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="rank">Rank</SelectItem>
+              <SelectItem value="name">Name</SelectItem>
+              <SelectItem value="price">Price</SelectItem>
+              <SelectItem value="change24h">24h %</SelectItem>
+              <SelectItem value="marketCap">Market Cap</SelectItem>
+              <SelectItem value="balance">Balance</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
-        {/* Table */}
-        <div className="rounded-lg border border-border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="text-muted-foreground pl-6">#</TableHead>
-                <TableHead className="text-muted-foreground">Name</TableHead>
-                <TableHead className="text-muted-foreground">Ticker</TableHead>
-                <TableHead className="text-muted-foreground text-right">
-                  Price
-                </TableHead>
-                <TableHead className="text-muted-foreground text-right">
-                  24h %
-                </TableHead>
-                <TableHead className="text-muted-foreground text-right">
-                  Market Cap
-                </TableHead>
-                <TableHead className="text-muted-foreground text-right pr-2">
-                  Balance
-                </TableHead>
-                <TableHead className="text-muted-foreground text-right pr-6" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shownCryptos.map((crypto) => {
-                const isPositive = crypto.change24h >= 0;
-                const changeColor = isPositive
-                  ? 'text-emerald-400'
-                  : 'text-red-400';
-                const sign = isPositive ? '+' : '';
-                return (
-                  <TableRow
-                    key={crypto.id}
-                    className="border-border hover:bg-accent/50"
+        <div className="flex flex-col gap-1">
+          <span className="text-xs text-muted-foreground">Order</span>
+          <Select
+            value={sortDir}
+            onValueChange={(v) => setSortDir(v as SortDir)}
+          >
+            <SelectTrigger className="w-28 bg-card border-border">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="asc">Ascending</SelectItem>
+              <SelectItem value="desc">Descending</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <Button
+          className="bg-blue-600 hover:bg-blue-700 text-white"
+          onClick={handleApply}
+        >
+          Apply
+        </Button>
+      </div>
+
+      {/* Table */}
+      <div className="rounded-lg border border-border bg-card overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow className="border-border hover:bg-transparent">
+              <TableHead className="text-muted-foreground pl-6">#</TableHead>
+              <TableHead className="text-muted-foreground">Name</TableHead>
+              <TableHead className="text-muted-foreground">Ticker</TableHead>
+              <TableHead className="text-muted-foreground text-right">
+                Price
+              </TableHead>
+              <TableHead className="text-muted-foreground text-right">
+                24h %
+              </TableHead>
+              <TableHead className="text-muted-foreground text-right">
+                Market Cap
+              </TableHead>
+              <TableHead className="text-muted-foreground text-right pr-2">
+                Balance
+              </TableHead>
+              <TableHead className="text-muted-foreground text-right pr-6" />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {shownCryptos.map((crypto) => {
+              const isPositive = crypto.change24h >= 0;
+              const changeColor = isPositive
+                ? 'text-emerald-400'
+                : 'text-red-400';
+              const sign = isPositive ? '+' : '';
+              return (
+                <TableRow
+                  key={crypto.id}
+                  className="border-border hover:bg-accent/50"
+                >
+                  <TableCell className="text-muted-foreground pl-6">
+                    {crypto.rank}
+                  </TableCell>
+                  <TableCell className="font-medium">{crypto.name}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {crypto.ticker}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    $
+                    {crypto.price.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                    })}
+                  </TableCell>
+                  <TableCell
+                    className={`text-right font-medium ${changeColor}`}
                   >
-                    <TableCell className="text-muted-foreground pl-6">
-                      {crypto.rank}
-                    </TableCell>
-                    <TableCell className="font-medium">{crypto.name}</TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {crypto.ticker}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      $
-                      {crypto.price.toLocaleString('en-US', {
-                        minimumFractionDigits: 2,
-                      })}
-                    </TableCell>
-                    <TableCell
-                      className={`text-right font-medium ${changeColor}`}
+                    {sign}
+                    {crypto.change24h.toFixed(2)}%
+                  </TableCell>
+                  <TableCell className="text-right text-muted-foreground">
+                    {formatMarketCap(crypto.marketCap)}
+                  </TableCell>
+                  <TableCell className="text-right font-semibold pr-2">
+                    $
+                    {crypto.balance.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                    })}
+                  </TableCell>
+                  <TableCell className="text-right pr-6">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-blue-400 hover:text-blue-300 hover:bg-accent"
                     >
-                      {sign}
-                      {crypto.change24h.toFixed(2)}%
-                    </TableCell>
-                    <TableCell className="text-right text-muted-foreground">
-                      {formatMarketCap(crypto.marketCap)}
-                    </TableCell>
-                    <TableCell className="text-right font-semibold pr-2">
-                      $
-                      {crypto.balance.toLocaleString('en-US', {
-                        minimumFractionDigits: 2,
-                      })}
-                    </TableCell>
-                    <TableCell className="text-right pr-6">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-blue-400 hover:text-blue-300 hover:bg-accent"
-                      >
-                        View
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+                      View
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
 
-          {hasMore && (
-            <div className="flex justify-center py-4 border-t border-border">
-              <Button
-                variant="ghost"
-                className="text-muted-foreground hover:text-foreground hover:bg-accent"
-                onClick={() => setVisible((v) => v + PAGE_SIZE)}
-              >
-                Load more
-              </Button>
-            </div>
-          )}
-        </div>
-      </main>
-      <Footer />
-    </div>
+        {hasMore && (
+          <div className="flex justify-center py-4 border-t border-border">
+            <Button
+              variant="ghost"
+              className="text-muted-foreground hover:text-foreground hover:bg-accent"
+              onClick={() => setVisible((v) => v + PAGE_SIZE)}
+            >
+              Load more
+            </Button>
+          </div>
+        )}
+      </div>
+    </>
   );
 };
 

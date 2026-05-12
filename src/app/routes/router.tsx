@@ -1,4 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
+import { RootLayout } from '@/app/layouts/RootLayout';
+import { MinimalLayout } from '@/app/layouts/MinimalLayout';
 import PortfolioHomePage from '@/modules/portfolio/pages/PortfolioHomePage.tsx';
 import NotFoundPage from '@/shared/ui/pages/NotFoundPage.tsx';
 import ErrorPage from '@/shared/ui/pages/ErrorPage.tsx';
@@ -7,6 +9,7 @@ import { PlatformsPage } from '@/modules/crypto/pages/PlatformsPage.tsx';
 
 export const router = createBrowserRouter([
   {
+    element: <RootLayout />,
     errorElement: <ErrorPage />,
     children: [
       {
@@ -21,6 +24,11 @@ export const router = createBrowserRouter([
         path: '/cryptos/platforms',
         element: <PlatformsPage />,
       },
+    ],
+  },
+  {
+    element: <MinimalLayout />,
+    children: [
       {
         path: '*',
         element: <NotFoundPage />,
