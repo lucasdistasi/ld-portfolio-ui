@@ -44,7 +44,9 @@ export function Navbar() {
               <DropdownMenuItem asChild>
                 <Link to="/cryptos">Cryptos</Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>Platforms</DropdownMenuItem>
+              <DropdownMenuItem>
+                <Link to={'/cryptos/platforms'}>Platforms</Link>
+              </DropdownMenuItem>
               <DropdownMenuItem>Goals</DropdownMenuItem>
               <DropdownMenuItem>Targets</DropdownMenuItem>
               <DropdownMenuItem>Transactions</DropdownMenuItem>
