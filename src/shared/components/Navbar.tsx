@@ -42,6 +42,9 @@ export function Navbar() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               <DropdownMenuItem asChild className="cursor-pointer">
+                <Link to="/cryptos/insights">Insights</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="cursor-pointer">
                 <Link to="/cryptos">Cryptos</Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild className="cursor-pointer">
