@@ -8,14 +8,14 @@ import {
 import { ChartContainer } from '@/shadcn/components/ui/chart';
 
 const ALLOCATION_DATA = [
-  { name: 'Crypto', value: 43, color: '#a78bfa', fill: '#a78bfa' },
-  { name: 'Stocks', value: 37, color: '#60a5fa', fill: '#60a5fa' },
+  { name: 'Crypto', value: 43, color: '#3b82f6', fill: '#3b82f6' },
+  { name: 'Stocks', value: 37, color: '#8b5cf6', fill: '#8b5cf6' },
   { name: 'Gold', value: 20, color: '#fbbf24', fill: '#fbbf24' },
 ];
 
 const chartConfig = {
-  Crypto: { label: 'Crypto', color: '#a78bfa' },
-  Stocks: { label: 'Stocks', color: '#60a5fa' },
+  Crypto: { label: 'Crypto', color: '#3b82f6' },
+  Stocks: { label: 'Stocks', color: '#8b5cf6' },
   Gold: { label: 'Gold', color: '#fbbf24' },
 };
 

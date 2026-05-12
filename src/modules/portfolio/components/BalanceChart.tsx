@@ -168,7 +168,7 @@ const RANGES: RangeKey[] = ['1D', '3D', '1W', '1M', '3M', '6M', '1Y', 'ALL'];
 const chartConfig = {
   balance: {
     label: 'Balance',
-    color: '#a78bfa',
+    color: '#60a5fa',
   },
 };
 
@@ -211,7 +211,7 @@ export function BalanceChart() {
               variant={range === r ? 'default' : 'ghost'}
               className={
                 range === r
-                  ? 'bg-violet-600 hover:bg-violet-700 text-white'
+                  ? 'bg-blue-600 hover:bg-blue-700 text-white'
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
               }
               onClick={() => setRange(r)}
@@ -230,8 +230,8 @@ export function BalanceChart() {
           >
             <defs>
               <linearGradient id="balanceGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#a78bfa" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#a78bfa" stopOpacity={0} />
+                <stop offset="5%" stopColor="#60a5fa" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#60a5fa" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
@@ -252,7 +252,7 @@ export function BalanceChart() {
             <Area
               type="monotone"
               dataKey="balance"
-              stroke="#a78bfa"
+              stroke="#60a5fa"
               strokeWidth={2}
               fill="url(#balanceGradient)"
               dot={false}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Navbar } from '@/shared/components/Navbar.tsx';
 import { Footer } from '@/shared/components/Footer.tsx';
 import {
@@ -204,34 +204,35 @@ function formatMarketCap(value: number): string {
 const CryptosPage = () => {
   const [visible, setVisible] = useState(PAGE_SIZE);
 
-  // filter/sort state
+  // search filters live as you type
   const [search, setSearch] = useState('');
+
+  // sort requires Apply
   const [sortField, setSortField] = useState<SortField>('rank');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
-  const [applied, setApplied] = useState<{
-    search: string;
+  const [appliedSort, setAppliedSort] = useState<{
     sortField: SortField;
     sortDir: SortDir;
   }>({
-    search: '',
     sortField: 'rank',
     sortDir: 'asc',
   });
 
   const handleApply = () => {
-    setApplied({ search, sortField, sortDir });
+    setAppliedSort({ sortField, sortDir });
     setVisible(PAGE_SIZE);
   };
 
-  const filtered = ALL_CRYPTOS.filter((c) => {
-    const q = applied.search.toLowerCase();
+  const filtered = ALL_CRYPTOS.sort((a, b) => {
+    const dir = appliedSort.sortDir === 'asc' ? 1 : -1;
+    if (appliedSort.sortField === 'name')
+      return a.name.localeCompare(b.name) * dir;
+    return (a[appliedSort.sortField] - b[appliedSort.sortField]) * dir;
+  }).filter((c) => {
+    const q = search.toLowerCase();
     return (
       c.name.toLowerCase().includes(q) || c.ticker.toLowerCase().includes(q)
     );
-  }).sort((a, b) => {
-    const dir = applied.sortDir === 'asc' ? 1 : -1;
-    if (applied.sortField === 'name') return a.name.localeCompare(b.name) * dir;
-    return (a[applied.sortField] - b[applied.sortField]) * dir;
   });
 
   const shownCryptos = filtered.slice(0, visible);
@@ -243,12 +244,12 @@ const CryptosPage = () => {
       <main className="w-full max-w-[95%] mx-auto flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-semibold">Cryptos</h1>
-          <Button className="bg-violet-600 hover:bg-violet-700 text-white">
+          <Button className="bg-blue-600 hover:bg-blue-700 text-white">
             + Add Transaction
           </Button>
         </div>
 
-        {/* Filters — outside the table card */}
+        {/* Filters */}
         <div className="flex flex-wrap items-end gap-3 mb-4">
           <div className="flex flex-col gap-1">
             <span className="text-xs text-muted-foreground">Search</span>
@@ -299,7 +300,7 @@ const CryptosPage = () => {
           </div>
 
           <Button
-            className="bg-violet-600 hover:bg-violet-700 text-white"
+            className="bg-blue-600 hover:bg-blue-700 text-white"
             onClick={handleApply}
           >
             Apply
@@ -323,7 +324,7 @@ const CryptosPage = () => {
                 <TableHead className="text-muted-foreground text-right">
                   Market Cap
                 </TableHead>
-                <TableHead className="text-muted-foreground text-right pr-6">
+                <TableHead className="text-muted-foreground text-right pr-2">
                   Balance
                 </TableHead>
                 <TableHead className="text-muted-foreground text-right pr-6" />
@@ -336,7 +337,6 @@ const CryptosPage = () => {
                   ? 'text-emerald-400'
                   : 'text-red-400';
                 const sign = isPositive ? '+' : '';
-
                 return (
                   <TableRow
                     key={crypto.id}
@@ -374,7 +374,7 @@ const CryptosPage = () => {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="text-violet-400 hover:text-violet-300 hover:bg-accent"
+                        className="text-blue-400 hover:text-blue-300 hover:bg-accent"
                       >
                         View
                       </Button>

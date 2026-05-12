@@ -41,11 +41,11 @@ export function Navbar() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuItem asChild>
+              <DropdownMenuItem asChild className="cursor-pointer">
                 <Link to="/cryptos">Cryptos</Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <Link to={'/cryptos/platforms'}>Platforms</Link>
+              <DropdownMenuItem asChild className="cursor-pointer">
+                <Link to="/cryptos/platforms">Platforms</Link>
               </DropdownMenuItem>
               <DropdownMenuItem>Goals</DropdownMenuItem>
               <DropdownMenuItem>Targets</DropdownMenuItem>

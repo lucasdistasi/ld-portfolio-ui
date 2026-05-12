@@ -32,7 +32,7 @@ export const PlatformsPage = () => {
       <main className="w-full max-w-[95%] mx-auto flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-2xl font-semibold">Platforms</h1>
-          <Button className="bg-violet-600 hover:bg-violet-700 text-white">
+          <Button className="bg-blue-600 hover:bg-blue-700 text-white">
             + Add Platform
           </Button>
         </div>
@@ -70,7 +70,7 @@ export const PlatformsPage = () => {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="text-violet-400 hover:text-violet-300 hover:bg-accent gap-1"
+                          className="text-blue-400 hover:text-blue-300 hover:bg-accent gap-1"
                         >
                           <BarChart2 className="h-3.5 w-3.5" />
                           View Insights
