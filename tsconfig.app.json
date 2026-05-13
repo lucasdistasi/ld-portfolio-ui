@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "strict": true,
     "ignoreDeprecations": "6.0", // FIXME - error TS5101: Option 'baseUrl' is deprecated and will stop functioning in TypeScript 7.0
     "baseUrl": ".",
     "paths": {
@@ -11,6 +12,7 @@
     "module": "esnext",
     "types": ["vite/client"],
     "skipLibCheck": true,
+    "noUncheckedIndexedAccess": false,
 
     /* Bundler mode */
     "moduleResolution": "bundler",
