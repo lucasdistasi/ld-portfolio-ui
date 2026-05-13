@@ -26,7 +26,9 @@ interface CustomTooltipProps {
 
 function CustomTooltip({ active, payload }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
-  const { name, value } = payload[0];
+  const item = payload[0];
+  if (!item) return null;
+  const { name, value } = item;
   return (
     <div className="rounded-lg border border-border bg-popover px-3 py-2 shadow-lg">
       <p className="text-xs text-muted-foreground">{name}</p>
@@ -37,14 +39,14 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
 
 export function AllocationChart() {
   return (
-    <Card className="bg-card border-border text-card-foreground">
+    <Card className="bg-card border-border text-card-foreground flex flex-col">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
           Portfolio Allocation
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-row items-center justify-center gap-4 py-4 px-6">
-        <ChartContainer config={chartConfig} className="h-64 w-64 shrink-0">
+      <CardContent className="flex flex-1 flex-row items-center justify-center gap-4 py-4 px-6">
+        <ChartContainer config={chartConfig} className="h-72 w-72 shrink-0">
           <PieChart>
             <Pie
               data={ALLOCATION_DATA}

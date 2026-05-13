@@ -153,14 +153,14 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 }
 
 const RANGE_LABELS: Record<RangeKey, string> = {
-  '1D': 'Balance — Last 24 Hours',
-  '3D': 'Balance — Last 3 Days',
-  '1W': 'Balance — Last Week',
-  '1M': 'Balance — Last Month',
-  '3M': 'Balance — Last 3 Months',
-  '6M': 'Balance — Last 6 Months',
-  '1Y': 'Balance — Last Year',
-  ALL: 'Balance — All Time',
+  '1D': 'Balance - Last 24 Hours',
+  '3D': 'Balance - Last 3 Days',
+  '1W': 'Balance - Last Week',
+  '1M': 'Balance - Last Month',
+  '3M': 'Balance - Last 3 Months',
+  '6M': 'Balance - Last 6 Months',
+  '1Y': 'Balance - Last Year',
+  ALL: 'Balance - All Time',
 };
 
 const RANGES: RangeKey[] = ['1D', '3D', '1W', '1M', '3M', '6M', '1Y', 'ALL'];
@@ -195,7 +195,7 @@ export function BalanceChart() {
             <SelectContent>
               {RANGES.map((rangeKey) => (
                 <SelectItem key={rangeKey} value={rangeKey}>
-                  {RANGE_LABELS[rangeKey].replace('Balance — ', '')}
+                  {RANGE_LABELS[rangeKey].replace('Balance - ', '')}
                 </SelectItem>
               ))}
             </SelectContent>
