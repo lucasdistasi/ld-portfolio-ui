@@ -6,6 +6,7 @@ import NotFoundPage from '@/shared/ui/pages/NotFoundPage.tsx';
 import ErrorPage from '@/shared/ui/pages/ErrorPage.tsx';
 import CryptosPage from '@/modules/crypto/pages/CryptosPage.tsx';
 import { PlatformsPage } from '@/modules/crypto/pages/PlatformsPage.tsx';
+import { InsightsPage as CryptoInsightsPage } from '@/modules/crypto/pages/InsightsPage.tsx';
 
 export const router = createBrowserRouter([
   {
@@ -23,6 +24,10 @@ export const router = createBrowserRouter([
       {
         path: '/cryptos/platforms',
         element: <PlatformsPage />,
+      },
+      {
+        path: '/cryptos/insights',
+        element: <CryptoInsightsPage />,
       },
     ],
   },
