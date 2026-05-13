@@ -7,6 +7,7 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts';
+import { TrendingUp, TrendingDown } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -153,14 +154,14 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 }
 
 const RANGE_LABELS: Record<RangeKey, string> = {
-  '1D': 'Balance — Last 24 Hours',
-  '3D': 'Balance — Last 3 Days',
-  '1W': 'Balance — Last Week',
-  '1M': 'Balance — Last Month',
-  '3M': 'Balance — Last 3 Months',
-  '6M': 'Balance — Last 6 Months',
-  '1Y': 'Balance — Last Year',
-  ALL: 'Balance — All Time',
+  '1D': 'Balance - Last 24 Hours',
+  '3D': 'Balance - Last 3 Days',
+  '1W': 'Balance - Last Week',
+  '1M': 'Balance - Last Month',
+  '3M': 'Balance - Last 3 Months',
+  '6M': 'Balance - Last 6 Months',
+  '1Y': 'Balance - Last Year',
+  ALL: 'Balance - All Time',
 };
 
 const RANGES: RangeKey[] = ['1D', '3D', '1W', '1M', '3M', '6M', '1Y', 'ALL'];
@@ -176,12 +177,36 @@ export function BalanceChart() {
   const [range, setRange] = useState<RangeKey>('1W');
   const data = MOCK_DATA[range];
 
+  const first = data[0];
+  const last = data[data.length - 1];
+  const net = last.balance - first.balance;
+  const pct = (net / first.balance) * 100;
+  const positive = net >= 0;
+  const TrendIcon = positive ? TrendingUp : TrendingDown;
+  const trendColor = positive ? 'text-emerald-400' : 'text-red-400';
+
   return (
     <Card className="bg-card border-border text-card-foreground">
       <CardHeader className="flex flex-row items-center justify-between pb-2 flex-wrap gap-2">
-        <CardTitle className="text-base font-semibold text-foreground">
-          {RANGE_LABELS[range]}
-        </CardTitle>
+        <div className="flex items-center gap-3 flex-wrap">
+          <CardTitle className="text-base font-semibold text-foreground">
+            {RANGE_LABELS[range]}
+          </CardTitle>
+          <span
+            className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}
+          >
+            <TrendIcon className="h-4 w-4" />
+            {positive ? '+' : ''}$
+            {Math.abs(net).toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
+            <span className="text-xs opacity-75">
+              ({positive ? '+' : ''}
+              {pct.toFixed(2)}%)
+            </span>
+          </span>
+        </div>
 
         {/* Low res combobox */}
         <div className="md:hidden">
@@ -195,7 +220,7 @@ export function BalanceChart() {
             <SelectContent>
               {RANGES.map((rangeKey) => (
                 <SelectItem key={rangeKey} value={rangeKey}>
-                  {RANGE_LABELS[rangeKey].replace('Balance — ', '')}
+                  {RANGE_LABELS[rangeKey].replace('Balance - ', '')}
                 </SelectItem>
               ))}
             </SelectContent>

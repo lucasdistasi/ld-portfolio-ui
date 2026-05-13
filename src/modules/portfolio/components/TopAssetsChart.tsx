@@ -51,14 +51,14 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
 
 export function TopAssetsChart() {
   return (
-    <Card className="bg-card border-border text-card-foreground">
+    <Card className="bg-card border-border text-card-foreground flex flex-col">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
           Top Assets Allocation
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-row items-center justify-center gap-4 py-4 px-6">
-        <ChartContainer config={chartConfig} className="h-64 w-64 shrink-0">
+      <CardContent className="flex flex-1 flex-row items-center justify-center gap-4 py-4 px-6">
+        <ChartContainer config={chartConfig} className="h-72 w-72 shrink-0">
           <PieChart>
             <Pie
               data={CHART_DATA}
