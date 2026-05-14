@@ -37,6 +37,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     label: 'Stock',
     children: [
+      { label: 'Insights', to: '/stocks/insights' },
       { label: 'Stocks' },
       { label: 'Brokers' },
       { label: 'Transactions' },

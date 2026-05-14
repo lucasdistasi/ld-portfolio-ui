@@ -8,6 +8,7 @@ import CryptosPage from '@/modules/crypto/pages/CryptosPage.tsx';
 import { PlatformsPage } from '@/modules/crypto/pages/PlatformsPage.tsx';
 import { InsightsPage as CryptoInsightsPage } from '@/modules/crypto/pages/InsightsPage.tsx';
 import { TransactionsPage as CryptoTransactionsPage } from '@/modules/crypto/pages/TransactionsPage.tsx';
+import { InsightsPage as StocksInsightsPage } from '@/modules/stocks/pages/InsightsPage.tsx';
 
 export const router = createBrowserRouter([
   {
@@ -33,6 +34,10 @@ export const router = createBrowserRouter([
       {
         path: '/cryptos/transactions',
         element: <CryptoTransactionsPage />,
+      },
+      {
+        path: '/stocks/insights',
+        element: <StocksInsightsPage />,
       },
     ],
   },
