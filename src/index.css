@@ -129,7 +129,8 @@
   }
 
   /* Make the native date picker calendar icon visible in dark mode */
-  .dark input[type='date']::-webkit-calendar-picker-indicator {
+  .dark input[type='date']::-webkit-calendar-picker-indicator,
+  .dark input[type='datetime-local']::-webkit-calendar-picker-indicator {
     filter: invert(1) brightness(1);
     cursor: pointer;
   }

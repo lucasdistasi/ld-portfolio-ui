@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AddTransactionDialog } from '@/modules/crypto/components/AddTransactionDialog';
 import {
   Table,
   TableBody,
@@ -200,6 +201,7 @@ function formatMarketCap(value: number): string {
 }
 
 const CryptosPage = () => {
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
 
   // search filters live as you type
@@ -238,9 +240,17 @@ const CryptosPage = () => {
 
   return (
     <>
+      <AddTransactionDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+      />
+
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-semibold">Cryptos</h1>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+        <Button
+          className="bg-blue-600 hover:bg-blue-700 text-white"
+          onClick={() => setDialogOpen(true)}
+        >
           + Add Transaction
         </Button>
       </div>
