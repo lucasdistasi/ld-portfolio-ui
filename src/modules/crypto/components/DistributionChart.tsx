@@ -48,7 +48,7 @@ export function DistributionChart({ title, data }: DistributionChartProps) {
           {title}
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-row items-center justify-center gap-4 py-4 px-6">
+      <CardContent className="flex flex-col items-center gap-4 py-4 px-6 min-[500px]:flex-row min-[500px]:justify-center">
         <ChartContainer config={chartConfig} className="h-72 w-72 shrink-0">
           <PieChart>
             <Pie
@@ -65,7 +65,7 @@ export function DistributionChart({ title, data }: DistributionChartProps) {
           </PieChart>
         </ChartContainer>
 
-        <div className="hidden min-[500px]:flex flex-col gap-3">
+        <div className="flex flex-col gap-2 min-[500px]:gap-3">
           {enriched.map((entry) => (
             <div key={entry.name} className="flex items-center gap-3">
               <span
