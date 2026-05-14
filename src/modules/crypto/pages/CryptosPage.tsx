@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AddTransactionDialog } from '@/modules/crypto/components/AddTransactionDialog';
 import {
   Table,
@@ -17,21 +18,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shadcn/components/ui/select';
+import type { CryptoResponse } from '@/modules/crypto/types/CryptoResponse.ts';
 
-interface Crypto {
-  id: number;
-  rank: number;
-  name: string;
-  ticker: string;
-  price: number;
-  change24h: number;
-  marketCap: number;
-  balance: number;
-}
-
-const ALL_CRYPTOS: Crypto[] = [
+const ALL_CRYPTOS: CryptoResponse[] = [
   {
-    id: 1,
+    id: 'bitcoin',
     rank: 1,
     name: 'Bitcoin',
     ticker: 'BTC',
@@ -41,7 +32,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 15600.0,
   },
   {
-    id: 2,
+    id: 'ethereum',
     rank: 2,
     name: 'Ethereum',
     ticker: 'ETH',
@@ -51,7 +42,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 4680.0,
   },
   {
-    id: 3,
+    id: 'binancecoin',
     rank: 3,
     name: 'BNB',
     ticker: 'BNB',
@@ -61,7 +52,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 1237.5,
   },
   {
-    id: 4,
+    id: 'solana',
     rank: 4,
     name: 'Solana',
     ticker: 'SOL',
@@ -71,7 +62,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 1779.6,
   },
   {
-    id: 5,
+    id: 'ripple',
     rank: 5,
     name: 'XRP',
     ticker: 'XRP',
@@ -81,7 +72,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 520.0,
   },
   {
-    id: 6,
+    id: 'cardano',
     rank: 6,
     name: 'Cardano',
     ticker: 'ADA',
@@ -91,7 +82,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 225.0,
   },
   {
-    id: 7,
+    id: 'avalanche-2',
     rank: 7,
     name: 'Avalanche',
     ticker: 'AVAX',
@@ -101,7 +92,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 382.0,
   },
   {
-    id: 8,
+    id: 'dogecoin',
     rank: 8,
     name: 'Dogecoin',
     ticker: 'DOGE',
@@ -111,7 +102,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 160.0,
   },
   {
-    id: 9,
+    id: 'polkadot',
     rank: 9,
     name: 'Polkadot',
     ticker: 'DOT',
@@ -121,7 +112,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 87.5,
   },
   {
-    id: 10,
+    id: 'chainlink',
     rank: 10,
     name: 'Chainlink',
     ticker: 'LINK',
@@ -131,7 +122,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 146.0,
   },
   {
-    id: 11,
+    id: 'litecoin',
     rank: 11,
     name: 'Litecoin',
     ticker: 'LTC',
@@ -141,7 +132,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 854.0,
   },
   {
-    id: 12,
+    id: 'uniswap',
     rank: 12,
     name: 'Uniswap',
     ticker: 'UNI',
@@ -151,7 +142,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 102.0,
   },
   {
-    id: 13,
+    id: 'cosmos',
     rank: 13,
     name: 'Cosmos',
     ticker: 'ATOM',
@@ -161,7 +152,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 98.0,
   },
   {
-    id: 14,
+    id: 'near',
     rank: 14,
     name: 'Near',
     ticker: 'NEAR',
@@ -171,7 +162,7 @@ const ALL_CRYPTOS: Crypto[] = [
     balance: 64.5,
   },
   {
-    id: 15,
+    id: 'aptos',
     rank: 15,
     name: 'Aptos',
     ticker: 'APT',
@@ -377,13 +368,15 @@ const CryptosPage = () => {
                     })}
                   </TableCell>
                   <TableCell className="text-right pr-6">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="text-blue-400 hover:text-blue-300 hover:bg-accent"
-                    >
-                      View
-                    </Button>
+                    <Link to={`/cryptos/${crypto.id}`}>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-blue-400 cursor-pointer hover:text-blue-300 hover:bg-accent"
+                      >
+                        View
+                      </Button>
+                    </Link>
                   </TableCell>
                 </TableRow>
               );
