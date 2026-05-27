@@ -1,5 +1,5 @@
 import { PortfolioCard } from '@/modules/portfolio/components/PortfolioCard';
-import { BalanceChart } from '@/modules/portfolio/components/BalanceChart.tsx';
+import { DatesBalanceChart } from '@/modules/portfolio/components/DatesBalanceChart.tsx';
 import { FearGreedCard } from '@/modules/portfolio/components/FearGreedCard';
 import { AllocationChart } from '@/modules/portfolio/components/AllocationChart';
 import { TopAssetsChart } from '@/modules/portfolio/components/TopAssetsChart';
@@ -42,7 +42,7 @@ const PortfolioHomePage = () => {
       </div>
 
       <div className="mt-6">
-        <BalanceChart />
+        <DatesBalanceChart />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 2xl:grid-cols-3">

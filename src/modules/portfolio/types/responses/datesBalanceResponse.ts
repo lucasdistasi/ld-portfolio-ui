@@ -1,6 +1,12 @@
 export interface DatesBalanceResponse {
-  data: DateBalance[];
+  data: HistoricalBalanceResponse;
   cachedAt: string;
+}
+
+interface HistoricalBalanceResponse {
+  balances: DateBalance[];
+  percentChange: number;
+  absoluteChange: number;
 }
 
 interface DateBalance {
