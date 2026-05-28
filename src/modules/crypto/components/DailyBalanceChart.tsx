@@ -23,8 +23,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shadcn/components/ui/select';
-
-type RangeKey = '1D' | '3D' | '1W' | '1M' | '3M' | '6M' | '1Y' | 'ALL';
+import { type RangeKey, RANGES } from '@/shared/types/date-range.ts';
 
 interface DataPoint {
   label: string;
@@ -141,8 +140,6 @@ const RANGE_LABELS: Record<RangeKey, string> = {
   '1Y': 'Daily Balance - Last Year',
   ALL: 'Daily Balance - All Time',
 };
-
-const RANGES: RangeKey[] = ['1D', '3D', '1W', '1M', '3M', '6M', '1Y', 'ALL'];
 
 const chartConfig = {
   balance: { label: 'Balance', color: '#60a5fa' },
