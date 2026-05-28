@@ -25,8 +25,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shadcn/components/ui/select';
+import { type RangeKey, RANGES } from '@/shared/types/date-range.ts';
 
-// ── mock data ────────────────────────────────────────────────────────────────
 const TOTAL_BALANCE = {
   balance: 12_450.0,
   netChange24h: 185.3,
@@ -48,8 +48,6 @@ const allocationConfig = {
   Bars: { label: 'Bars', color: '#f59e0b' },
   Coins: { label: 'Coins', color: '#fbbf24' },
 };
-
-type RangeKey = '1D' | '3D' | '1W' | '1M' | '3M' | '6M' | '1Y' | 'ALL';
 
 interface DataPoint {
   label: string;
@@ -167,10 +165,8 @@ const RANGE_LABELS: Record<RangeKey, string> = {
   ALL: 'Balance — All Time',
 };
 
-const RANGES: RangeKey[] = ['1D', '3D', '1W', '1M', '3M', '6M', '1Y', 'ALL'];
 const ACCENT = '#f59e0b'; // amber-400
 const chartConfig = { balance: { label: 'Balance', color: ACCENT } };
-// ─────────────────────────────────────────────────────────────────────────────
 
 function TrendBadge({
   value,

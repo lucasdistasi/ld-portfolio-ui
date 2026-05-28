@@ -1,9 +1,9 @@
 import { portfolioBalanceTrackerApi } from './client.ts';
 import type { DatesBalanceResponse } from '../types/responses/datesBalanceResponse.ts';
-import { DateRange } from '@/shared/types/DateRange.ts';
+import { DATE_RANGE, type DateRange } from '@/shared/types/date-range.ts';
 
 const MOCK_BY_RANGE: Record<DateRange, DatesBalanceResponse['data']> = {
-  [DateRange.LAST_DAY]: {
+  [DATE_RANGE.LAST_DAY]: {
     balances: [
       { date: '2026-05-27', balance: '38400.00' },
       { date: '2026-05-27', balance: '44200.00' },
@@ -16,7 +16,7 @@ const MOCK_BY_RANGE: Record<DateRange, DatesBalanceResponse['data']> = {
     absoluteChange: 3950.0,
     percentChange: 10.28,
   },
-  [DateRange.THREE_DAYS]: {
+  [DATE_RANGE.THREE_DAYS]: {
     balances: [
       { date: '2026-05-25', balance: '52000.00' },
       { date: '2026-05-25', balance: '34500.00' },
@@ -28,7 +28,7 @@ const MOCK_BY_RANGE: Record<DateRange, DatesBalanceResponse['data']> = {
     absoluteChange: -9650.0,
     percentChange: -18.56,
   },
-  [DateRange.ONE_WEEK]: {
+  [DATE_RANGE.ONE_WEEK]: {
     balances: [
       { date: '2026-05-21', balance: '49300.00' },
       { date: '2026-05-22', balance: '68100.00' },
@@ -41,7 +41,7 @@ const MOCK_BY_RANGE: Record<DateRange, DatesBalanceResponse['data']> = {
     absoluteChange: -6950.0,
     percentChange: -14.1,
   },
-  [DateRange.ONE_MONTH]: {
+  [DATE_RANGE.ONE_MONTH]: {
     balances: [
       { date: '2026-04-29', balance: '33000.00' },
       { date: '2026-05-03', balance: '48500.00' },
@@ -55,7 +55,7 @@ const MOCK_BY_RANGE: Record<DateRange, DatesBalanceResponse['data']> = {
     absoluteChange: 9350.0,
     percentChange: 28.33,
   },
-  [DateRange.THREE_MONTHS]: {
+  [DATE_RANGE.THREE_MONTHS]: {
     balances: [
       { date: '2026-03-01', balance: '28000.00' },
       { date: '2026-03-15', balance: '44000.00' },
@@ -69,7 +69,7 @@ const MOCK_BY_RANGE: Record<DateRange, DatesBalanceResponse['data']> = {
     absoluteChange: 14350.0,
     percentChange: 51.25,
   },
-  [DateRange.SIX_MONTHS]: {
+  [DATE_RANGE.SIX_MONTHS]: {
     balances: [
       { date: '2025-12-01', balance: '21000.00' },
       { date: '2026-01-01', balance: '35000.00' },
@@ -82,7 +82,7 @@ const MOCK_BY_RANGE: Record<DateRange, DatesBalanceResponse['data']> = {
     absoluteChange: 21350.0,
     percentChange: 101.67,
   },
-  [DateRange.ONE_YEAR]: {
+  [DATE_RANGE.ONE_YEAR]: {
     balances: [
       { date: '2025-05-01', balance: '15000.00' },
       { date: '2025-07-01', balance: '22000.00' },
@@ -96,7 +96,7 @@ const MOCK_BY_RANGE: Record<DateRange, DatesBalanceResponse['data']> = {
     absoluteChange: 27350.0,
     percentChange: 182.33,
   },
-  [DateRange.ALL]: {
+  [DATE_RANGE.ALL]: {
     balances: [
       { date: '2021-01-01', balance: '5000.00' },
       { date: '2021-07-01', balance: '18000.00' },

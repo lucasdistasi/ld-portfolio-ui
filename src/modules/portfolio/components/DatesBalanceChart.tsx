@@ -1,13 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  CartesianGrid,
   Area,
   AreaChart,
+  CartesianGrid,
+  Tooltip,
   XAxis,
   YAxis,
-  Tooltip,
 } from 'recharts';
-import { TrendingUp, TrendingDown } from 'lucide-react';
+import { TrendingDown, TrendingUp } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -23,36 +23,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shadcn/components/ui/select';
-import { DateRange } from '@/shared/types/DateRange.ts';
 import { useGetDatesBalance } from '@/modules/portfolio/hooks/useGetDatesBalance.ts';
 import { formatDate } from '@/shared/utils/utils.ts';
 import { Skeleton } from '@/shadcn/components/ui/skeleton.tsx';
+import {
+  RANGE_LABELS,
+  RANGE_TO_DATE_RANGE,
+  type RangeKey,
+  RANGES,
+} from '@/shared/types/date-range.ts';
 
-type RangeKey = '1D' | '3D' | '1W' | '1M' | '3M' | '6M' | '1Y' | 'ALL';
-
-const RANGE_TO_DATE_RANGE: Record<RangeKey, DateRange> = {
-  '1D': DateRange.LAST_DAY,
-  '3D': DateRange.THREE_DAYS,
-  '1W': DateRange.ONE_WEEK,
-  '1M': DateRange.ONE_MONTH,
-  '3M': DateRange.THREE_MONTHS,
-  '6M': DateRange.SIX_MONTHS,
-  '1Y': DateRange.ONE_YEAR,
-  ALL: DateRange.ALL,
-};
-
-const RANGE_LABELS: Record<RangeKey, string> = {
-  '1D': 'Balance - Last 24 Hours',
-  '3D': 'Balance - Last 3 Days',
-  '1W': 'Balance - Last Week',
-  '1M': 'Balance - Last Month',
-  '3M': 'Balance - Last 3 Months',
-  '6M': 'Balance - Last 6 Months',
-  '1Y': 'Balance - Last Year',
-  ALL: 'Balance - All Time',
-};
-
-const RANGES: RangeKey[] = ['1D', '3D', '1W', '1M', '3M', '6M', '1Y', 'ALL'];
 const chartConfig = {
   balance: { label: 'Balance', color: '#60a5fa' },
 };
@@ -81,6 +61,16 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 
 export function DatesBalanceChart() {
   const [range, setRange] = useState<RangeKey>('1W');
+  const [isSmallScreen, setIsSmallScreen] = useState(
+    () => window.innerWidth < 1536,
+  );
+
+  useEffect(() => {
+    const handler = () => setIsSmallScreen(window.innerWidth < 1536);
+    window.addEventListener('resize', handler);
+    return () => window.removeEventListener('resize', handler);
+  }, []);
+
   const { data: response, isLoading } = useGetDatesBalance(
     RANGE_TO_DATE_RANGE[range],
   );
@@ -188,6 +178,7 @@ export function DatesBalanceChart() {
               />
               <XAxis
                 dataKey="label"
+                hide={isSmallScreen}
                 tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
                 axisLine={{ stroke: 'var(--color-border)' }}
                 tickLine={false}
