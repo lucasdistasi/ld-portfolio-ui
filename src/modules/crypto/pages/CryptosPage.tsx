@@ -8,16 +8,16 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/shadcn/components/ui/table';
-import { Button } from '@/shadcn/components/ui/button';
-import { Input } from '@/shadcn/components/ui/input';
+} from '@/shared/shadcn/components/ui/table';
+import { Button } from '@/shared/shadcn/components/ui/button';
+import { Input } from '@/shared/shadcn/components/ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/shadcn/components/ui/select';
+} from '@/shared/shadcn/components/ui/select';
 import type { CryptoResponse } from '@/modules/crypto/types/CryptoResponse.ts';
 
 const ALL_CRYPTOS: CryptoResponse[] = [

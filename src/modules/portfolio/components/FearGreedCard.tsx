@@ -3,7 +3,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from '@/shadcn/components/ui/card';
+} from '@/shared/shadcn/components/ui/card';
 
 interface FearGreedCardProps {
   title: string;

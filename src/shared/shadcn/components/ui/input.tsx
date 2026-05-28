@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { cn } from '@/shadcn/lib/utils';
+import { cn } from '@/shared/shadcn/lib/utils';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
 

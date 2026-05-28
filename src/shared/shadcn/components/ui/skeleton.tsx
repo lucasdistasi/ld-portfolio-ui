@@ -1,4 +1,4 @@
-import { cn } from '@/shadcn/lib/utils';
+import { cn } from '@/shared/shadcn/lib/utils';
 
 function Skeleton({
   className,

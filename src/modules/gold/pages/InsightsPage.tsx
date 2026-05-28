@@ -4,7 +4,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from '@/shadcn/components/ui/card';
+} from '@/shared/shadcn/components/ui/card';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import {
   Area,
@@ -16,15 +16,15 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Button } from '@/shadcn/components/ui/button';
-import { ChartContainer } from '@/shadcn/components/ui/chart';
+import { Button } from '@/shared/shadcn/components/ui/button';
+import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/shadcn/components/ui/select';
+} from '@/shared/shadcn/components/ui/select';
 import { type RangeKey, RANGES } from '@/shared/types/date-range.ts';
 
 const TOTAL_BALANCE = {

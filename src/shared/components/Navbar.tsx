@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Button } from '@/shadcn/components/ui/button';
+import { Button } from '@/shared/shadcn/components/ui/button';
 import { Link } from 'react-router-dom';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/shadcn/components/ui/dropdown-menu';
+} from '@/shared/shadcn/components/ui/dropdown-menu';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { DarkModeToggle } from '@/shared/components/DarkModeToggle';
 
