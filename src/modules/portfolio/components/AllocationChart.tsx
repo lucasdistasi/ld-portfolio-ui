@@ -4,8 +4,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from '@/shadcn/components/ui/card';
-import { ChartContainer } from '@/shadcn/components/ui/chart';
+} from '@/shared/shadcn/components/ui/card';
+import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 
 const ALLOCATION_DATA = [
   { name: 'Crypto', value: 43, color: '#3b82f6', fill: '#3b82f6' },

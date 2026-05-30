@@ -13,16 +13,16 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from '@/shadcn/components/ui/card';
-import { Button } from '@/shadcn/components/ui/button';
-import { ChartContainer } from '@/shadcn/components/ui/chart';
+} from '@/shared/shadcn/components/ui/card';
+import { Button } from '@/shared/shadcn/components/ui/button';
+import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/shadcn/components/ui/select';
+} from '@/shared/shadcn/components/ui/select';
 import { type RangeKey, RANGES } from '@/shared/types/date-range.ts';
 
 interface DataPoint {

@@ -1,5 +1,5 @@
-import { Button } from '@/shadcn/components/ui/button';
-import { Card, CardContent } from '@/shadcn/components/ui/card';
+import { Button } from '@/shared/shadcn/components/ui/button';
+import { Card, CardContent } from '@/shared/shadcn/components/ui/card';
 import {
   Table,
   TableBody,
@@ -7,8 +7,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/shadcn/components/ui/table';
-import { Pencil, BarChart2, Trash2 } from 'lucide-react';
+} from '@/shared/shadcn/components/ui/table';
+import { BarChart2, Pencil, Trash2 } from 'lucide-react';
 
 interface Platform {
   id: number;

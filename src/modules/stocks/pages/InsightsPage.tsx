@@ -3,7 +3,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from '@/shadcn/components/ui/card';
+} from '@/shared/shadcn/components/ui/card';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { DailyArsBalanceChart } from '@/modules/stocks/components/DailyArsBalanceChart';
 import { DailyUsdBalanceChart } from '@/modules/stocks/components/DailyUsdBalanceChart';

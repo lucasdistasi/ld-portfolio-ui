@@ -13,19 +13,19 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from '@/shadcn/components/ui/card';
-import { Button } from '@/shadcn/components/ui/button';
-import { ChartContainer } from '@/shadcn/components/ui/chart';
+} from '@/shared/shadcn/components/ui/card';
+import { Button } from '@/shared/shadcn/components/ui/button';
+import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/shadcn/components/ui/select';
+} from '@/shared/shadcn/components/ui/select';
 import { useGetDatesBalance } from '@/modules/portfolio/hooks/useGetDatesBalance.ts';
 import { formatDate } from '@/shared/utils/utils.ts';
-import { Skeleton } from '@/shadcn/components/ui/skeleton.tsx';
+import { Skeleton } from '@/shared/shadcn/components/ui/skeleton.tsx';
 import {
   RANGE_LABELS,
   RANGE_TO_DATE_RANGE,

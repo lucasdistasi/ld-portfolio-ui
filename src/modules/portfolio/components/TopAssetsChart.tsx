@@ -4,8 +4,8 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from '@/shadcn/components/ui/card';
-import { ChartContainer } from '@/shadcn/components/ui/chart';
+} from '@/shared/shadcn/components/ui/card';
+import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 
 interface AssetSlice {
   ticker: string;

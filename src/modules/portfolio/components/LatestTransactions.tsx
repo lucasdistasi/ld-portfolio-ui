@@ -3,7 +3,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from '@/shadcn/components/ui/card';
+} from '@/shared/shadcn/components/ui/card';
 import {
   Table,
   TableBody,
@@ -11,7 +11,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/shadcn/components/ui/table';
+} from '@/shared/shadcn/components/ui/table';
 
 type TransactionType = 'Buy' | 'Sell';
 
