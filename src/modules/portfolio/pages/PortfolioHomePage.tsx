@@ -4,6 +4,8 @@ import { FearGreedCard } from '@/modules/portfolio/components/FearGreedCard';
 import { AllocationChart } from '@/modules/portfolio/components/AllocationChart';
 import { TopAssetsChart } from '@/modules/portfolio/components/TopAssetsChart';
 import { LatestTransactions } from '@/modules/portfolio/components/LatestTransactions.tsx';
+import { useGetFearAndGreedIndexes } from '@/modules/portfolio/hooks/useGetFearAndGreedIndexes.ts';
+import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 
 const PORTFOLIO_CARDS = [
   {
@@ -33,6 +35,11 @@ const PORTFOLIO_CARDS = [
 ];
 
 const PortfolioHomePage = () => {
+  const { data, isLoading } = useGetFearAndGreedIndexes();
+
+  const cryptoData = data?.data.crypto ?? { value: 0, description: 'Unknown' };
+  const stocksData = data?.data.stock ?? { value: 0, description: 'Unknown' };
+
   return (
     <>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
@@ -49,8 +56,23 @@ const PortfolioHomePage = () => {
         <AllocationChart />
         <TopAssetsChart />
         <div className="flex flex-col gap-6 md:grid md:grid-cols-2 2xl:flex 2xl:flex-col">
-          <FearGreedCard title="Crypto Fear & Greed Index" value={28} />
-          <FearGreedCard title="Stocks Fear & Greed Index" value={61} />
+          {isLoading ? (
+            <>
+              <Skeleton className="h-64 w-full rounded-xl" />
+              <Skeleton className="h-64 w-full rounded-xl" />
+            </>
+          ) : (
+            <>
+              <FearGreedCard
+                title="Crypto Fear & Greed Index"
+                value={cryptoData.value}
+              />
+              <FearGreedCard
+                title="Stocks Fear & Greed Index"
+                value={stocksData.value}
+              />
+            </>
+          )}
         </div>
       </div>
 
