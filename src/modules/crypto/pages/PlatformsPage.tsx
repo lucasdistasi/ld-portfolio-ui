@@ -9,6 +9,7 @@ import {
   TableRow,
 } from '@/shared/shadcn/components/ui/table';
 import { BarChart2, Pencil, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 interface Platform {
   id: number;
@@ -63,14 +64,16 @@ export const PlatformsPage = () => {
                         <Pencil className="h-3.5 w-3.5" />
                         Edit
                       </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-blue-400 hover:text-blue-300 hover:bg-accent gap-1"
-                      >
-                        <BarChart2 className="h-3.5 w-3.5" />
-                        View Insights
-                      </Button>
+                      <Link to={`/cryptos/platforms/${platform.id}`}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-blue-400 cursor-pointer hover:text-blue-300 hover:bg-accent gap-1"
+                        >
+                          <BarChart2 className="h-3.5 w-3.5" />
+                          View Insights
+                        </Button>
+                      </Link>
                       <Button
                         size="sm"
                         variant="ghost"
