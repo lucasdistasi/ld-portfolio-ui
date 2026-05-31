@@ -4,11 +4,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/shadcn/components/ui/card';
-
-interface FearGreedCardProps {
-  title: string;
-  value: number;
-}
+import type { FearGreedCardProps } from '../types/FearGreedCardProps';
 
 function getClassification(value: number): { label: string; color: string } {
   if (value === 0) return { label: 'Unknown', color: 'text-gray-400' };
