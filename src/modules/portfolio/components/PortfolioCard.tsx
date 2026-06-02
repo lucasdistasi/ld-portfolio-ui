@@ -5,21 +5,15 @@ import {
   CardTitle,
 } from '@/shared/shadcn/components/ui/card';
 import { TrendingDown, TrendingUp } from 'lucide-react';
-
-interface PortfolioCardProps {
-  title: string;
-  currentBalance: number;
-  percentageChange24h: number;
-  netChange24h: number;
-}
+import type { PortfolioCardProps } from '@/modules/portfolio/types/PortfolioCardProps.ts';
 
 export function PortfolioCard({
   title,
-  currentBalance,
-  percentageChange24h,
+  balance,
+  percentChange24h,
   netChange24h,
 }: PortfolioCardProps) {
-  const isPositive = percentageChange24h >= 0;
+  const isPositive = percentChange24h >= 0;
   const TrendIcon = isPositive ? TrendingUp : TrendingDown;
   const trendColor = isPositive ? 'text-emerald-400' : 'text-red-400';
   const sign = isPositive ? '+' : '';
@@ -36,7 +30,7 @@ export function PortfolioCard({
           <p className="text-xs text-muted-foreground">Current Balance</p>
           <p className="text-2xl font-semibold">
             $
-            {currentBalance.toLocaleString('en-US', {
+            {balance.toLocaleString('en-US', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })}
@@ -48,7 +42,7 @@ export function PortfolioCard({
             <p className="text-xs text-muted-foreground">% Change 24h</p>
             <p className={`text-sm font-medium ${trendColor}`}>
               {sign}
-              {percentageChange24h.toFixed(2)}%
+              {percentChange24h.toFixed(2)}%
             </p>
           </div>
           <div className="text-right">

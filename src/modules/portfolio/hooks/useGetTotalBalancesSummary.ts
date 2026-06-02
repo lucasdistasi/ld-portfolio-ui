@@ -5,7 +5,7 @@ import type { TotalBalancesResponse } from '../types/responses/totalBalancesSumm
 export function useGetTotalBalancesSummary() {
   return useQuery<TotalBalancesResponse>({
     queryKey: ['getTotalBalancesSummary'],
-    queryFn: getTotalBalancesSummary,
+    queryFn: () => getTotalBalancesSummary(),
     staleTime: 60_000,
     gcTime: 300_000,
   });
