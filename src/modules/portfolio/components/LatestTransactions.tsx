@@ -12,135 +12,53 @@ import {
   TableHeader,
   TableRow,
 } from '@/shared/shadcn/components/ui/table';
+import { useGetLatestTransactions } from '@/modules/transactions/hooks/useGetLatestTransactions.ts';
+import type { LatestTransactionsResponse } from '@/modules/transactions/types/responses/latestTransactionsResponse.ts';
+import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 
-type TransactionType = 'Buy' | 'Sell';
+type TransactionType = 'BUY' | 'SELL';
 
-interface Transaction {
-  id: number;
-  date: string;
-  asset: string;
-  category: 'Crypto' | 'Stock' | 'Gold';
-  type: TransactionType;
-  quantity: number;
-  price: number;
-  total: number;
-}
-
-const MOCK_TRANSACTIONS: Transaction[] = [
-  {
-    id: 1,
-    date: '2026-05-07',
-    asset: 'Bitcoin',
-    category: 'Crypto',
-    type: 'Buy',
-    quantity: 0.25,
-    price: 62400.0,
-    total: 15600.0,
-  },
-  {
-    id: 2,
-    date: '2026-05-06',
-    asset: 'AAPL',
-    category: 'Stock',
-    type: 'Sell',
-    quantity: 10,
-    price: 189.5,
-    total: 1895.0,
-  },
-  {
-    id: 3,
-    date: '2026-05-05',
-    asset: 'Ethereum',
-    category: 'Crypto',
-    type: 'Buy',
-    quantity: 1.5,
-    price: 3120.0,
-    total: 4680.0,
-  },
-  {
-    id: 4,
-    date: '2026-05-04',
-    asset: 'Gold 1oz',
-    category: 'Gold',
-    type: 'Buy',
-    quantity: 2,
-    price: 2340.5,
-    total: 4681.0,
-  },
-  {
-    id: 5,
-    date: '2026-05-03',
-    asset: 'NVDA',
-    category: 'Stock',
-    type: 'Buy',
-    quantity: 5,
-    price: 875.2,
-    total: 4376.0,
-  },
-  {
-    id: 6,
-    date: '2026-05-02',
-    asset: 'Solana',
-    category: 'Crypto',
-    type: 'Sell',
-    quantity: 12,
-    price: 148.3,
-    total: 1779.6,
-  },
-  {
-    id: 7,
-    date: '2026-05-01',
-    asset: 'MSFT',
-    category: 'Stock',
-    type: 'Buy',
-    quantity: 3,
-    price: 415.8,
-    total: 1247.4,
-  },
-  {
-    id: 8,
-    date: '2026-04-30',
-    asset: 'Gold 1oz',
-    category: 'Gold',
-    type: 'Sell',
-    quantity: 1,
-    price: 2310.0,
-    total: 2310.0,
-  },
-  {
-    id: 9,
-    date: '2026-04-29',
-    asset: 'Cardano',
-    category: 'Crypto',
-    type: 'Buy',
-    quantity: 500,
-    price: 0.45,
-    total: 225.0,
-  },
-  {
-    id: 10,
-    date: '2026-04-28',
-    asset: 'TSLA',
-    category: 'Stock',
-    type: 'Sell',
-    quantity: 4,
-    price: 172.6,
-    total: 690.4,
-  },
-];
-
-const CATEGORY_COLORS: Record<Transaction['category'], string> = {
-  Crypto: 'text-blue-400',
-  Stock: 'text-violet-400',
-  Gold: 'text-amber-400',
+const CATEGORY_COLORS: Record<LatestTransactionsResponse['asset'], string> = {
+  CRYPTO: 'text-blue-400',
+  STOCK: 'text-violet-400',
+  GOLD: 'text-amber-400',
 };
 
 const TYPE_STYLES: Record<TransactionType, string> = {
-  Buy: 'bg-emerald-900/40 text-emerald-400 border border-emerald-700/50',
-  Sell: 'bg-red-900/40 text-red-400 border border-red-700/50',
+  BUY: 'bg-emerald-900/40 text-emerald-400 border border-emerald-700/50',
+  SELL: 'bg-red-900/40 text-red-400 border border-red-700/50',
 };
 
+function currencyByAsset(asset: string): string {
+  return asset === 'STOCK' ? 'ARS' : 'USD';
+}
+
+function formatDate(dateStr: string, asset?: string): string {
+  const date = new Date(dateStr);
+  const datePart = date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+
+  if (asset === 'GOLD') {
+    return datePart;
+  }
+
+  const timePart = date.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+
+  return `${datePart} ${timePart}`;
+}
+
 export function LatestTransactions() {
+  const { data, isLoading } = useGetLatestTransactions();
+  const latestTransactions = data || [];
+
   return (
     <Card className="bg-card border-border text-card-foreground">
       <CardHeader className="pb-2">
@@ -168,44 +86,89 @@ export function LatestTransactions() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {MOCK_TRANSACTIONS.map((tx) => (
-              <TableRow
-                key={tx.id}
-                className="border-border hover:bg-accent/50"
-              >
-                <TableCell className="text-muted-foreground text-sm">
-                  {tx.date}
-                </TableCell>
-                <TableCell className="font-medium">{tx.asset}</TableCell>
+            {isLoading &&
+              Array.from({ length: 6 }).map((_, i) => (
+                <TableRow key={`skeleton-${i}`} className="border-border">
+                  <TableCell className="text-muted-foreground text-sm">
+                    <Skeleton className="h-4 w-24" />
+                  </TableCell>
+                  <TableCell className="font-medium">
+                    <Skeleton className="h-4 w-20" />
+                  </TableCell>
+                  <TableCell className="text-sm font-medium">
+                    <Skeleton className="h-4 w-20" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="h-4 w-16" />
+                  </TableCell>
+                  <TableCell className="text-right text-foreground/80">
+                    <Skeleton className="h-4 w-12" />
+                  </TableCell>
+                  <TableCell className="text-right text-foreground/80">
+                    <Skeleton className="h-4 w-16" />
+                  </TableCell>
+                  <TableCell className="text-right font-semibold">
+                    <Skeleton className="h-4 w-16" />
+                  </TableCell>
+                </TableRow>
+              ))}
+
+            {!isLoading && latestTransactions.length === 0 && (
+              <TableRow className="border-border">
                 <TableCell
-                  className={`text-sm font-medium ${CATEGORY_COLORS[tx.category]}`}
+                  colSpan={7}
+                  className="text-center text-muted-foreground py-6"
                 >
-                  {tx.category}
-                </TableCell>
-                <TableCell>
-                  <span
-                    className={`px-2 py-0.5 rounded text-xs font-semibold ${TYPE_STYLES[tx.type]}`}
-                  >
-                    {tx.type}
-                  </span>
-                </TableCell>
-                <TableCell className="text-right text-foreground/80">
-                  {tx.quantity}
-                </TableCell>
-                <TableCell className="text-right text-foreground/80">
-                  $
-                  {tx.price.toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                  })}
-                </TableCell>
-                <TableCell className="text-right font-semibold">
-                  $
-                  {tx.total.toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                  })}
+                  No transactions found
                 </TableCell>
               </TableRow>
-            ))}
+            )}
+
+            {!isLoading &&
+              latestTransactions.length > 0 &&
+              latestTransactions.map((transaction, index) => (
+                <TableRow
+                  key={index}
+                  className="border-border hover:bg-accent/50"
+                >
+                  <TableCell className="text-muted-foreground text-sm">
+                    {formatDate(transaction.date, transaction.asset)}
+                  </TableCell>
+                  <TableCell className="font-medium">
+                    {transaction.name ?? transaction.ticker ?? '—'}
+                  </TableCell>
+                  <TableCell
+                    className={`text-sm font-medium ${CATEGORY_COLORS[transaction.asset]}`}
+                  >
+                    {transaction.asset}
+                  </TableCell>
+                  <TableCell>
+                    <span
+                      className={`px-2 py-0.5 rounded text-xs font-semibold ${TYPE_STYLES[transaction.transactionType]}`}
+                    >
+                      {transaction.transactionType}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-right text-foreground/80">
+                    {transaction.quantity ?? '—'}
+                  </TableCell>
+                  <TableCell className="text-right text-foreground/80">
+                    {transaction.unitPrice != null
+                      ? `${currencyByAsset(transaction.asset)} $${Number(
+                          transaction.unitPrice,
+                        ).toLocaleString('en-US', {
+                          minimumFractionDigits: 2,
+                        })}`
+                      : '—'}
+                  </TableCell>
+                  <TableCell className="text-right font-semibold">
+                    {currencyByAsset(transaction.asset)} $
+                    {Number(transaction.totalPrice).toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                    })}
+                  </TableCell>
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
       </CardContent>
