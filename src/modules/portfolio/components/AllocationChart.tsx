@@ -6,16 +6,18 @@ import {
   CardTitle,
 } from '@/shared/shadcn/components/ui/card';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
+import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
+import { useGetPortfolioAllocation } from '../hooks/useGetPortfolioAllocation';
 
-const ALLOCATION_DATA = [
-  { name: 'Crypto', value: 43, color: '#3b82f6', fill: '#3b82f6' },
-  { name: 'Stocks', value: 37, color: '#8b5cf6', fill: '#8b5cf6' },
-  { name: 'Gold', value: 20, color: '#fbbf24', fill: '#fbbf24' },
-];
+const COLOR_BY_ASSET = {
+  Crypto: '#3b82f6',
+  Cedears: '#8b5cf6',
+  Gold: '#fbbf24',
+} as const;
 
 const chartConfig = {
   Crypto: { label: 'Crypto', color: '#3b82f6' },
-  Stocks: { label: 'Stocks', color: '#8b5cf6' },
+  Cedears: { label: 'Cedears', color: '#8b5cf6' },
   Gold: { label: 'Gold', color: '#fbbf24' },
 };
 
@@ -38,6 +40,68 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
 }
 
 export function AllocationChart() {
+  const { data, isLoading, error } = useGetPortfolioAllocation();
+
+  if (error) {
+    return (
+      <Card className="bg-card border-border text-card-foreground flex flex-col">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            Portfolio Allocation
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex items-center justify-center h-72">
+          <span className="text-red-400 text-sm">Error retrieving data</span>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isLoading || !data) {
+    return (
+      <Card className="bg-card border-border text-card-foreground flex flex-col">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            Portfolio Allocation
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center gap-4 py-4 px-6 min-[500px]:flex-row min-[500px]:justify-center">
+          <Skeleton className="h-72 w-72 shrink-0 rounded-full" />
+          <div className="flex flex-col gap-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3">
+                <Skeleton className="h-3 w-3 rounded-full" />
+                <Skeleton className="h-4 w-14" />
+                <Skeleton className="h-4 w-10" />
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const chartData = [
+    {
+      name: 'Crypto',
+      value: data.data.crypto,
+      color: COLOR_BY_ASSET.Crypto,
+      fill: COLOR_BY_ASSET.Crypto,
+    },
+    {
+      name: 'Cedears',
+      value: data.data.cedears,
+      color: COLOR_BY_ASSET.Cedears,
+      fill: COLOR_BY_ASSET.Cedears,
+    },
+    {
+      name: 'Gold',
+      value: data.data.gold,
+      color: COLOR_BY_ASSET.Gold,
+      fill: COLOR_BY_ASSET.Gold,
+    },
+  ];
+
   return (
     <Card className="bg-card border-border text-card-foreground flex flex-col">
       <CardHeader className="pb-2">
@@ -49,7 +113,7 @@ export function AllocationChart() {
         <ChartContainer config={chartConfig} className="h-72 w-72 shrink-0">
           <PieChart>
             <Pie
-              data={ALLOCATION_DATA}
+              data={chartData}
               cx="50%"
               cy="50%"
               innerRadius="55%"
@@ -63,7 +127,7 @@ export function AllocationChart() {
         </ChartContainer>
 
         <div className="flex flex-col gap-4">
-          {ALLOCATION_DATA.map((entry) => (
+          {chartData.map((entry) => (
             <div key={entry.name} className="flex items-center gap-3">
               <span
                 className="h-3 w-3 rounded-full shrink-0"

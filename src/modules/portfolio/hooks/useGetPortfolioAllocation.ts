@@ -5,7 +5,7 @@ import type { PortfolioAllocationResponse } from '../types/responses/portfolioAl
 export function useGetPortfolioAllocation() {
   return useQuery<PortfolioAllocationResponse>({
     queryKey: ['getPortfolioAllocation'],
-    queryFn: getPortfolioAllocation,
+    queryFn: () => getPortfolioAllocation(),
     staleTime: 60_000,
     gcTime: 300_000,
   });
