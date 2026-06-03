@@ -6,34 +6,26 @@ import {
   CardTitle,
 } from '@/shared/shadcn/components/ui/card';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
+import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
+import { useGetTopAssetsByBalance } from '../hooks/useGetTopAssetsByBalance';
 
-interface AssetSlice {
-  ticker: string;
-  value: number;
-  fill: string;
-}
-
-const CHART_DATA: AssetSlice[] = [
-  { ticker: 'BTC', value: 22, fill: '#f59e0b' },
-  { ticker: 'ETH', value: 12, fill: '#6366f1' },
-  { ticker: 'AAPL', value: 10, fill: '#3b82f6' },
-  { ticker: 'Gold', value: 8, fill: '#fbbf24' },
-  { ticker: 'NVDA', value: 7, fill: '#10b981' },
-  { ticker: 'SOL', value: 6, fill: '#8b5cf6' },
-  { ticker: 'MSFT', value: 5, fill: '#06b6d4' },
-  { ticker: 'BNB', value: 4, fill: '#f97316' },
-  { ticker: 'ADA', value: 3, fill: '#ec4899' },
-  { ticker: 'TSLA', value: 3, fill: '#ef4444' },
-  { ticker: 'Others', value: 20, fill: '#a1a1aa' },
+const COLORS = [
+  '#f59e0b',
+  '#6366f1',
+  '#3b82f6',
+  '#10b981',
+  '#8b5cf6',
+  '#06b6d4',
+  '#f97316',
+  '#ec4899',
+  '#ef4444',
+  '#84cc16',
+  '#a1a1aa',
 ];
-
-const chartConfig = Object.fromEntries(
-  CHART_DATA.map((d) => [d.ticker, { label: d.ticker, color: d.fill }]),
-);
 
 interface CustomTooltipProps {
   active?: boolean;
-  payload?: { payload: AssetSlice }[];
+  payload?: { payload: { ticker: string; value: number; fill: string } }[];
 }
 
 function CustomTooltip({ active, payload }: CustomTooltipProps) {
@@ -50,6 +42,57 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
 }
 
 export function TopAssetsChart() {
+  const { data, isLoading, error } = useGetTopAssetsByBalance();
+
+  if (error) {
+    return (
+      <Card className="bg-card border-border text-card-foreground flex flex-col">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            Top Assets Allocation
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex items-center justify-center h-72">
+          <span className="text-red-400 text-sm">Error retrieving data</span>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isLoading || !data) {
+    return (
+      <Card className="bg-card border-border text-card-foreground flex flex-col">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            Top Assets Allocation
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center gap-4 py-4 px-6 min-[500px]:flex-row min-[500px]:justify-center">
+          <Skeleton className="h-72 w-72 shrink-0 rounded-full" />
+          <div className="flex flex-col gap-2">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3">
+                <Skeleton className="h-2.5 w-2.5 rounded-full" />
+                <Skeleton className="h-4 w-12" />
+                <Skeleton className="h-4 w-8" />
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const chartData = data.data.map((asset, i) => ({
+    ticker: asset.ticker,
+    value: asset.allocation,
+    fill: COLORS[i % COLORS.length],
+  }));
+
+  const chartConfig = Object.fromEntries(
+    chartData.map((d) => [d.ticker, { label: d.ticker, color: d.fill }]),
+  );
+
   return (
     <Card className="bg-card border-border text-card-foreground flex flex-col">
       <CardHeader className="pb-2">
@@ -61,7 +104,7 @@ export function TopAssetsChart() {
         <ChartContainer config={chartConfig} className="h-72 w-72 shrink-0">
           <PieChart>
             <Pie
-              data={CHART_DATA}
+              data={chartData}
               cx="50%"
               cy="50%"
               innerRadius="50%"
@@ -77,7 +120,7 @@ export function TopAssetsChart() {
 
         {/* Legend */}
         <div className="flex flex-col gap-2">
-          {CHART_DATA.map((entry) => (
+          {chartData.map((entry) => (
             <div key={entry.ticker} className="flex items-center gap-3">
               <span
                 className="h-2.5 w-2.5 rounded-full shrink-0"
