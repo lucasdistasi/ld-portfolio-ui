@@ -95,6 +95,10 @@ export const InsightsPage = () => {
 
   return (
     <div className="space-y-6">
+      <h1 className="text-center text-4xl font-bold tracking-tight">
+        Crypto Portfolio
+      </h1>
+
       {/* Summary cards */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {/* Card 1 – Total Holdings */}

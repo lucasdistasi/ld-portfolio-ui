@@ -253,6 +253,10 @@ export const InsightsPage = () => {
 
   return (
     <div className="space-y-6">
+      <h1 className="text-center text-4xl font-bold tracking-tight">
+        Gold Portfolio
+      </h1>
+
       {/* Cards */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         {/* Card 1 – Total Balance */}
