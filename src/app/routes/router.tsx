@@ -8,10 +8,11 @@ import CryptosPage from '@/modules/crypto/pages/CryptosPage.tsx';
 import { PlatformsPage } from '@/modules/crypto/pages/PlatformsPage.tsx';
 import { InsightsPage as CryptoInsightsPage } from '@/modules/crypto/pages/InsightsPage.tsx';
 import { TransactionsPage as CryptoTransactionsPage } from '@/modules/crypto/pages/TransactionsPage.tsx';
-import { InsightsPage as StocksInsightsPage } from '@/modules/stocks/pages/InsightsPage.tsx';
+import { InsightsPage as CedearInsightsPage } from '@/modules/cedears/pages/InsightsPage.tsx';
 import { InsightsPage as GoldInsightsPage } from '@/modules/gold/pages/InsightsPage.tsx';
 import { CryptoDetailsPage } from '@/modules/crypto/pages/CryptoDetailsPage.tsx';
 import { PlatformDetailsPage } from '@/modules/crypto/pages/PlatformDetailsPage.tsx';
+import CedearsPage from '@/modules/cedears/pages/CedearsPage.tsx';
 
 export const router = createBrowserRouter([
   {
@@ -47,8 +48,12 @@ export const router = createBrowserRouter([
         element: <CryptoTransactionsPage />,
       },
       {
-        path: '/stocks/insights',
-        element: <StocksInsightsPage />,
+        path: '/cedears',
+        element: <CedearsPage />,
+      },
+      {
+        path: '/cedears/insights',
+        element: <CedearInsightsPage />,
       },
       {
         path: '/gold/insights',

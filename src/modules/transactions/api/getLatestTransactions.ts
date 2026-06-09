@@ -3,7 +3,7 @@ import { transactionServiceApi } from '@/modules/transactions/api/client.ts';
 
 const MOCKED_DATA: LatestTransactionsResponse[] = [
   {
-    asset: 'STOCK',
+    asset: 'CEDEAR',
     ticker: 'MELI',
     quantity: '10',
     transactionType: 'SELL',
@@ -30,7 +30,7 @@ const MOCKED_DATA: LatestTransactionsResponse[] = [
     date: '2026-03-01',
   },
   {
-    asset: 'STOCK',
+    asset: 'CEDEAR',
     ticker: 'AAPL',
     quantity: '30',
     transactionType: 'BUY',
@@ -62,7 +62,7 @@ const MOCKED_DATA: LatestTransactionsResponse[] = [
     date: '2026-01-05T21:12:35',
   },
   {
-    asset: 'STOCK',
+    asset: 'CEDEAR',
     ticker: 'SPY',
     quantity: '50',
     transactionType: 'BUY',

@@ -12,4 +12,4 @@ export interface LatestTransactionsResponse {
 
 type TransactionType = 'BUY' | 'SELL';
 
-type AssetType = 'CRYPTO' | 'STOCK' | 'GOLD';
+type AssetType = 'CRYPTO' | 'CEDEAR' | 'GOLD';

@@ -32,8 +32,8 @@ const PortfolioHomePage = () => {
     percentChange24h: 0,
     netChange24h: 0,
   };
-  const stocksBalance = totalBalancesData?.data.cedears ?? {
-    title: 'Stocks',
+  const cedearsBalance = totalBalancesData?.data.cedears ?? {
+    title: 'Cedears',
     balance: 0,
     percentChange24h: 0,
     netChange24h: 0,
@@ -77,7 +77,11 @@ const PortfolioHomePage = () => {
           <>
             <PortfolioCard key={'Total'} title="Total" {...totalBalance} />
             <PortfolioCard key={'Crypto'} title="Crypto" {...cryptoBalance} />
-            <PortfolioCard key={'Stocks'} title="Stocks" {...stocksBalance} />
+            <PortfolioCard
+              key={'Cedears'}
+              title="Cedears"
+              {...cedearsBalance}
+            />
             <PortfolioCard key={'Gold'} title="Gold" {...goldBalance} />
           </>
         )}
