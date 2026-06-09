@@ -1,21 +1,8 @@
 import React, { useState } from 'react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/shared/shadcn/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/shadcn/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import type {
   Transaction,
   TransactionType,
@@ -297,18 +284,12 @@ export const TransactionsPage = () => {
   const rows = [...ALL_TRANSACTIONS]
     .filter((t) => {
       const f = appliedFilters;
-      if (f.ticker && !t.ticker.toLowerCase().includes(f.ticker.toLowerCase()))
-        return false;
-      if (f.name && !t.name.toLowerCase().includes(f.name.toLowerCase()))
-        return false;
+      if (f.ticker && !t.ticker.toLowerCase().includes(f.ticker.toLowerCase())) return false;
+      if (f.name && !t.name.toLowerCase().includes(f.name.toLowerCase())) return false;
       if (f.type !== 'ALL' && t.type !== f.type) return false;
       if (f.amountMin && t.netAmount < parseFloat(f.amountMin)) return false;
       if (f.amountMax && t.netAmount > parseFloat(f.amountMax)) return false;
-      if (
-        f.exchange &&
-        !t.exchange.toLowerCase().includes(f.exchange.toLowerCase())
-      )
-        return false;
+      if (f.exchange && !t.exchange.toLowerCase().includes(f.exchange.toLowerCase())) return false;
       if (f.dateFrom && t.date < f.dateFrom) return false;
 
       return !(f.dateTo && t.date > f.dateTo);
@@ -339,48 +320,39 @@ export const TransactionsPage = () => {
   return (
     <>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Transactions</h1>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-          + Add Transaction
-        </Button>
+        <Button className="bg-blue-600 text-white hover:bg-blue-700">+ Add Transaction</Button>
       </div>
 
       {/* Filters */}
-      <div className="rounded-lg border border-border bg-card p-4 mb-4 space-y-4">
+      <div className="border-border bg-card mb-4 space-y-4 rounded-lg border p-4">
         {/* Row 1 – text filters */}
-        <div className="flex flex-wrap gap-3 items-end">
+        <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Ticker</span>
+            <span className="text-muted-foreground text-xs">Ticker</span>
             <Input
               placeholder="e.g. BTC"
               value={ticker}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setTicker(e.target.value)
-              }
-              className="w-32 bg-background border-border"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTicker(e.target.value)}
+              className="bg-background border-border w-32"
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Crypto name</span>
+            <span className="text-muted-foreground text-xs">Crypto name</span>
             <Input
               placeholder="e.g. Bitcoin"
               value={name}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setName(e.target.value)
-              }
-              className="w-40 bg-background border-border"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
+              className="bg-background border-border w-40"
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Type</span>
-            <Select
-              value={type}
-              onValueChange={(v) => setType(v as TransactionType | 'ALL')}
-            >
-              <SelectTrigger className="w-28 bg-background border-border">
+            <span className="text-muted-foreground text-xs">Type</span>
+            <Select value={type} onValueChange={(v) => setType(v as TransactionType | 'ALL')}>
+              <SelectTrigger className="bg-background border-border w-28">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -392,80 +364,67 @@ export const TransactionsPage = () => {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Exchange</span>
+            <span className="text-muted-foreground text-xs">Exchange</span>
             <Input
               placeholder="e.g. Binance"
               value={exchange}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setExchange(e.target.value)
-              }
-              className="w-36 bg-background border-border"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setExchange(e.target.value)}
+              className="bg-background border-border w-36"
             />
           </div>
         </div>
 
         {/* Row 2 – amount + date range */}
-        <div className="flex flex-wrap gap-3 items-end">
+        <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Net amount ≥</span>
+            <span className="text-muted-foreground text-xs">Net amount ≥</span>
             <Input
               type="number"
               placeholder="0.00"
               value={amountMin}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setAmountMin(e.target.value)
-              }
-              className="w-32 bg-background border-border"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAmountMin(e.target.value)}
+              className="bg-background border-border w-32"
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Net amount ≤</span>
+            <span className="text-muted-foreground text-xs">Net amount ≤</span>
             <Input
               type="number"
               placeholder="0.00"
               value={amountMax}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setAmountMax(e.target.value)
-              }
-              className="w-32 bg-background border-border"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAmountMax(e.target.value)}
+              className="bg-background border-border w-32"
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Date from</span>
+            <span className="text-muted-foreground text-xs">Date from</span>
             <Input
               type="date"
               value={dateFrom}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setDateFrom(e.target.value)
-              }
-              className="w-40 bg-background border-border"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDateFrom(e.target.value)}
+              className="bg-background border-border w-40"
             />
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Date to</span>
+            <span className="text-muted-foreground text-xs">Date to</span>
             <Input
               type="date"
               value={dateTo}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                setDateTo(e.target.value)
-              }
-              className="w-40 bg-background border-border"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDateTo(e.target.value)}
+              className="bg-background border-border w-40"
             />
           </div>
         </div>
 
         {/* Row 3 – sort + apply */}
-        <div className="flex flex-wrap gap-3 items-end border-t border-border pt-4">
+        <div className="border-border flex flex-wrap items-end gap-3 border-t pt-4">
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Sort by</span>
-            <Select
-              value={sortField}
-              onValueChange={(v) => setSortField(v as SortField)}
-            >
-              <SelectTrigger className="w-40 bg-background border-border">
+            <span className="text-muted-foreground text-xs">Sort by</span>
+            <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
+              <SelectTrigger className="bg-background border-border w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -480,12 +439,9 @@ export const TransactionsPage = () => {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Direction</span>
-            <Select
-              value={sortDir}
-              onValueChange={(v) => setSortDir(v as SortDir)}
-            >
-              <SelectTrigger className="w-32 bg-background border-border">
+            <span className="text-muted-foreground text-xs">Direction</span>
+            <Select value={sortDir} onValueChange={(v) => setSortDir(v as SortDir)}>
+              <SelectTrigger className="bg-background border-border w-32">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -495,10 +451,7 @@ export const TransactionsPage = () => {
             </Select>
           </div>
 
-          <Button
-            className="bg-blue-600 hover:bg-blue-700 text-white"
-            onClick={handleApply}
-          >
+          <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={handleApply}>
             Apply
           </Button>
           <Button
@@ -512,7 +465,7 @@ export const TransactionsPage = () => {
       </div>
 
       {/* Table */}
-      <div className="rounded-lg border border-border bg-card overflow-hidden">
+      <div className="border-border bg-card overflow-hidden rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
@@ -520,54 +473,34 @@ export const TransactionsPage = () => {
               <TableHead className="text-muted-foreground">Ticker</TableHead>
               <TableHead className="text-muted-foreground">Name</TableHead>
               <TableHead className="text-muted-foreground">Type</TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                Net Amount
-              </TableHead>
-              <TableHead className="text-muted-foreground pr-6">
-                Exchange
-              </TableHead>
+              <TableHead className="text-muted-foreground text-right">Net Amount</TableHead>
+              <TableHead className="text-muted-foreground pr-6">Exchange</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {shown.length === 0 ? (
               <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="text-center text-muted-foreground py-10"
-                >
+                <TableCell colSpan={6} className="text-muted-foreground py-10 text-center">
                   No transactions found.
                 </TableCell>
               </TableRow>
             ) : (
               shown.map((tx) => (
-                <TableRow
-                  key={tx.id}
-                  className="border-border hover:bg-accent/50"
-                >
-                  <TableCell className="text-muted-foreground pl-6">
-                    {tx.date}
-                  </TableCell>
+                <TableRow key={tx.id} className="border-border hover:bg-accent/50">
+                  <TableCell className="text-muted-foreground pl-6">{tx.date}</TableCell>
                   <TableCell className="font-medium">{tx.ticker}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {tx.name}
-                  </TableCell>
+                  <TableCell className="text-muted-foreground">{tx.name}</TableCell>
                   <TableCell>
                     <span
                       className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        tx.type === 'BUY'
-                          ? 'bg-emerald-400/10 text-emerald-400'
-                          : 'bg-red-400/10 text-red-400'
+                        tx.type === 'BUY' ? 'bg-emerald-400/10 text-emerald-400' : 'bg-red-400/10 text-red-400'
                       }`}
                     >
                       {tx.type}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right font-semibold">
-                    ${fmt(tx.netAmount)}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground pr-6">
-                    {tx.exchange}
-                  </TableCell>
+                  <TableCell className="text-right font-semibold">${fmt(tx.netAmount)}</TableCell>
+                  <TableCell className="text-muted-foreground pr-6">{tx.exchange}</TableCell>
                 </TableRow>
               ))
             )}
@@ -575,7 +508,7 @@ export const TransactionsPage = () => {
         </Table>
 
         {hasMore && (
-          <div className="flex justify-center py-4 border-t border-border">
+          <div className="border-border flex justify-center border-t py-4">
             <Button
               variant="ghost"
               className="text-muted-foreground hover:text-foreground hover:bg-accent"

@@ -1,16 +1,8 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/shadcn/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { DailyArsBalanceChart } from '@/modules/cedears/components/DailyArsBalanceChart';
 import { DailyUsdBalanceChart } from '@/modules/cedears/components/DailyUsdBalanceChart';
-import {
-  DistributionChart,
-  type DistributionEntry,
-} from '@/modules/crypto/components/DistributionChart';
+import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
 
 // ── mock data ────────────────────────────────────────────────────────────────
 const TOTAL_ARS = {
@@ -62,13 +54,7 @@ const BROKERS_DISTRIBUTION: DistributionEntry[] = [
 ];
 // ─────────────────────────────────────────────────────────────────────────────
 
-function TrendBadge({
-  value,
-  prefix = '',
-}: {
-  value: number;
-  prefix?: string;
-}) {
+function TrendBadge({ value, prefix = '' }: { value: number; prefix?: string }) {
   const positive = value >= 0;
   const color = positive ? 'text-emerald-400' : 'text-red-400';
   const Icon = positive ? TrendingUp : TrendingDown;
@@ -92,8 +78,7 @@ function TrendBadgeArs({ value }: { value: number }) {
   return (
     <span className={`flex items-center gap-1 text-sm font-medium ${color}`}>
       <Icon className="h-4 w-4" />
-      {positive ? '+' : ''}ARS{' '}
-      {Math.abs(value).toLocaleString('es-AR', { maximumFractionDigits: 0 })}
+      {positive ? '+' : ''}ARS {Math.abs(value).toLocaleString('es-AR', { maximumFractionDigits: 0 })}
     </span>
   );
 }
@@ -109,22 +94,20 @@ export const InsightsPage = () => {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-center text-4xl font-bold tracking-tight">
-        CEDEARS Portfolio
-      </h1>
+      <h1 className="text-center text-4xl font-bold tracking-tight">CEDEARS Portfolio</h1>
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {/* Card 1 – Total ARS Balance */}
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Total ARS Balance
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="text-xs text-muted-foreground">Balance</p>
+              <p className="text-muted-foreground text-xs">Balance</p>
               <p className="text-2xl font-semibold">
                 ARS{' '}
                 {TOTAL_ARS.balance.toLocaleString('es-AR', {
@@ -134,7 +117,7 @@ export const InsightsPage = () => {
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Net 24h</p>
+                <p className="text-muted-foreground text-xs">Net 24h</p>
                 <p className={`text-sm font-medium ${arsTrendColor}`}>
                   {TOTAL_ARS.netChange24h >= 0 ? '+' : ''}ARS{' '}
                   {Math.abs(TOTAL_ARS.netChange24h).toLocaleString('es-AR', {
@@ -143,7 +126,7 @@ export const InsightsPage = () => {
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">% 24h</p>
+                <p className="text-muted-foreground text-xs">% 24h</p>
                 <p className={`text-sm font-medium ${arsTrendColor}`}>
                   {TOTAL_ARS.percentChange24h >= 0 ? '+' : ''}
                   {TOTAL_ARS.percentChange24h.toFixed(2)}%
@@ -157,13 +140,13 @@ export const InsightsPage = () => {
         {/* Card 2 – Total USD Balance */}
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Total USD Balance
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="text-xs text-muted-foreground">Balance</p>
+              <p className="text-muted-foreground text-xs">Balance</p>
               <p className="text-2xl font-semibold">
                 $
                 {TOTAL_USD.balance.toLocaleString('en-US', {
@@ -174,7 +157,7 @@ export const InsightsPage = () => {
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Net 24h</p>
+                <p className="text-muted-foreground text-xs">Net 24h</p>
                 <p className={`text-sm font-medium ${usdTrendColor}`}>
                   {TOTAL_USD.netChange24h >= 0 ? '+' : ''}$
                   {Math.abs(TOTAL_USD.netChange24h).toLocaleString('en-US', {
@@ -184,7 +167,7 @@ export const InsightsPage = () => {
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">% 24h</p>
+                <p className="text-muted-foreground text-xs">% 24h</p>
                 <p className={`text-sm font-medium ${usdTrendColor}`}>
                   {TOTAL_USD.percentChange24h >= 0 ? '+' : ''}
                   {TOTAL_USD.percentChange24h.toFixed(2)}%
@@ -198,26 +181,22 @@ export const InsightsPage = () => {
         {/* Card 3 – Top Gainer ARS */}
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Top Gainer 24h (ARS)
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="font-semibold leading-tight">
-                {TOP_GAINER_ARS.name}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {TOP_GAINER_ARS.ticker}
-              </p>
+              <p className="leading-tight font-semibold">{TOP_GAINER_ARS.name}</p>
+              <p className="text-muted-foreground text-xs">{TOP_GAINER_ARS.ticker}</p>
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Net 24h</p>
+                <p className="text-muted-foreground text-xs">Net 24h</p>
                 <TrendBadgeArs value={TOP_GAINER_ARS.netChange24h} />
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">% 24h</p>
+                <p className="text-muted-foreground text-xs">% 24h</p>
                 <TrendBadge value={TOP_GAINER_ARS.percentChange24h} />
               </div>
             </div>
@@ -227,26 +206,22 @@ export const InsightsPage = () => {
         {/* Card 4 – Top Gainer USD */}
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Top Gainer 24h (USD)
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="font-semibold leading-tight">
-                {TOP_GAINER_USD.name}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {TOP_GAINER_USD.ticker}
-              </p>
+              <p className="leading-tight font-semibold">{TOP_GAINER_USD.name}</p>
+              <p className="text-muted-foreground text-xs">{TOP_GAINER_USD.ticker}</p>
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Net 24h</p>
+                <p className="text-muted-foreground text-xs">Net 24h</p>
                 <TrendBadge value={TOP_GAINER_USD.netChange24h} prefix="$" />
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">% 24h</p>
+                <p className="text-muted-foreground text-xs">% 24h</p>
                 <TrendBadge value={TOP_GAINER_USD.percentChange24h} />
               </div>
             </div>
@@ -260,14 +235,8 @@ export const InsightsPage = () => {
 
       {/* Distribution row */}
       <div className="flex flex-col gap-6 xl:flex-row">
-        <DistributionChart
-          title="CEDEARs Distribution"
-          data={CEDEARS_DISTRIBUTION}
-        />
-        <DistributionChart
-          title="Brokers Distribution"
-          data={BROKERS_DISTRIBUTION}
-        />
+        <DistributionChart title="CEDEARs Distribution" data={CEDEARS_DISTRIBUTION} />
+        <DistributionChart title="Brokers Distribution" data={BROKERS_DISTRIBUTION} />
       </div>
     </div>
   );

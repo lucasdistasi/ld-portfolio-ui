@@ -1,30 +1,10 @@
 import { useState } from 'react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/shadcn/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { TrendingDown, TrendingUp } from 'lucide-react';
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  PieChart,
-  Pie,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Area, AreaChart, CartesianGrid, PieChart, Pie, Tooltip, XAxis, YAxis } from 'recharts';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/shadcn/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { type RangeKey, RANGES } from '@/shared/types/date-range.ts';
 
 const TOTAL_BALANCE = {
@@ -168,13 +148,7 @@ const RANGE_LABELS: Record<RangeKey, string> = {
 const ACCENT = '#f59e0b'; // amber-400
 const chartConfig = { balance: { label: 'Balance', color: ACCENT } };
 
-function TrendBadge({
-  value,
-  prefix = '',
-}: {
-  value: number;
-  prefix?: string;
-}) {
+function TrendBadge({ value, prefix = '' }: { value: number; prefix?: string }) {
   const positive = value >= 0;
   const color = positive ? 'text-emerald-400' : 'text-red-400';
   const Icon = positive ? TrendingUp : TrendingDown;
@@ -202,8 +176,8 @@ function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
   const item = payload[0];
   if (!item) return null;
   return (
-    <div className="rounded-lg border border-border bg-popover px-3 py-2 shadow-lg">
-      <p className="text-xs text-muted-foreground mb-1">{label}</p>
+    <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
+      <p className="text-muted-foreground mb-1 text-xs">{label}</p>
       <p className="text-sm font-semibold" style={{ color: ACCENT }}>
         $
         {Number(item.value).toLocaleString('en-US', {
@@ -224,9 +198,9 @@ function AllocTooltip({ active, payload }: AllocTooltipProps) {
   const item = payload[0];
   if (!item) return null;
   return (
-    <div className="rounded-lg border border-border bg-popover px-3 py-2 shadow-lg">
-      <p className="text-xs text-muted-foreground">{item.name}</p>
-      <p className="text-sm font-semibold text-foreground">{item.value}%</p>
+    <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
+      <p className="text-muted-foreground text-xs">{item.name}</p>
+      <p className="text-foreground text-sm font-semibold">{item.value}%</p>
     </div>
   );
 }
@@ -253,22 +227,20 @@ export const InsightsPage = () => {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-center text-4xl font-bold tracking-tight">
-        Gold Portfolio
-      </h1>
+      <h1 className="text-center text-4xl font-bold tracking-tight">Gold Portfolio</h1>
 
       {/* Cards */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         {/* Card 1 – Total Balance */}
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Total Balance
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="text-xs text-muted-foreground">Balance</p>
+              <p className="text-muted-foreground text-xs">Balance</p>
               <p className="text-2xl font-semibold">
                 $
                 {TOTAL_BALANCE.balance.toLocaleString('en-US', {
@@ -278,17 +250,14 @@ export const InsightsPage = () => {
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Net 24h</p>
+                <p className="text-muted-foreground text-xs">Net 24h</p>
                 <p className={`text-sm font-medium ${balTrendColor}`}>
                   {TOTAL_BALANCE.netChange24h >= 0 ? '+' : ''}$
-                  {Math.abs(TOTAL_BALANCE.netChange24h).toLocaleString(
-                    'en-US',
-                    { minimumFractionDigits: 2 },
-                  )}
+                  {Math.abs(TOTAL_BALANCE.netChange24h).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">% 24h</p>
+                <p className="text-muted-foreground text-xs">% 24h</p>
                 <p className={`text-sm font-medium ${balTrendColor}`}>
                   {TOTAL_BALANCE.percentChange24h >= 0 ? '+' : ''}
                   {TOTAL_BALANCE.percentChange24h.toFixed(2)}%
@@ -302,13 +271,13 @@ export const InsightsPage = () => {
         {/* Card 2 – Gold Price (24k troy oz) */}
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               24k Gold — Troy Ounce
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="text-xs text-muted-foreground">Price</p>
+              <p className="text-muted-foreground text-xs">Price</p>
               <p className="text-2xl font-semibold">
                 $
                 {GOLD_PRICE.pricePerOz.toLocaleString('en-US', {
@@ -318,11 +287,11 @@ export const InsightsPage = () => {
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Net 24h</p>
+                <p className="text-muted-foreground text-xs">Net 24h</p>
                 <TrendBadge value={GOLD_PRICE.netChange24h} prefix="$" />
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">% 24h</p>
+                <p className="text-muted-foreground text-xs">% 24h</p>
                 <TrendBadge value={GOLD_PRICE.percentChange24h} />
               </div>
               <PriceIcon className={`h-6 w-6 ${priceTrendColor}`} />
@@ -333,14 +302,10 @@ export const InsightsPage = () => {
 
       {/* Daily balance chart */}
       <Card className="bg-card border-border text-card-foreground">
-        <CardHeader className="flex flex-row items-center justify-between pb-2 flex-wrap gap-2">
-          <div className="flex items-center gap-3 flex-wrap">
-            <CardTitle className="text-base font-semibold text-foreground">
-              {RANGE_LABELS[range]}
-            </CardTitle>
-            <span
-              className={`flex items-center gap-1 text-sm font-medium ${chartTrendColor}`}
-            >
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <CardTitle className="text-foreground text-base font-semibold">{RANGE_LABELS[range]}</CardTitle>
+            <span className={`flex items-center gap-1 text-sm font-medium ${chartTrendColor}`}>
               <ChartTrendIcon className="h-4 w-4" />
               {chartPositive ? '+' : ''}$
               {Math.abs(net).toLocaleString('en-US', {
@@ -356,10 +321,7 @@ export const InsightsPage = () => {
 
           {/* Mobile combobox */}
           <div className="md:hidden">
-            <Select
-              value={range}
-              onValueChange={(v) => setRange(v as RangeKey)}
-            >
+            <Select value={range} onValueChange={(v) => setRange(v as RangeKey)}>
               <SelectTrigger className="w-36">
                 <SelectValue />
               </SelectTrigger>
@@ -374,7 +336,7 @@ export const InsightsPage = () => {
           </div>
 
           {/* Desktop buttons */}
-          <div className="hidden md:flex gap-2">
+          <div className="hidden gap-2 md:flex">
             {RANGES.map((r) => (
               <Button
                 key={r}
@@ -382,7 +344,7 @@ export const InsightsPage = () => {
                 variant={range === r ? 'default' : 'ghost'}
                 className={
                   range === r
-                    ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                    ? 'bg-amber-500 text-white hover:bg-amber-600'
                     : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                 }
                 onClick={() => setRange(r)}
@@ -395,20 +357,14 @@ export const InsightsPage = () => {
 
         <CardContent className="pt-2">
           <ChartContainer config={chartConfig} className="h-96 w-full">
-            <AreaChart
-              data={data}
-              margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
-            >
+            <AreaChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="goldGradient" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor={ACCENT} stopOpacity={0.3} />
                   <stop offset="95%" stopColor={ACCENT} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid
-                strokeDasharray="3 3"
-                stroke="var(--color-border)"
-              />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
               <XAxis
                 dataKey="label"
                 tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
@@ -440,15 +396,12 @@ export const InsightsPage = () => {
       {/* Allocation donut */}
       <Card className="bg-card border-border text-card-foreground">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+          <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
             Gold Allocation
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col items-center gap-4 py-4 px-6 min-[500px]:flex-row min-[500px]:justify-center">
-          <ChartContainer
-            config={allocationConfig}
-            className="h-72 w-72 shrink-0"
-          >
+        <CardContent className="flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center">
+          <ChartContainer config={allocationConfig} className="h-72 w-72 shrink-0">
             <PieChart>
               <Pie
                 data={ALLOCATION_DATA}
@@ -467,16 +420,9 @@ export const InsightsPage = () => {
           <div className="flex flex-col gap-4">
             {ALLOCATION_DATA.map((entry) => (
               <div key={entry.name} className="flex items-center gap-3">
-                <span
-                  className="h-3 w-3 rounded-full shrink-0"
-                  style={{ backgroundColor: entry.color }}
-                />
-                <span className="text-sm text-foreground/80 w-14">
-                  {entry.name}
-                </span>
-                <span className="text-sm font-semibold text-foreground">
-                  {entry.value}%
-                </span>
+                <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
+                <span className="text-foreground/80 w-14 text-sm">{entry.name}</span>
+                <span className="text-foreground text-sm font-semibold">{entry.value}%</span>
               </div>
             ))}
           </div>

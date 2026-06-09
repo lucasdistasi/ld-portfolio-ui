@@ -1,21 +1,9 @@
 import { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/shared/shadcn/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/shared/shadcn/components/ui/dialog';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/shadcn/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 
 interface Props {
   open: boolean;
@@ -53,15 +41,11 @@ const EMPTY: FormState = {
 };
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
-  return <p className="text-xs text-muted-foreground mb-1">{children}</p>;
+  return <p className="text-muted-foreground mb-1 text-xs">{children}</p>;
 }
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-      {children}
-    </p>
-  );
+  return <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">{children}</p>;
 }
 
 type FieldErrors = Partial<Record<keyof FormState, string>>;
@@ -71,12 +55,10 @@ export function AddTransactionDialog({ open, onClose }: Props) {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [bannerError, setBannerError] = useState<string | null>(null);
 
-  const set = (key: keyof FormState) => (value: string) =>
-    setForm((prev) => ({ ...prev, [key]: value }));
+  const set = (key: keyof FormState) => (value: string) => setForm((prev) => ({ ...prev, [key]: value }));
 
-  const handleInputChange =
-    (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement>) =>
-      setForm((prev) => ({ ...prev, [key]: e.target.value }));
+  const handleInputChange = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
   const handleClose = () => {
     setForm(EMPTY);
@@ -88,9 +70,7 @@ export function AddTransactionDialog({ open, onClose }: Props) {
   const handleSubmit = () => {
     // TODO: replace with real API call.
     // Simulating a backend error for testing purposes:
-    setBannerError(
-      'CoinGecko ID and CoinMarketCap ID do not match the same crypto.',
-    );
+    setBannerError('CoinGecko ID and CoinMarketCap ID do not match the same crypto.');
     setFieldErrors({
       coingeckoId: 'Check this ID',
       coinmarketcapId: 'Check this ID',
@@ -99,20 +79,20 @@ export function AddTransactionDialog({ open, onClose }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto max-w-lg">
+      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add Transaction</DialogTitle>
         </DialogHeader>
 
         {/* ── Banner error ──────────────────────────────────────── */}
         {bannerError && (
-          <div className="mx-6 mt-4 flex items-start gap-2 rounded-md bg-red-500/10 border border-red-500/30 px-4 py-3 text-sm text-red-400">
-            <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+          <div className="mx-6 mt-4 flex items-start gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{bannerError}</span>
           </div>
         )}
 
-        <div className="px-6 py-4 space-y-6">
+        <div className="space-y-6 px-6 py-4">
           {/* ── Group 1: Crypto IDs ───────────────────────────── */}
           <div className="space-y-3">
             <GroupLabel>Crypto</GroupLabel>
@@ -124,16 +104,10 @@ export function AddTransactionDialog({ open, onClose }: Props) {
                   value={form.coingeckoId}
                   onChange={handleInputChange('coingeckoId')}
                   className={`bg-background border-border ${
-                    fieldErrors.coingeckoId
-                      ? 'border-red-500 focus-visible:ring-red-500'
-                      : ''
+                    fieldErrors.coingeckoId ? 'border-red-500 focus-visible:ring-red-500' : ''
                   }`}
                 />
-                {fieldErrors.coingeckoId && (
-                  <p className="text-xs text-red-400 mt-1">
-                    {fieldErrors.coingeckoId}
-                  </p>
-                )}
+                {fieldErrors.coingeckoId && <p className="mt-1 text-xs text-red-400">{fieldErrors.coingeckoId}</p>}
               </div>
               <div>
                 <FieldLabel>CoinMarketCap ID</FieldLabel>
@@ -142,21 +116,17 @@ export function AddTransactionDialog({ open, onClose }: Props) {
                   value={form.coinmarketcapId}
                   onChange={handleInputChange('coinmarketcapId')}
                   className={`bg-background border-border ${
-                    fieldErrors.coinmarketcapId
-                      ? 'border-red-500 focus-visible:ring-red-500'
-                      : ''
+                    fieldErrors.coinmarketcapId ? 'border-red-500 focus-visible:ring-red-500' : ''
                   }`}
                 />
                 {fieldErrors.coinmarketcapId && (
-                  <p className="text-xs text-red-400 mt-1">
-                    {fieldErrors.coinmarketcapId}
-                  </p>
+                  <p className="mt-1 text-xs text-red-400">{fieldErrors.coinmarketcapId}</p>
                 )}
               </div>
             </div>
           </div>
 
-          <div className="border-t border-border" />
+          <div className="border-border border-t" />
 
           {/* ── Group 2: Trade ────────────────────────────────── */}
           <div className="space-y-3">
@@ -171,16 +141,10 @@ export function AddTransactionDialog({ open, onClose }: Props) {
                   value={form.quantity}
                   onChange={handleInputChange('quantity')}
                   className={`bg-background border-border ${
-                    fieldErrors.quantity
-                      ? 'border-red-500 focus-visible:ring-red-500'
-                      : ''
+                    fieldErrors.quantity ? 'border-red-500 focus-visible:ring-red-500' : ''
                   }`}
                 />
-                {fieldErrors.quantity && (
-                  <p className="text-xs text-red-400 mt-1">
-                    {fieldErrors.quantity}
-                  </p>
-                )}
+                {fieldErrors.quantity && <p className="mt-1 text-xs text-red-400">{fieldErrors.quantity}</p>}
               </div>
               <div>
                 <FieldLabel>Unit Price</FieldLabel>
@@ -191,22 +155,16 @@ export function AddTransactionDialog({ open, onClose }: Props) {
                   value={form.unitPrice}
                   onChange={handleInputChange('unitPrice')}
                   className={`bg-background border-border ${
-                    fieldErrors.unitPrice
-                      ? 'border-red-500 focus-visible:ring-red-500'
-                      : ''
+                    fieldErrors.unitPrice ? 'border-red-500 focus-visible:ring-red-500' : ''
                   }`}
                 />
-                {fieldErrors.unitPrice && (
-                  <p className="text-xs text-red-400 mt-1">
-                    {fieldErrors.unitPrice}
-                  </p>
-                )}
+                {fieldErrors.unitPrice && <p className="mt-1 text-xs text-red-400">{fieldErrors.unitPrice}</p>}
               </div>
             </div>
             <div>
               <FieldLabel>Currency</FieldLabel>
               <Select value={form.currency} onValueChange={set('currency')}>
-                <SelectTrigger className={`w-full bg-background border-border`}>
+                <SelectTrigger className={`bg-background border-border w-full`}>
                   <SelectValue placeholder="Select currency" />
                 </SelectTrigger>
                 <SelectContent>
@@ -214,15 +172,11 @@ export function AddTransactionDialog({ open, onClose }: Props) {
                   <SelectItem value="USDC">USDC</SelectItem>
                 </SelectContent>
               </Select>
-              {fieldErrors.currency && (
-                <p className="text-xs text-red-400 mt-1">
-                  {fieldErrors.currency}
-                </p>
-              )}
+              {fieldErrors.currency && <p className="mt-1 text-xs text-red-400">{fieldErrors.currency}</p>}
             </div>
           </div>
 
-          <div className="border-t border-border" />
+          <div className="border-border border-t" />
 
           {/* ── Group 3: Fee ──────────────────────────────────── */}
           <div className="space-y-3">
@@ -235,15 +189,11 @@ export function AddTransactionDialog({ open, onClose }: Props) {
                   value={form.feeCoinGeckoId}
                   onChange={handleInputChange('feeCoinGeckoId')}
                   className={`bg-background border-border ${
-                    fieldErrors.feeCoinGeckoId
-                      ? 'border-red-500 focus-visible:ring-red-500'
-                      : ''
+                    fieldErrors.feeCoinGeckoId ? 'border-red-500 focus-visible:ring-red-500' : ''
                   }`}
                 />
                 {fieldErrors.feeCoinGeckoId && (
-                  <p className="text-xs text-red-400 mt-1">
-                    {fieldErrors.feeCoinGeckoId}
-                  </p>
+                  <p className="mt-1 text-xs text-red-400">{fieldErrors.feeCoinGeckoId}</p>
                 )}
               </div>
               <div>
@@ -255,21 +205,15 @@ export function AddTransactionDialog({ open, onClose }: Props) {
                   value={form.feeQuantity}
                   onChange={handleInputChange('feeQuantity')}
                   className={`bg-background border-border ${
-                    fieldErrors.feeQuantity
-                      ? 'border-red-500 focus-visible:ring-red-500'
-                      : ''
+                    fieldErrors.feeQuantity ? 'border-red-500 focus-visible:ring-red-500' : ''
                   }`}
                 />
-                {fieldErrors.feeQuantity && (
-                  <p className="text-xs text-red-400 mt-1">
-                    {fieldErrors.feeQuantity}
-                  </p>
-                )}
+                {fieldErrors.feeQuantity && <p className="mt-1 text-xs text-red-400">{fieldErrors.feeQuantity}</p>}
               </div>
             </div>
           </div>
 
-          <div className="border-t border-border" />
+          <div className="border-border border-t" />
 
           {/* ── Group 4: Meta ─────────────────────────────────── */}
           <div className="space-y-3">
@@ -277,13 +221,8 @@ export function AddTransactionDialog({ open, onClose }: Props) {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <FieldLabel>Transaction Type</FieldLabel>
-                <Select
-                  value={form.transactionType}
-                  onValueChange={set('transactionType')}
-                >
-                  <SelectTrigger
-                    className={`w-full bg-background border-border`}
-                  >
+                <Select value={form.transactionType} onValueChange={set('transactionType')}>
+                  <SelectTrigger className={`bg-background border-border w-full`}>
                     <SelectValue placeholder="Buy / Sell" />
                   </SelectTrigger>
                   <SelectContent>
@@ -292,17 +231,13 @@ export function AddTransactionDialog({ open, onClose }: Props) {
                   </SelectContent>
                 </Select>
                 {fieldErrors.transactionType && (
-                  <p className="text-xs text-red-400 mt-1">
-                    {fieldErrors.transactionType}
-                  </p>
+                  <p className="mt-1 text-xs text-red-400">{fieldErrors.transactionType}</p>
                 )}
               </div>
               <div>
                 <FieldLabel>Exchange</FieldLabel>
                 <Select value={form.exchange} onValueChange={set('exchange')}>
-                  <SelectTrigger
-                    className={`w-full bg-background border-border`}
-                  >
+                  <SelectTrigger className={`bg-background border-border w-full`}>
                     <SelectValue placeholder="Select exchange" />
                   </SelectTrigger>
                   <SelectContent>
@@ -316,11 +251,7 @@ export function AddTransactionDialog({ open, onClose }: Props) {
                     <SelectItem value="Bitfinex">Bitfinex</SelectItem>
                   </SelectContent>
                 </Select>
-                {fieldErrors.exchange && (
-                  <p className="text-xs text-red-400 mt-1">
-                    {fieldErrors.exchange}
-                  </p>
-                )}
+                {fieldErrors.exchange && <p className="mt-1 text-xs text-red-400">{fieldErrors.exchange}</p>}
               </div>
             </div>
             <div>
@@ -330,30 +261,19 @@ export function AddTransactionDialog({ open, onClose }: Props) {
                 value={form.date}
                 onChange={handleInputChange('date')}
                 className={`bg-background border-border ${
-                  fieldErrors.date
-                    ? 'border-red-500 focus-visible:ring-red-500'
-                    : ''
+                  fieldErrors.date ? 'border-red-500 focus-visible:ring-red-500' : ''
                 }`}
               />
-              {fieldErrors.date && (
-                <p className="text-xs text-red-400 mt-1">{fieldErrors.date}</p>
-              )}
+              {fieldErrors.date && <p className="mt-1 text-xs text-red-400">{fieldErrors.date}</p>}
             </div>
           </div>
         </div>
 
         <DialogFooter className="gap-2">
-          <Button
-            variant="ghost"
-            className="text-muted-foreground hover:bg-accent"
-            onClick={handleClose}
-          >
+          <Button variant="ghost" className="text-muted-foreground hover:bg-accent" onClick={handleClose}>
             Cancel
           </Button>
-          <Button
-            className="bg-blue-600 hover:bg-blue-700 text-white"
-            onClick={handleSubmit}
-          >
+          <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={handleSubmit}>
             Add Transaction
           </Button>
         </DialogFooter>

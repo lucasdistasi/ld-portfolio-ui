@@ -1,22 +1,7 @@
 import { useParams } from 'react-router-dom';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/shadcn/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/shared/shadcn/components/ui/table';
-import {
-  DistributionChart,
-  type DistributionEntry,
-} from '@/modules/crypto/components/DistributionChart';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
+import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
 
 // ── mock data ────────────────────────────────────────────────────────────────
 interface PlatformRow {
@@ -80,13 +65,13 @@ export const CryptoDetailsPage = () => {
   return (
     <>
       {/* ── Header ─────────────────────────────────────────────── */}
-      <h1 className="text-2xl font-semibold mb-6">{title} Distribution</h1>
+      <h1 className="mb-6 text-2xl font-semibold">{title} Distribution</h1>
 
       {/* ── Summary cards ──────────────────────────────────────── */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 mb-6">
+      <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Total Value (USD)
             </CardTitle>
           </CardHeader>
@@ -103,7 +88,7 @@ export const CryptoDetailsPage = () => {
 
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Total Value (BTC)
             </CardTitle>
           </CardHeader>
@@ -115,64 +100,39 @@ export const CryptoDetailsPage = () => {
 
       {/* ── Platform distribution chart ────────────────────────── */}
       <div className="mb-6">
-        <DistributionChart
-          title="Platform Distribution"
-          data={distributionData}
-        />
+        <DistributionChart title="Platform Distribution" data={distributionData} />
       </div>
 
       {/* ── Platform table ─────────────────────────────────────── */}
-      <div className="rounded-lg border border-border bg-card overflow-hidden">
+      <div className="border-border bg-card overflow-hidden rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="text-muted-foreground pl-6">
-                Platform
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                Quantity
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                %
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                USD Balance
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right pr-6">
-                BTC Balance
-              </TableHead>
+              <TableHead className="text-muted-foreground pl-6">Platform</TableHead>
+              <TableHead className="text-muted-foreground text-right">Quantity</TableHead>
+              <TableHead className="text-muted-foreground text-right">%</TableHead>
+              <TableHead className="text-muted-foreground text-right">USD Balance</TableHead>
+              <TableHead className="text-muted-foreground pr-6 text-right">BTC Balance</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {MOCK_PLATFORMS.map((row) => (
-              <TableRow
-                key={row.platform}
-                className="border-border hover:bg-accent/50"
-              >
+              <TableRow key={row.platform} className="border-border hover:bg-accent/50">
                 <TableCell className="pl-6">
                   <div className="flex items-center gap-2">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: row.color }}
-                    />
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: row.color }} />
                     <span className="font-medium">{row.platform}</span>
                   </div>
                 </TableCell>
-                <TableCell className="text-right font-mono text-sm">
-                  {row.quantity.toFixed(4)}
-                </TableCell>
-                <TableCell className="text-right text-muted-foreground">
-                  {row.percentage.toFixed(1)}%
-                </TableCell>
+                <TableCell className="text-right font-mono text-sm">{row.quantity.toFixed(4)}</TableCell>
+                <TableCell className="text-muted-foreground text-right">{row.percentage.toFixed(1)}%</TableCell>
                 <TableCell className="text-right font-semibold">
                   $
                   {row.usdBalance.toLocaleString('en-US', {
                     minimumFractionDigits: 2,
                   })}
                 </TableCell>
-                <TableCell className="text-right text-muted-foreground pr-6">
-                  ₿ {row.btcBalance.toFixed(4)}
-                </TableCell>
+                <TableCell className="text-muted-foreground pr-6 text-right">₿ {row.btcBalance.toFixed(4)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

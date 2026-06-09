@@ -1,18 +1,8 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/shadcn/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import type { PortfolioCardProps } from '@/modules/portfolio/types/PortfolioCardProps.ts';
 
-export function PortfolioCard({
-  title,
-  balance,
-  percentChange24h,
-  netChange24h,
-}: PortfolioCardProps) {
+export function PortfolioCard({ title, balance, percentChange24h, netChange24h }: PortfolioCardProps) {
   const isPositive = percentChange24h >= 0;
   const TrendIcon = isPositive ? TrendingUp : TrendingDown;
   const trendColor = isPositive ? 'text-emerald-400' : 'text-red-400';
@@ -21,13 +11,11 @@ export function PortfolioCard({
   return (
     <Card className="bg-card border-border text-card-foreground">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-          {title}
-        </CardTitle>
+        <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <div>
-          <p className="text-xs text-muted-foreground">Current Balance</p>
+          <p className="text-muted-foreground text-xs">Current Balance</p>
           <p className="text-2xl font-semibold">
             $
             {balance.toLocaleString('en-US', {
@@ -39,14 +27,14 @@ export function PortfolioCard({
 
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs text-muted-foreground">% Change 24h</p>
+            <p className="text-muted-foreground text-xs">% Change 24h</p>
             <p className={`text-sm font-medium ${trendColor}`}>
               {sign}
               {percentChange24h.toFixed(2)}%
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs text-muted-foreground">Net Change 24h</p>
+            <p className="text-muted-foreground text-xs">Net Change 24h</p>
             <p className={`text-sm font-medium ${trendColor}`}>
               {sign}$
               {Math.abs(netChange24h).toLocaleString('en-US', {

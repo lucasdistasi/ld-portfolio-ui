@@ -116,10 +116,7 @@ const MOCK_BY_RANGE: Record<DateRange, DatesBalanceResponse['data']> = {
   },
 };
 
-export const getDatesBalance = async (
-  dateRange: DateRange,
-  mocked: boolean = true,
-): Promise<DatesBalanceResponse> => {
+export const getDatesBalance = async (dateRange: DateRange, mocked: boolean = true): Promise<DatesBalanceResponse> => {
   if (mocked) {
     return {
       cachedAt: new Date().toISOString(),

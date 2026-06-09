@@ -1,28 +1,10 @@
 import { useState } from 'react';
-import {
-  CartesianGrid,
-  Area,
-  AreaChart,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from 'recharts';
+import { CartesianGrid, Area, AreaChart, XAxis, YAxis, Tooltip } from 'recharts';
 import { TrendingUp, TrendingDown } from 'lucide-react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/shadcn/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/shadcn/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { type RangeKey, RANGES } from '@/shared/types/date-range.ts';
 
 interface DataPoint {
@@ -154,11 +136,9 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-border bg-popover px-3 py-2 shadow-lg">
-      <p className="text-xs text-muted-foreground mb-1">{label}</p>
-      <p className="text-sm font-semibold text-amber-400">
-        ₿ {Number(payload[0].value).toFixed(4)}
-      </p>
+    <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
+      <p className="text-muted-foreground mb-1 text-xs">{label}</p>
+      <p className="text-sm font-semibold text-amber-400">₿ {Number(payload[0].value).toFixed(4)}</p>
     </div>
   );
 }
@@ -175,14 +155,10 @@ export function DailyBtcBalanceChart() {
 
   return (
     <Card className="bg-card border-border text-card-foreground">
-      <CardHeader className="flex flex-row items-center justify-between pb-2 flex-wrap gap-2">
-        <div className="flex items-center gap-3 flex-wrap">
-          <CardTitle className="text-base font-semibold text-foreground">
-            {RANGE_LABELS[range]}
-          </CardTitle>
-          <span
-            className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}
-          >
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <CardTitle className="text-foreground text-base font-semibold">{RANGE_LABELS[range]}</CardTitle>
+          <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
             <TrendIcon className="h-4 w-4" />
             {positive ? '+' : ''}₿{Math.abs(net).toFixed(4)}
             <span className="text-xs opacity-75">
@@ -207,7 +183,7 @@ export function DailyBtcBalanceChart() {
           </Select>
         </div>
 
-        <div className="hidden md:flex gap-2">
+        <div className="hidden gap-2 md:flex">
           {RANGES.map((r) => (
             <Button
               key={r}
@@ -215,7 +191,7 @@ export function DailyBtcBalanceChart() {
               variant={range === r ? 'default' : 'ghost'}
               className={
                 range === r
-                  ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                  ? 'bg-amber-500 text-white hover:bg-amber-600'
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
               }
               onClick={() => setRange(r)}
@@ -228,18 +204,9 @@ export function DailyBtcBalanceChart() {
 
       <CardContent className="pt-2">
         <ChartContainer config={chartConfig} className="h-96 w-full">
-          <AreaChart
-            data={data}
-            margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
-          >
+          <AreaChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
             <defs>
-              <linearGradient
-                id="btcBalanceGradient"
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
+              <linearGradient id="btcBalanceGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.3} />
                 <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
               </linearGradient>

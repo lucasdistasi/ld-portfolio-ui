@@ -10,13 +10,7 @@
   "packageRules": [
     {
       "matchUpdateTypes": ["patch", "minor"],
-      "excludePackageNames": [
-        "react",
-        "react-dom",
-        "vite",
-        "typescript",
-        "@vitejs/plugin-react"
-      ],
+      "excludePackageNames": ["react", "react-dom", "vite", "typescript", "@vitejs/plugin-react"],
       "groupName": "safe-non-major-updates"
     },
     {
@@ -28,12 +22,7 @@
       "groupName": "vite-ecosystem"
     },
     {
-      "matchPackageNames": [
-        "typescript",
-        "@types/node",
-        "@types/react",
-        "@types/react-dom"
-      ],
+      "matchPackageNames": ["typescript", "@types/node", "@types/react", "@types/react-dom"],
       "groupName": "typescript-ecosystem"
     },
     {
