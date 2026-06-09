@@ -20,7 +20,7 @@ type TransactionType = 'BUY' | 'SELL';
 
 const CATEGORY_COLORS: Record<LatestTransactionsResponse['asset'], string> = {
   CRYPTO: 'text-blue-400',
-  STOCK: 'text-violet-400',
+  CEDEAR: 'text-violet-400',
   GOLD: 'text-amber-400',
 };
 
@@ -30,7 +30,7 @@ const TYPE_STYLES: Record<TransactionType, string> = {
 };
 
 function currencyByAsset(asset: string): string {
-  return asset === 'STOCK' ? 'ARS' : 'USD';
+  return asset === 'CEDEAR' ? 'ARS' : 'USD';
 }
 
 function formatDate(dateStr: string, asset?: string): string {

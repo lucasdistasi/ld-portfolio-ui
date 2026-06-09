@@ -251,7 +251,7 @@ export function DailyUsdBalanceChart() {
           >
             <defs>
               <linearGradient
-                id="usdStocksGradient"
+                id="usdCedearsGradient"
                 x1="0"
                 y1="0"
                 x2="0"
@@ -281,7 +281,7 @@ export function DailyUsdBalanceChart() {
               dataKey="balance"
               stroke={ACCENT}
               strokeWidth={2}
-              fill="url(#usdStocksGradient)"
+              fill="url(#usdCedearsGradient)"
               dot={false}
               activeDot={{ r: 5 }}
             />

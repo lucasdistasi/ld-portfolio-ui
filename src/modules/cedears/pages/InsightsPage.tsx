@@ -5,8 +5,8 @@ import {
   CardTitle,
 } from '@/shared/shadcn/components/ui/card';
 import { TrendingDown, TrendingUp } from 'lucide-react';
-import { DailyArsBalanceChart } from '@/modules/stocks/components/DailyArsBalanceChart';
-import { DailyUsdBalanceChart } from '@/modules/stocks/components/DailyUsdBalanceChart';
+import { DailyArsBalanceChart } from '@/modules/cedears/components/DailyArsBalanceChart';
+import { DailyUsdBalanceChart } from '@/modules/cedears/components/DailyUsdBalanceChart';
 import {
   DistributionChart,
   type DistributionEntry,
@@ -39,7 +39,7 @@ const TOP_GAINER_USD = {
   percentChange24h: 3.8,
 };
 
-const STOCKS_DISTRIBUTION: DistributionEntry[] = [
+const CEDEARS_DISTRIBUTION: DistributionEntry[] = [
   { name: 'AAPL', value: 18, color: '#60a5fa' },
   { name: 'MSFT', value: 15, color: '#a78bfa' },
   { name: 'AMZN', value: 12, color: '#f59e0b' },
@@ -261,8 +261,8 @@ export const InsightsPage = () => {
       {/* Distribution row */}
       <div className="flex flex-col gap-6 xl:flex-row">
         <DistributionChart
-          title="Stocks Distribution"
-          data={STOCKS_DISTRIBUTION}
+          title="CEDEARs Distribution"
+          data={CEDEARS_DISTRIBUTION}
         />
         <DistributionChart
           title="Brokers Distribution"
