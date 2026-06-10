@@ -1,16 +1,8 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/shadcn/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { DailyBalanceChart } from '@/modules/crypto/components/DailyBalanceChart';
 import { DailyBtcBalanceChart } from '@/modules/crypto/components/DailyBtcBalanceChart';
-import {
-  DistributionChart,
-  type DistributionEntry,
-} from '@/modules/crypto/components/DistributionChart';
+import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
 
 const TOTAL_HOLDINGS = {
   balance: 18_200.4,
@@ -62,13 +54,7 @@ const PLATFORM_DISTRIBUTION: DistributionEntry[] = [
   { name: 'Others', value: 10, color: '#94a3b8' },
 ];
 
-function TrendBadge({
-  value,
-  prefix = '',
-}: {
-  value: number;
-  prefix?: string;
-}) {
+function TrendBadge({ value, prefix = '' }: { value: number; prefix?: string }) {
   const positive = value >= 0;
   const color = positive ? 'text-emerald-400' : 'text-red-400';
   const sign = positive ? '+' : '';
@@ -88,29 +74,25 @@ function TrendBadge({
 
 export const InsightsPage = () => {
   const holdingsPositive = TOTAL_HOLDINGS.percentChange24h >= 0;
-  const holdingsTrendColor = holdingsPositive
-    ? 'text-emerald-400'
-    : 'text-red-400';
+  const holdingsTrendColor = holdingsPositive ? 'text-emerald-400' : 'text-red-400';
   const HoldingsIcon = holdingsPositive ? TrendingUp : TrendingDown;
 
   return (
     <div className="space-y-6">
-      <h1 className="text-center text-4xl font-bold tracking-tight">
-        Crypto Portfolio
-      </h1>
+      <h1 className="text-center text-4xl font-bold tracking-tight">Crypto Portfolio</h1>
 
       {/* Summary cards */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {/* Card 1 – Total Holdings */}
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Total Holdings
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="text-xs text-muted-foreground">Balance</p>
+              <p className="text-muted-foreground text-xs">Balance</p>
               <p className="text-2xl font-semibold">
                 $
                 {TOTAL_HOLDINGS.balance.toLocaleString('en-US', {
@@ -121,20 +103,17 @@ export const InsightsPage = () => {
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Net 24h</p>
+                <p className="text-muted-foreground text-xs">Net 24h</p>
                 <p className={`text-sm font-medium ${holdingsTrendColor}`}>
                   {TOTAL_HOLDINGS.netChange24h >= 0 ? '+' : ''}$
-                  {Math.abs(TOTAL_HOLDINGS.netChange24h).toLocaleString(
-                    'en-US',
-                    {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    },
-                  )}
+                  {Math.abs(TOTAL_HOLDINGS.netChange24h).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">% 24h</p>
+                <p className="text-muted-foreground text-xs">% 24h</p>
                 <p className={`text-sm font-medium ${holdingsTrendColor}`}>
                   {TOTAL_HOLDINGS.percentChange24h >= 0 ? '+' : ''}
                   {TOTAL_HOLDINGS.percentChange24h.toFixed(2)}%
@@ -148,24 +127,22 @@ export const InsightsPage = () => {
         {/* Card 2 – Total Value in BTC */}
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Value in BTC
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="text-xs text-muted-foreground">BTC equivalent</p>
-              <p className="text-2xl font-semibold">
-                ₿ {BTC_VALUE.btc.toFixed(4)}
-              </p>
+              <p className="text-muted-foreground text-xs">BTC equivalent</p>
+              <p className="text-2xl font-semibold">₿ {BTC_VALUE.btc.toFixed(4)}</p>
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Net 24h</p>
+                <p className="text-muted-foreground text-xs">Net 24h</p>
                 <TrendBadge value={BTC_VALUE.netChange24h} prefix="₿" />
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">% 24h</p>
+                <p className="text-muted-foreground text-xs">% 24h</p>
                 <TrendBadge value={BTC_VALUE.percentChange24h} />
               </div>
             </div>
@@ -175,15 +152,13 @@ export const InsightsPage = () => {
         {/* Card 3 – Liquidity */}
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Liquidity
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div>
-              <p className="text-xs text-muted-foreground">
-                Total (USDT + USDC)
-              </p>
+              <p className="text-muted-foreground text-xs">Total (USDT + USDC)</p>
               <p className="text-2xl font-semibold">
                 $
                 {LIQUIDITY.total.toLocaleString('en-US', {
@@ -194,11 +169,11 @@ export const InsightsPage = () => {
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Net 24h</p>
+                <p className="text-muted-foreground text-xs">Net 24h</p>
                 <TrendBadge value={LIQUIDITY.netChange24h} prefix="$" />
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">% 24h</p>
+                <p className="text-muted-foreground text-xs">% 24h</p>
                 <TrendBadge value={LIQUIDITY.percentChange24h} />
               </div>
             </div>
@@ -208,31 +183,25 @@ export const InsightsPage = () => {
         {/* Card 4 – Top Gainer 24h */}
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Top Gainer 24h
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex items-center gap-3">
-              <img
-                src={TOP_GAINER.imageUrl}
-                alt={TOP_GAINER.name}
-                className="h-10 w-10 rounded-full"
-              />
+              <img src={TOP_GAINER.imageUrl} alt={TOP_GAINER.name} className="h-10 w-10 rounded-full" />
               <div>
-                <p className="font-semibold leading-tight">{TOP_GAINER.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {TOP_GAINER.ticker}
-                </p>
+                <p className="leading-tight font-semibold">{TOP_GAINER.name}</p>
+                <p className="text-muted-foreground text-xs">{TOP_GAINER.ticker}</p>
               </div>
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground">Net 24h</p>
+                <p className="text-muted-foreground text-xs">Net 24h</p>
                 <TrendBadge value={TOP_GAINER.netChange24h} prefix="$" />
               </div>
               <div className="text-right">
-                <p className="text-xs text-muted-foreground">% 24h</p>
+                <p className="text-muted-foreground text-xs">% 24h</p>
                 <TrendBadge value={TOP_GAINER.percentChange24h} />
               </div>
             </div>
@@ -246,14 +215,8 @@ export const InsightsPage = () => {
 
       {/* Distribution row */}
       <div className="flex flex-col gap-6 xl:flex-row">
-        <DistributionChart
-          title="Crypto Distribution"
-          data={CRYPTO_DISTRIBUTION}
-        />
-        <DistributionChart
-          title="Platform Distribution"
-          data={PLATFORM_DISTRIBUTION}
-        />
+        <DistributionChart title="Crypto Distribution" data={CRYPTO_DISTRIBUTION} />
+        <DistributionChart title="Platform Distribution" data={PLATFORM_DISTRIBUTION} />
       </div>
     </div>
   );

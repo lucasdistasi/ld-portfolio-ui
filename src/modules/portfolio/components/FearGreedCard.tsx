@@ -1,9 +1,4 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/shadcn/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import type { FearGreedCardProps } from '../types/FearGreedCardProps';
 
 function getClassification(value: number): { label: string; color: string } {
@@ -21,14 +16,10 @@ export function FearGreedCard({ title, value }: FearGreedCardProps) {
   return (
     <Card className="bg-card border-border text-card-foreground">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
-          {title}
-        </CardTitle>
+        <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">{title}</CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center py-6 gap-2">
-        <span className={`text-7xl font-bold tabular-nums ${color}`}>
-          {value}
-        </span>
+      <CardContent className="flex flex-col items-center justify-center gap-2 py-6">
+        <span className={`text-7xl font-bold tabular-nums ${color}`}>{value}</span>
         <span className={`text-base font-semibold ${color}`}>{label}</span>
       </CardContent>
     </Card>

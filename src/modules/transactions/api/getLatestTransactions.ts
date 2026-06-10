@@ -83,9 +83,7 @@ export const getLatestTransactions = async (mocked: boolean = true) => {
   if (mocked) {
     return MOCKED_DATA;
   } else {
-    const response = await transactionServiceApi.get<
-      LatestTransactionsResponse[]
-    >('/api/latest-transactions');
+    const response = await transactionServiceApi.get<LatestTransactionsResponse[]>('/api/latest-transactions');
     return response.data;
   }
 };

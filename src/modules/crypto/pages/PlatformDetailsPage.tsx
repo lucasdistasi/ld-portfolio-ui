@@ -1,24 +1,9 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/shadcn/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/shared/shadcn/components/ui/table';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
-import {
-  DistributionChart,
-  type DistributionEntry,
-} from '@/modules/crypto/components/DistributionChart';
+import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
 import { AddTransactionDialog } from '@/modules/crypto/components/AddTransactionDialog';
 import { Pencil, ArrowLeftRight } from 'lucide-react';
 
@@ -102,21 +87,18 @@ export const PlatformDetailsPage = () => {
   return (
     <>
       {/* ── Header ─────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">{platformName}</h1>
-        <Button
-          className="bg-blue-600 hover:bg-blue-700 text-white"
-          onClick={() => setDialogOpen(true)}
-        >
+        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
           + Add Crypto Transaction
         </Button>
       </div>
 
       {/* ── Summary cards ──────────────────────────────────────── */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 mb-6">
+      <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Total Value (USD)
             </CardTitle>
           </CardHeader>
@@ -133,7 +115,7 @@ export const PlatformDetailsPage = () => {
 
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
               Total Value (BTC)
             </CardTitle>
           </CardHeader>
@@ -145,51 +127,30 @@ export const PlatformDetailsPage = () => {
 
       {/* ── Crypto distribution chart ──────────────────────────── */}
       <div className="mb-6">
-        <DistributionChart
-          title="Crypto Distribution"
-          data={distributionData}
-        />
+        <DistributionChart title="Crypto Distribution" data={distributionData} />
       </div>
 
       {/* ── Crypto table ───────────────────────────────────────── */}
-      <div className="rounded-lg border border-border bg-card overflow-hidden">
+      <div className="border-border bg-card overflow-hidden rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="text-muted-foreground pl-6">
-                Crypto
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                Quantity
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                %
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                USD Balance
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right pr-6" />
+              <TableHead className="text-muted-foreground pl-6">Crypto</TableHead>
+              <TableHead className="text-muted-foreground text-right">Quantity</TableHead>
+              <TableHead className="text-muted-foreground text-right">%</TableHead>
+              <TableHead className="text-muted-foreground text-right">USD Balance</TableHead>
+              <TableHead className="text-muted-foreground pr-6 text-right" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {MOCK_CRYPTOS.map((row) => (
-              <TableRow
-                key={row.ticker || row.name}
-                className="border-border hover:bg-accent/50"
-              >
+              <TableRow key={row.ticker || row.name} className="border-border hover:bg-accent/50">
                 <TableCell className="pl-6">
                   <div className="flex items-center gap-2">
-                    <span
-                      className="h-2.5 w-2.5 rounded-full shrink-0"
-                      style={{ backgroundColor: row.color }}
-                    />
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: row.color }} />
                     <div>
-                      <p className="font-medium leading-tight">{row.name}</p>
-                      {row.ticker && (
-                        <p className="text-xs text-muted-foreground">
-                          {row.ticker}
-                        </p>
-                      )}
+                      <p className="leading-tight font-medium">{row.name}</p>
+                      {row.ticker && <p className="text-muted-foreground text-xs">{row.ticker}</p>}
                     </div>
                   </div>
                 </TableCell>
@@ -200,16 +161,14 @@ export const PlatformDetailsPage = () => {
                       })
                     : '—'}
                 </TableCell>
-                <TableCell className="text-right text-muted-foreground">
-                  {row.percentage.toFixed(1)}%
-                </TableCell>
+                <TableCell className="text-muted-foreground text-right">{row.percentage.toFixed(1)}%</TableCell>
                 <TableCell className="text-right font-semibold">
                   $
                   {row.usdBalance.toLocaleString('en-US', {
                     minimumFractionDigits: 2,
                   })}
                 </TableCell>
-                <TableCell className="text-right pr-6">
+                <TableCell className="pr-6 text-right">
                   <div className="flex items-center justify-end gap-2">
                     <Button
                       size="sm"
@@ -222,7 +181,7 @@ export const PlatformDetailsPage = () => {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="text-blue-400 hover:text-blue-300 hover:bg-accent gap-1"
+                      className="hover:bg-accent gap-1 text-blue-400 hover:text-blue-300"
                     >
                       <ArrowLeftRight className="h-3.5 w-3.5" />
                       Transfer
@@ -235,10 +194,7 @@ export const PlatformDetailsPage = () => {
         </Table>
       </div>
 
-      <AddTransactionDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-      />
+      <AddTransactionDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
     </>
   );
 };

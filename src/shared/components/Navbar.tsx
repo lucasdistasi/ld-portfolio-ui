@@ -59,13 +59,13 @@ export function Navbar() {
   const close = () => setMenuOpen(false);
 
   return (
-    <header className="border-b border-border bg-card text-card-foreground">
+    <header className="border-border bg-card text-card-foreground border-b">
       {/* Top bar */}
       <div className="flex h-16 items-center justify-between px-4 sm:px-6">
-        <span className="font-semibold text-lg text-foreground">Portfolio</span>
+        <span className="text-foreground text-lg font-semibold">Portfolio</span>
 
         {/* Desktop nav */}
-        <div className="hidden sm:flex items-center gap-4">
+        <div className="hidden items-center gap-4 sm:flex">
           {NAV_ITEMS.map((item) =>
             !item.children ? (
               <Button
@@ -81,7 +81,7 @@ export function Navbar() {
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
-                    className="flex items-center gap-1 text-foreground hover:bg-accent hover:text-accent-foreground"
+                    className="text-foreground hover:bg-accent hover:text-accent-foreground flex items-center gap-1"
                   >
                     {item.label} <ChevronDown className="h-4 w-4 opacity-60" />
                   </Button>
@@ -89,17 +89,11 @@ export function Navbar() {
                 <DropdownMenuContent align="start">
                   {item.children.map((child) =>
                     child.to ? (
-                      <DropdownMenuItem
-                        key={child.label}
-                        asChild
-                        className="cursor-pointer"
-                      >
+                      <DropdownMenuItem key={child.label} asChild className="cursor-pointer">
                         <Link to={child.to}>{child.label}</Link>
                       </DropdownMenuItem>
                     ) : (
-                      <DropdownMenuItem key={child.label}>
-                        {child.label}
-                      </DropdownMenuItem>
+                      <DropdownMenuItem key={child.label}>{child.label}</DropdownMenuItem>
                     ),
                   )}
                 </DropdownMenuContent>
@@ -115,33 +109,29 @@ export function Navbar() {
           <button
             onClick={() => setMenuOpen((open) => !open)}
             aria-label="Toggle menu"
-            className="flex items-center justify-center rounded-md p-2 hover:bg-accent hover:text-accent-foreground transition-colors"
+            className="hover:bg-accent hover:text-accent-foreground flex items-center justify-center rounded-md p-2 transition-colors"
           >
-            {menuOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <Menu className="h-5 w-5" />
-            )}
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
       {/* Mobile menu */}
       {menuOpen && (
-        <nav className="sm:hidden border-t border-border px-4 py-3 flex flex-col gap-1 items-center">
+        <nav className="border-border flex flex-col items-center gap-1 border-t px-4 py-3 sm:hidden">
           {NAV_ITEMS.map((item) =>
             !item.children ? (
               <Link
                 key={item.label}
                 to={item.to!}
                 onClick={close}
-                className="block w-full text-center rounded-md px-3 py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors"
+                className="hover:bg-accent hover:text-accent-foreground block w-full rounded-md px-3 py-2 text-center text-sm font-medium transition-colors"
               >
                 {item.label}
               </Link>
             ) : (
               <div key={item.label} className="w-full">
-                <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground text-center">
+                <p className="text-muted-foreground px-3 pt-2 pb-1 text-center text-xs font-semibold tracking-wide uppercase">
                   {item.label}
                 </p>
                 {item.children.map((child) =>
@@ -150,7 +140,7 @@ export function Navbar() {
                       key={child.label}
                       to={child.to}
                       onClick={close}
-                      className="block w-full text-center rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                      className="hover:bg-accent hover:text-accent-foreground block w-full rounded-md px-3 py-2 text-center text-sm transition-colors"
                     >
                       {child.label}
                     </Link>
@@ -158,7 +148,7 @@ export function Navbar() {
                     <button
                       key={child.label}
                       onClick={close}
-                      className="w-full text-center rounded-md px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+                      className="hover:bg-accent hover:text-accent-foreground w-full rounded-md px-3 py-2 text-center text-sm transition-colors"
                     >
                       {child.label}
                     </button>

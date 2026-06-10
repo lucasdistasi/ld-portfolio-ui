@@ -1,13 +1,6 @@
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Card, CardContent } from '@/shared/shadcn/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/shared/shadcn/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { BarChart2, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -27,11 +20,9 @@ const MOCK_PLATFORMS: Platform[] = [
 export const PlatformsPage = () => {
   return (
     <>
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Platforms</h1>
-        <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-          + Add Platform
-        </Button>
+        <Button className="bg-blue-600 text-white hover:bg-blue-700">+ Add Platform</Button>
       </div>
 
       <Card className="bg-card border-border text-card-foreground">
@@ -39,22 +30,15 @@ export const PlatformsPage = () => {
           <Table>
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="text-muted-foreground pl-6">
-                  Name
-                </TableHead>
-                <TableHead className="text-muted-foreground text-right pr-6" />
+                <TableHead className="text-muted-foreground pl-6">Name</TableHead>
+                <TableHead className="text-muted-foreground pr-6 text-right" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {MOCK_PLATFORMS.map((platform) => (
-                <TableRow
-                  key={platform.id}
-                  className="border-border hover:bg-accent/50"
-                >
-                  <TableCell className="font-medium pl-6">
-                    {platform.name}
-                  </TableCell>
-                  <TableCell className="text-right pr-6">
+                <TableRow key={platform.id} className="border-border hover:bg-accent/50">
+                  <TableCell className="pl-6 font-medium">{platform.name}</TableCell>
+                  <TableCell className="pr-6 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <Button
                         size="sm"
@@ -68,7 +52,7 @@ export const PlatformsPage = () => {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="text-blue-400 cursor-pointer hover:text-blue-300 hover:bg-accent gap-1"
+                          className="hover:bg-accent cursor-pointer gap-1 text-blue-400 hover:text-blue-300"
                         >
                           <BarChart2 className="h-3.5 w-3.5" />
                           View Insights
@@ -77,7 +61,7 @@ export const PlatformsPage = () => {
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="text-red-400 hover:text-red-300 hover:bg-accent gap-1"
+                        className="hover:bg-accent gap-1 text-red-400 hover:text-red-300"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Delete

@@ -15,16 +15,11 @@ const MOCK_RESPONSE: FearAndGreedIndexResponse = {
   cachedAt: '2026-05-30T12:00:00Z',
 };
 
-export const getFearAndGreedIndexes = async (
-  mocked: boolean = true,
-): Promise<FearAndGreedIndexResponse> => {
+export const getFearAndGreedIndexes = async (mocked: boolean = true): Promise<FearAndGreedIndexResponse> => {
   if (mocked) {
     return MOCK_RESPONSE;
   } else {
-    const response =
-      await portfolioBalanceTrackerApi.get<FearAndGreedIndexResponse>(
-        '/fear-and-greed-index',
-      );
+    const response = await portfolioBalanceTrackerApi.get<FearAndGreedIndexResponse>('/fear-and-greed-index');
     return response.data;
   }
 };

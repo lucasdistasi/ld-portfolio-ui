@@ -27,16 +27,11 @@ const MOCK_RESPONSE: TotalBalancesResponse = {
   cachedAt: '2026-05-30T12:00:00Z',
 };
 
-export const getTotalBalancesSummary = async (
-  mocked: boolean = true,
-): Promise<TotalBalancesResponse> => {
+export const getTotalBalancesSummary = async (mocked: boolean = true): Promise<TotalBalancesResponse> => {
   if (mocked) {
     return MOCK_RESPONSE;
   } else {
-    const response =
-      await portfolioBalanceTrackerApi.get<TotalBalancesResponse>(
-        '/total-balances',
-      );
+    const response = await portfolioBalanceTrackerApi.get<TotalBalancesResponse>('/total-balances');
     return response.data;
   }
 };

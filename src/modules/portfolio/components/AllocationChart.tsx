@@ -1,10 +1,5 @@
 import { PieChart, Pie, Tooltip } from 'recharts';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/shadcn/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { useGetPortfolioAllocation } from '../hooks/useGetPortfolioAllocation';
@@ -32,9 +27,9 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
   if (!item) return null;
   const { name, value } = item;
   return (
-    <div className="rounded-lg border border-border bg-popover px-3 py-2 shadow-lg">
-      <p className="text-xs text-muted-foreground">{name}</p>
-      <p className="text-sm font-semibold text-foreground">{value}%</p>
+    <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
+      <p className="text-muted-foreground text-xs">{name}</p>
+      <p className="text-foreground text-sm font-semibold">{value}%</p>
     </div>
   );
 }
@@ -46,12 +41,12 @@ export function AllocationChart() {
     return (
       <Card className="bg-card border-border text-card-foreground flex flex-col">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+          <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
             Portfolio Allocation
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex items-center justify-center h-72">
-          <span className="text-red-400 text-sm">Error retrieving data</span>
+        <CardContent className="flex h-72 items-center justify-center">
+          <span className="text-sm text-red-400">Error retrieving data</span>
         </CardContent>
       </Card>
     );
@@ -61,11 +56,11 @@ export function AllocationChart() {
     return (
       <Card className="bg-card border-border text-card-foreground flex flex-col">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+          <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
             Portfolio Allocation
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col items-center gap-4 py-4 px-6 min-[500px]:flex-row min-[500px]:justify-center">
+        <CardContent className="flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center">
           <Skeleton className="h-72 w-72 shrink-0 rounded-full" />
           <div className="flex flex-col gap-4">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -105,11 +100,11 @@ export function AllocationChart() {
   return (
     <Card className="bg-card border-border text-card-foreground flex flex-col">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wide">
+        <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
           Portfolio Allocation
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col items-center gap-4 py-4 px-6 min-[500px]:flex-row min-[500px]:justify-center">
+      <CardContent className="flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center">
         <ChartContainer config={chartConfig} className="h-72 w-72 shrink-0">
           <PieChart>
             <Pie
@@ -129,16 +124,9 @@ export function AllocationChart() {
         <div className="flex flex-col gap-4">
           {chartData.map((entry) => (
             <div key={entry.name} className="flex items-center gap-3">
-              <span
-                className="h-3 w-3 rounded-full shrink-0"
-                style={{ backgroundColor: entry.color }}
-              />
-              <span className="text-sm text-foreground/80 w-14">
-                {entry.name}
-              </span>
-              <span className="text-sm font-semibold text-foreground">
-                {entry.value}%
-              </span>
+              <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
+              <span className="text-foreground/80 w-14 text-sm">{entry.name}</span>
+              <span className="text-foreground text-sm font-semibold">{entry.value}%</span>
             </div>
           ))}
         </div>

@@ -9,10 +9,8 @@ import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { useGetTotalBalancesSummary } from '@/modules/portfolio/hooks/useGetTotalBalancesSummary.ts';
 
 const PortfolioHomePage = () => {
-  const { data: fgData, isLoading: isLoadingFGData } =
-    useGetFearAndGreedIndexes();
-  const { data: totalBalancesData, isLoading: isLoadingTotalBalancesData } =
-    useGetTotalBalancesSummary();
+  const { data: fgData, isLoading: isLoadingFGData } = useGetFearAndGreedIndexes();
+  const { data: totalBalancesData, isLoading: isLoadingTotalBalancesData } = useGetTotalBalancesSummary();
 
   const cryptoData = fgData?.data.crypto ?? {
     value: 0,
@@ -61,11 +59,11 @@ const PortfolioHomePage = () => {
                   </div>
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <Skeleton className="h-4 w-20 mb-2" />
+                      <Skeleton className="mb-2 h-4 w-20" />
                       <Skeleton className="h-4 w-16" />
                     </div>
                     <div>
-                      <Skeleton className="h-4 w-20 mb-2" />
+                      <Skeleton className="mb-2 h-4 w-20" />
                       <Skeleton className="h-4 w-16" />
                     </div>
                   </div>
@@ -77,11 +75,7 @@ const PortfolioHomePage = () => {
           <>
             <PortfolioCard key={'Total'} title="Total" {...totalBalance} />
             <PortfolioCard key={'Crypto'} title="Crypto" {...cryptoBalance} />
-            <PortfolioCard
-              key={'Cedears'}
-              title="Cedears"
-              {...cedearsBalance}
-            />
+            <PortfolioCard key={'Cedears'} title="Cedears" {...cedearsBalance} />
             <PortfolioCard key={'Gold'} title="Gold" {...goldBalance} />
           </>
         )}
@@ -102,14 +96,8 @@ const PortfolioHomePage = () => {
             </>
           ) : (
             <>
-              <FearGreedCard
-                title="Crypto Fear & Greed Index"
-                value={cryptoData.value}
-              />
-              <FearGreedCard
-                title="Stocks Fear & Greed Index"
-                value={stocksData.value}
-              />
+              <FearGreedCard title="Crypto Fear & Greed Index" value={cryptoData.value} />
+              <FearGreedCard title="Stocks Fear & Greed Index" value={stocksData.value} />
             </>
           )}
         </div>

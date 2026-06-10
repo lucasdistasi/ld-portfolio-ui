@@ -9,7 +9,7 @@ export function DarkModeToggle() {
     <button
       onClick={toggle}
       aria-label="Toggle theme"
-      className="flex items-center justify-center rounded-md p-2 hover:bg-accent hover:text-accent-foreground transition-colors"
+      className="hover:bg-accent hover:text-accent-foreground flex items-center justify-center rounded-md p-2 transition-colors"
     >
       {isDark ? <LightButton /> : <DarkButton />}
     </button>
