@@ -15,6 +15,7 @@ import { PlatformDetailsPage } from '@/modules/crypto/pages/PlatformDetailsPage.
 import CedearsPage from '@/modules/cedears/pages/CedearsPage.tsx';
 import { BrokersPage } from '@/modules/cedears/pages/BrokersPage.tsx';
 import { BrokerDetailsPage } from '@/modules/cedears/pages/BrokerDetailsPage.tsx';
+import { TransactionsPage as CedearsTransactionsPage } from '@/modules/cedears/pages/TransactionsPage.tsx';
 
 export const router = createBrowserRouter([
   {
@@ -56,6 +57,10 @@ export const router = createBrowserRouter([
       {
         path: '/cedears/insights',
         element: <CedearInsightsPage />,
+      },
+      {
+        path: '/cedears/transactions',
+        element: <CedearsTransactionsPage />,
       },
       {
         path: '/cedears/brokers',
