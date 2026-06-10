@@ -39,7 +39,7 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { label: 'Insights', to: '/cedears/insights' },
       { label: 'Cedears', to: '/cedears' },
-      { label: 'Brokers' },
+      { label: 'Brokers', to: '/cedears/brokers' },
       { label: 'Transactions' },
     ],
   },
