@@ -16,6 +16,9 @@ import CedearsPage from '@/modules/cedears/pages/CedearsPage.tsx';
 import { BrokersPage } from '@/modules/cedears/pages/BrokersPage.tsx';
 import { BrokerDetailsPage } from '@/modules/cedears/pages/BrokerDetailsPage.tsx';
 import { TransactionsPage as CedearsTransactionsPage } from '@/modules/cedears/pages/TransactionsPage.tsx';
+import { SuppliersPage } from '@/modules/gold/pages/SuppliersPage.tsx';
+import { ItemsPage } from '@/modules/gold/pages/ItemsPage.tsx';
+import { TransactionsPage as GoldTransactionsPage } from '@/modules/gold/pages/TransactionsPage.tsx';
 
 export const router = createBrowserRouter([
   {
@@ -73,6 +76,18 @@ export const router = createBrowserRouter([
       {
         path: '/gold/insights',
         element: <GoldInsightsPage />,
+      },
+      {
+        path: '/gold',
+        element: <ItemsPage />,
+      },
+      {
+        path: '/gold/transactions',
+        element: <GoldTransactionsPage />,
+      },
+      {
+        path: '/gold/suppliers',
+        element: <SuppliersPage />,
       },
     ],
   },
