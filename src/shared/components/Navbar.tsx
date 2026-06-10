@@ -51,7 +51,7 @@ const NAV_ITEMS: NavItem[] = [
       { label: 'Insights', to: '/gold/insights' },
       { label: 'Items', to: '/gold' },
       { label: 'Suppliers', to: '/gold/suppliers' },
-      { label: 'Transactions' },
+      { label: 'Transactions', to: '/gold/transactions' },
     ],
   },
 ];
