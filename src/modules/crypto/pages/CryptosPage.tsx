@@ -1,23 +1,10 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AddTransactionDialog } from '@/modules/crypto/components/AddTransactionDialog';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/shared/shadcn/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/shadcn/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import type { CryptoResponse } from '@/modules/crypto/types/CryptoResponse.ts';
 
 const ALL_CRYPTOS: CryptoResponse[] = [
@@ -173,20 +160,13 @@ const ALL_CRYPTOS: CryptoResponse[] = [
   },
 ];
 
-type SortField =
-  | 'rank'
-  | 'name'
-  | 'price'
-  | 'change24h'
-  | 'marketCap'
-  | 'balance';
+type SortField = 'rank' | 'name' | 'price' | 'change24h' | 'marketCap' | 'balance';
 type SortDir = 'asc' | 'desc';
 
 const PAGE_SIZE = 10;
 
 function formatMarketCap(value: number): string {
-  if (value >= 1_000_000_000_000)
-    return `$${(value / 1_000_000_000_000).toFixed(2)}T`;
+  if (value >= 1_000_000_000_000) return `$${(value / 1_000_000_000_000).toFixed(2)}T`;
   if (value >= 1_000_000_000) return `$${(value / 1_000_000_000).toFixed(2)}B`;
   return `$${(value / 1_000_000).toFixed(2)}M`;
 }
@@ -216,14 +196,11 @@ const CryptosPage = () => {
 
   const filtered = ALL_CRYPTOS.sort((a, b) => {
     const dir = appliedSort.sortDir === 'asc' ? 1 : -1;
-    if (appliedSort.sortField === 'name')
-      return a.name.localeCompare(b.name) * dir;
+    if (appliedSort.sortField === 'name') return a.name.localeCompare(b.name) * dir;
     return (a[appliedSort.sortField] - b[appliedSort.sortField]) * dir;
   }).filter((c) => {
     const q = search.toLowerCase();
-    return (
-      c.name.toLowerCase().includes(q) || c.ticker.toLowerCase().includes(q)
-    );
+    return c.name.toLowerCase().includes(q) || c.ticker.toLowerCase().includes(q);
   });
 
   const shownCryptos = filtered.slice(0, visible);
@@ -231,42 +208,31 @@ const CryptosPage = () => {
 
   return (
     <>
-      <AddTransactionDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-      />
+      <AddTransactionDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
 
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Cryptos</h1>
-        <Button
-          className="bg-blue-600 hover:bg-blue-700 text-white"
-          onClick={() => setDialogOpen(true)}
-        >
+        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
           + Add Transaction
         </Button>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-end gap-3 mb-4">
+      <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Search</span>
+          <span className="text-muted-foreground text-xs">Search</span>
           <Input
             placeholder="Name or ticker..."
             value={search}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setSearch(e.target.value)
-            }
-            className="w-48 bg-card border-border"
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
+            className="bg-card border-border w-48"
           />
         </div>
 
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Sort by</span>
-          <Select
-            value={sortField}
-            onValueChange={(v) => setSortField(v as SortField)}
-          >
-            <SelectTrigger className="w-36 bg-card border-border">
+          <span className="text-muted-foreground text-xs">Sort by</span>
+          <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
+            <SelectTrigger className="bg-card border-border w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -281,12 +247,9 @@ const CryptosPage = () => {
         </div>
 
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Order</span>
-          <Select
-            value={sortDir}
-            onValueChange={(v) => setSortDir(v as SortDir)}
-          >
-            <SelectTrigger className="w-28 bg-card border-border">
+          <span className="text-muted-foreground text-xs">Order</span>
+          <Select value={sortDir} onValueChange={(v) => setSortDir(v as SortDir)}>
+            <SelectTrigger className="bg-card border-border w-28">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -296,83 +259,61 @@ const CryptosPage = () => {
           </Select>
         </div>
 
-        <Button
-          className="bg-blue-600 hover:bg-blue-700 text-white"
-          onClick={handleApply}
-        >
+        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={handleApply}>
           Apply
         </Button>
       </div>
 
       {/* Table */}
-      <div className="rounded-lg border border-border bg-card overflow-hidden">
+      <div className="border-border bg-card overflow-hidden rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
               <TableHead className="text-muted-foreground pl-6">#</TableHead>
               <TableHead className="text-muted-foreground">Name</TableHead>
               <TableHead className="text-muted-foreground">Ticker</TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                Price
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                24h %
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                Market Cap
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right pr-2">
-                Balance
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right pr-6" />
+              <TableHead className="text-muted-foreground text-right">Price</TableHead>
+              <TableHead className="text-muted-foreground text-right">24h %</TableHead>
+              <TableHead className="text-muted-foreground text-right">Market Cap</TableHead>
+              <TableHead className="text-muted-foreground pr-2 text-right">Balance</TableHead>
+              <TableHead className="text-muted-foreground pr-6 text-right" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {shownCryptos.map((crypto) => {
               const isPositive = crypto.change24h >= 0;
-              const changeColor = isPositive
-                ? 'text-emerald-400'
-                : 'text-red-400';
+              const changeColor = isPositive ? 'text-emerald-400' : 'text-red-400';
               const sign = isPositive ? '+' : '';
               return (
-                <TableRow
-                  key={crypto.id}
-                  className="border-border hover:bg-accent/50"
-                >
-                  <TableCell className="text-muted-foreground pl-6">
-                    {crypto.rank}
-                  </TableCell>
+                <TableRow key={crypto.id} className="border-border hover:bg-accent/50">
+                  <TableCell className="text-muted-foreground pl-6">{crypto.rank}</TableCell>
                   <TableCell className="font-medium">{crypto.name}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {crypto.ticker}
-                  </TableCell>
+                  <TableCell className="text-muted-foreground">{crypto.ticker}</TableCell>
                   <TableCell className="text-right">
                     $
                     {crypto.price.toLocaleString('en-US', {
                       minimumFractionDigits: 2,
                     })}
                   </TableCell>
-                  <TableCell
-                    className={`text-right font-medium ${changeColor}`}
-                  >
+                  <TableCell className={`text-right font-medium ${changeColor}`}>
                     {sign}
                     {crypto.change24h.toFixed(2)}%
                   </TableCell>
-                  <TableCell className="text-right text-muted-foreground">
+                  <TableCell className="text-muted-foreground text-right">
                     {formatMarketCap(crypto.marketCap)}
                   </TableCell>
-                  <TableCell className="text-right font-semibold pr-2">
+                  <TableCell className="pr-2 text-right font-semibold">
                     $
                     {crypto.balance.toLocaleString('en-US', {
                       minimumFractionDigits: 2,
                     })}
                   </TableCell>
-                  <TableCell className="text-right pr-6">
+                  <TableCell className="pr-6 text-right">
                     <Link to={`/cryptos/${crypto.id}`}>
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="text-blue-400 cursor-pointer hover:text-blue-300 hover:bg-accent"
+                        className="hover:bg-accent cursor-pointer text-blue-400 hover:text-blue-300"
                       >
                         View
                       </Button>
@@ -385,7 +326,7 @@ const CryptosPage = () => {
         </Table>
 
         {hasMore && (
-          <div className="flex justify-center py-4 border-t border-border">
+          <div className="border-border flex justify-center border-t py-4">
             <Button
               variant="ghost"
               className="text-muted-foreground hover:text-foreground hover:bg-accent"

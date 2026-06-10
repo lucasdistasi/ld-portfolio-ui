@@ -5,10 +5,10 @@ import { ScrollToTop } from '../../shared/components/ScrollToTop';
 
 export function RootLayout() {
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+    <div className="bg-background text-foreground flex min-h-screen flex-col">
       <ScrollToTop />
       <Navbar />
-      <main className="w-full max-w-[95%] mx-auto flex-1 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[95%] flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <Outlet />
       </main>
       <Footer />

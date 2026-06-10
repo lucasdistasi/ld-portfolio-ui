@@ -1,12 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/shared/shadcn/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
 import { Link } from 'react-router-dom';
@@ -224,89 +217,72 @@ const CedearsPage = () => {
 
   return (
     <>
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">CEDEARs</h1>
       </div>
 
-      <div className="flex flex-wrap items-end gap-3 mb-4">
+      <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Search</span>
+          <span className="text-muted-foreground text-xs">Search</span>
           <Input
             placeholder="Ticker..."
             value={search}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setSearch(e.target.value)
-            }
-            className="w-48 bg-card border-border"
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
+            className="bg-card border-border w-48"
           />
         </div>
       </div>
 
-      <div className="rounded-lg border border-border bg-card overflow-hidden">
+      <div className="border-border bg-card overflow-hidden rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="text-muted-foreground pl-6">
-                Ticker
-              </TableHead>
-              <TableHead className="text-muted-foreground text-center">
-                % Alloc
-              </TableHead>
-              <TableHead className="text-muted-foreground text-center">
-                Qty
-              </TableHead>
-              <TableHead className="text-center bg-blue-500/10">
-                <span className="text-blue-400 font-semibold">ARS</span>{' '}
+              <TableHead className="text-muted-foreground pl-6">Ticker</TableHead>
+              <TableHead className="text-muted-foreground text-center">% Alloc</TableHead>
+              <TableHead className="text-muted-foreground text-center">Qty</TableHead>
+              <TableHead className="bg-blue-500/10 text-center">
+                <span className="font-semibold text-blue-400">ARS</span>{' '}
                 <span className="text-muted-foreground">Price</span>
               </TableHead>
-              <TableHead className="text-center bg-emerald-500/10">
-                <span className="text-emerald-400 font-semibold">USD</span>{' '}
+              <TableHead className="bg-emerald-500/10 text-center">
+                <span className="font-semibold text-emerald-400">USD</span>{' '}
                 <span className="text-muted-foreground">Price</span>
               </TableHead>
-              <TableHead className="text-center bg-blue-500/10">
-                <span className="text-blue-400 font-semibold">ARS</span>{' '}
+              <TableHead className="bg-blue-500/10 text-center">
+                <span className="font-semibold text-blue-400">ARS</span>{' '}
                 <span className="text-muted-foreground">24h</span>
               </TableHead>
-              <TableHead className="text-center bg-emerald-500/10">
-                <span className="text-emerald-400 font-semibold">USD</span>{' '}
+              <TableHead className="bg-emerald-500/10 text-center">
+                <span className="font-semibold text-emerald-400">USD</span>{' '}
                 <span className="text-muted-foreground">24h</span>
               </TableHead>
-              <TableHead className="text-center bg-blue-500/10">
-                <span className="text-blue-400 font-semibold">ARS</span>{' '}
+              <TableHead className="bg-blue-500/10 text-center">
+                <span className="font-semibold text-blue-400">ARS</span>{' '}
                 <span className="text-muted-foreground">Balance</span>
               </TableHead>
-              <TableHead className="text-center bg-emerald-500/10">
-                <span className="text-emerald-400 font-semibold">USD</span>{' '}
+              <TableHead className="bg-emerald-500/10 text-center">
+                <span className="font-semibold text-emerald-400">USD</span>{' '}
                 <span className="text-muted-foreground">Balance</span>
               </TableHead>
-              <TableHead className="text-muted-foreground text-center">
-                Ratio
-              </TableHead>
-              <TableHead className="text-muted-foreground text-center pr-6" />
+              <TableHead className="text-muted-foreground text-center">Ratio</TableHead>
+              <TableHead className="text-muted-foreground pr-6 text-center" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {shown.map((cedear) => (
-              <TableRow
-                key={cedear.id}
-                className="border-border hover:bg-accent/50"
-              >
-                <TableCell className="font-medium pl-6">
-                  {cedear.ticker}
-                </TableCell>
-                <TableCell className="text-center text-muted-foreground">
+              <TableRow key={cedear.id} className="border-border hover:bg-accent/50">
+                <TableCell className="pl-6 font-medium">{cedear.ticker}</TableCell>
+                <TableCell className="text-muted-foreground text-center">
                   {((cedear.usdBalance / totalUsdBalance) * 100).toFixed(1)}%
                 </TableCell>
-                <TableCell className="text-center text-muted-foreground">
-                  {cedear.quantity}
-                </TableCell>
-                <TableCell className="text-center bg-blue-500/5">
+                <TableCell className="text-muted-foreground text-center">{cedear.quantity}</TableCell>
+                <TableCell className="bg-blue-500/5 text-center">
                   $
                   {cedear.arsPrice.toLocaleString('en-US', {
                     minimumFractionDigits: 2,
                   })}
                 </TableCell>
-                <TableCell className="text-center bg-emerald-500/5">
+                <TableCell className="bg-emerald-500/5 text-center">
                   $
                   {cedear.usdPrice.toLocaleString('en-US', {
                     minimumFractionDigits: 2,
@@ -334,27 +310,25 @@ const CedearsPage = () => {
                     </TableCell>
                   );
                 })()}
-                <TableCell className="text-center font-semibold bg-blue-500/5">
+                <TableCell className="bg-blue-500/5 text-center font-semibold">
                   $
                   {cedear.arsBalance.toLocaleString('en-US', {
                     minimumFractionDigits: 2,
                   })}
                 </TableCell>
-                <TableCell className="text-center font-semibold bg-emerald-500/5">
+                <TableCell className="bg-emerald-500/5 text-center font-semibold">
                   $
                   {cedear.usdBalance.toLocaleString('en-US', {
                     minimumFractionDigits: 2,
                   })}
                 </TableCell>
-                <TableCell className="text-center text-muted-foreground">
-                  {cedear.ratio}
-                </TableCell>
-                <TableCell className="text-center pr-6">
+                <TableCell className="text-muted-foreground text-center">{cedear.ratio}</TableCell>
+                <TableCell className="pr-6 text-center">
                   <Link to={`/cedears/${cedear.ticker}`}>
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="text-blue-400 cursor-pointer hover:text-blue-300 hover:bg-accent"
+                      className="hover:bg-accent cursor-pointer text-blue-400 hover:text-blue-300"
                     >
                       View
                     </Button>
@@ -366,7 +340,7 @@ const CedearsPage = () => {
         </Table>
 
         {hasMore && (
-          <div className="flex justify-center py-4 border-t border-border">
+          <div className="border-border flex justify-center border-t py-4">
             <Button
               variant="ghost"
               className="text-muted-foreground hover:text-foreground hover:bg-accent"

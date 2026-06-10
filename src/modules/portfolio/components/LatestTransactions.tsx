@@ -1,17 +1,5 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/shadcn/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/shared/shadcn/components/ui/table';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { useGetLatestTransactions } from '@/modules/transactions/hooks/useGetLatestTransactions.ts';
 import type { LatestTransactionsResponse } from '@/modules/transactions/types/responses/latestTransactionsResponse.ts';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
@@ -62,27 +50,19 @@ export function LatestTransactions() {
   return (
     <Card className="bg-card border-border text-card-foreground">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base font-semibold text-foreground">
-          Latest Transactions
-        </CardTitle>
+        <CardTitle className="text-foreground text-base font-semibold">Latest Transactions</CardTitle>
       </CardHeader>
       <CardContent className="p-0">
-        <Table className="[&_th:first-child]:pl-6 [&_th:last-child]:pr-6 [&_td:first-child]:pl-6 [&_td:last-child]:pr-6">
+        <Table className="[&_td:first-child]:pl-6 [&_td:last-child]:pr-6 [&_th:first-child]:pl-6 [&_th:last-child]:pr-6">
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
               <TableHead className="text-muted-foreground">Date</TableHead>
               <TableHead className="text-muted-foreground">Asset</TableHead>
               <TableHead className="text-muted-foreground">Category</TableHead>
               <TableHead className="text-muted-foreground">Type</TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                Quantity
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                Price
-              </TableHead>
-              <TableHead className="text-muted-foreground text-right">
-                Total
-              </TableHead>
+              <TableHead className="text-muted-foreground text-right">Quantity</TableHead>
+              <TableHead className="text-muted-foreground text-right">Price</TableHead>
+              <TableHead className="text-muted-foreground text-right">Total</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -101,10 +81,10 @@ export function LatestTransactions() {
                   <TableCell>
                     <Skeleton className="h-4 w-16" />
                   </TableCell>
-                  <TableCell className="text-right text-foreground/80">
+                  <TableCell className="text-foreground/80 text-right">
                     <Skeleton className="h-4 w-12" />
                   </TableCell>
-                  <TableCell className="text-right text-foreground/80">
+                  <TableCell className="text-foreground/80 text-right">
                     <Skeleton className="h-4 w-16" />
                   </TableCell>
                   <TableCell className="text-right font-semibold">
@@ -115,10 +95,7 @@ export function LatestTransactions() {
 
             {!isLoading && latestTransactions.length === 0 && (
               <TableRow className="border-border">
-                <TableCell
-                  colSpan={7}
-                  className="text-center text-muted-foreground py-6"
-                >
+                <TableCell colSpan={7} className="text-muted-foreground py-6 text-center">
                   No transactions found
                 </TableCell>
               </TableRow>
@@ -127,38 +104,30 @@ export function LatestTransactions() {
             {!isLoading &&
               latestTransactions.length > 0 &&
               latestTransactions.map((transaction, index) => (
-                <TableRow
-                  key={index}
-                  className="border-border hover:bg-accent/50"
-                >
+                <TableRow key={index} className="border-border hover:bg-accent/50">
                   <TableCell className="text-muted-foreground text-sm">
                     {formatDate(transaction.date, transaction.asset)}
                   </TableCell>
-                  <TableCell className="font-medium">
-                    {transaction.name ?? transaction.ticker ?? '—'}
-                  </TableCell>
-                  <TableCell
-                    className={`text-sm font-medium ${CATEGORY_COLORS[transaction.asset]}`}
-                  >
+                  <TableCell className="font-medium">{transaction.name ?? transaction.ticker ?? '—'}</TableCell>
+                  <TableCell className={`text-sm font-medium ${CATEGORY_COLORS[transaction.asset]}`}>
                     {transaction.asset}
                   </TableCell>
                   <TableCell>
                     <span
-                      className={`px-2 py-0.5 rounded text-xs font-semibold ${TYPE_STYLES[transaction.transactionType]}`}
+                      className={`rounded px-2 py-0.5 text-xs font-semibold ${TYPE_STYLES[transaction.transactionType]}`}
                     >
                       {transaction.transactionType}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right text-foreground/80">
-                    {transaction.quantity ?? '—'}
-                  </TableCell>
-                  <TableCell className="text-right text-foreground/80">
+                  <TableCell className="text-foreground/80 text-right">{transaction.quantity ?? '—'}</TableCell>
+                  <TableCell className="text-foreground/80 text-right">
                     {transaction.unitPrice != null
-                      ? `${currencyByAsset(transaction.asset)} $${Number(
-                          transaction.unitPrice,
-                        ).toLocaleString('en-US', {
-                          minimumFractionDigits: 2,
-                        })}`
+                      ? `${currencyByAsset(transaction.asset)} $${Number(transaction.unitPrice).toLocaleString(
+                          'en-US',
+                          {
+                            minimumFractionDigits: 2,
+                          },
+                        )}`
                       : '—'}
                   </TableCell>
                   <TableCell className="text-right font-semibold">

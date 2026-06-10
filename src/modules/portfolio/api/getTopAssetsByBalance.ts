@@ -12,16 +12,11 @@ const MOCK_RESPONSE: TopAssetsByBalanceResponse = {
   cachedAt: new Date().toISOString(),
 };
 
-export const getTopAssetsByBalance = async (
-  mocked: boolean = true,
-): Promise<TopAssetsByBalanceResponse> => {
+export const getTopAssetsByBalance = async (mocked: boolean = true): Promise<TopAssetsByBalanceResponse> => {
   if (mocked) {
     return MOCK_RESPONSE;
   } else {
-    const response =
-      await portfolioBalanceTrackerApi.get<TopAssetsByBalanceResponse>(
-        '/top-assets',
-      );
+    const response = await portfolioBalanceTrackerApi.get<TopAssetsByBalanceResponse>('/top-assets');
     return response.data;
   }
 };

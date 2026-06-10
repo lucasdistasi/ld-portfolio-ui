@@ -1,28 +1,10 @@
 import { useState } from 'react';
-import {
-  CartesianGrid,
-  Area,
-  AreaChart,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from 'recharts';
+import { CartesianGrid, Area, AreaChart, XAxis, YAxis, Tooltip } from 'recharts';
 import { TrendingUp, TrendingDown } from 'lucide-react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/shared/shadcn/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/shared/shadcn/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { type RangeKey, RANGES } from '@/shared/types/date-range.ts';
 
 interface DataPoint {
@@ -158,8 +140,8 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   const item = payload[0];
   if (!item) return null;
   return (
-    <div className="rounded-lg border border-border bg-popover px-3 py-2 shadow-lg">
-      <p className="text-xs text-muted-foreground mb-1">{label}</p>
+    <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
+      <p className="text-muted-foreground mb-1 text-xs">{label}</p>
       <p className="text-sm font-semibold" style={{ color: ACCENT }}>
         ARS{' '}
         {Number(item.value).toLocaleString('es-AR', {
@@ -186,14 +168,10 @@ export function DailyArsBalanceChart() {
 
   return (
     <Card className="bg-card border-border text-card-foreground">
-      <CardHeader className="flex flex-row items-center justify-between pb-2 flex-wrap gap-2">
-        <div className="flex items-center gap-3 flex-wrap">
-          <CardTitle className="text-base font-semibold text-foreground">
-            {RANGE_LABELS[range]}
-          </CardTitle>
-          <span
-            className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}
-          >
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <CardTitle className="text-foreground text-base font-semibold">{RANGE_LABELS[range]}</CardTitle>
+          <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
             <TrendIcon className="h-4 w-4" />
             {positive ? '+' : ''}ARS{' '}
             {Math.abs(net).toLocaleString('es-AR', {
@@ -223,7 +201,7 @@ export function DailyArsBalanceChart() {
         </div>
 
         {/* Desktop buttons */}
-        <div className="hidden md:flex gap-2">
+        <div className="hidden gap-2 md:flex">
           {RANGES.map((r) => (
             <Button
               key={r}
@@ -231,7 +209,7 @@ export function DailyArsBalanceChart() {
               variant={range === r ? 'default' : 'ghost'}
               className={
                 range === r
-                  ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                  ? 'bg-blue-600 text-white hover:bg-blue-700'
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
               }
               onClick={() => setRange(r)}
@@ -244,10 +222,7 @@ export function DailyArsBalanceChart() {
 
       <CardContent className="pt-2">
         <ChartContainer config={chartConfig} className="h-96 w-full">
-          <AreaChart
-            data={data}
-            margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
-          >
+          <AreaChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="arsGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor={ACCENT} stopOpacity={0.3} />
@@ -266,9 +241,7 @@ export function DailyArsBalanceChart() {
               axisLine={false}
               tickLine={false}
               tickFormatter={(v: number) =>
-                v >= 1_000_000
-                  ? `${(v / 1_000_000).toFixed(1)}M`
-                  : `${(v / 1_000).toFixed(0)}k`
+                v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : `${(v / 1_000).toFixed(0)}k`
               }
               width={56}
             />

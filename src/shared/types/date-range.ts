@@ -35,6 +35,7 @@ export const RANGE_LABELS: Record<RangeKey, string> = {
   ALL: 'Balance - All Time',
 };
 
+// prettier-ignore
 export const RANGES: RangeKey[] = [
   '1D',
   '3D',
