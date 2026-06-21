@@ -2,26 +2,17 @@ import { useState } from 'react';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Card, CardContent } from '@/shared/shadcn/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
-import { BarChart2, Pencil, Trash2 } from 'lucide-react';
+import { Loader2, BarChart2, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { ErrorCard } from '@/shared/components/ErrorCard';
 import { AddSupplierDialog } from '../components/AddSupplierDialog';
-
-interface Supplier {
-  id: number;
-  name: string;
-}
-
-function nextId(suppliers: Supplier[]) {
-  return suppliers.length > 0 ? Math.max(...suppliers.map((s) => s.id)) + 1 : 1;
-}
+import { useGetSuppliers } from '../hooks/useGetSuppliers';
+import { getErrorProps } from '@/shared/utils/getErrorProps';
 
 export const SuppliersPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-
-  const handleAdd = (name: string) => {
-    setSuppliers((prev) => [...prev, { id: nextId(prev), name }]);
-  };
+  const { data, isLoading, error } = useGetSuppliers();
+  const suppliers = data ?? [];
 
   return (
     <>
@@ -32,9 +23,15 @@ export const SuppliersPage = () => {
         </Button>
       </div>
 
-      <AddSupplierDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onAdd={handleAdd} />
+      <AddSupplierDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onAdd={() => {}} />
 
-      {suppliers.length === 0 ? (
+      {isLoading ? (
+        <div className="flex justify-center py-12">
+          <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
+        </div>
+      ) : error ? (
+        <ErrorCard {...getErrorProps(error)} />
+      ) : suppliers.length === 0 ? (
         <p className="text-muted-foreground py-12 text-center">No suppliers found</p>
       ) : (
         <Card className="bg-card border-border text-card-foreground">
