@@ -1,6 +1,4 @@
-import axios, { type AxiosInstance } from 'axios';
+import { createApiClient } from '@/shared/api/createApiClient';
 import { env } from '@/shared/config/env';
 
-export const portfolioBalanceTrackerApi: AxiosInstance = axios.create({
-  baseURL: env.api.portfolioApiBaseUrl,
-});
+export const portfolioBalanceTrackerApi = createApiClient(env.api.portfolioApiBaseUrl);
