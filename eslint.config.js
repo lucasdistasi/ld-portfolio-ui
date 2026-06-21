@@ -36,6 +36,9 @@ export default defineConfig([
       '@typescript-eslint/await-thenable': 'warn', // Disallow awaiting a value that is not a Thenable
       '@typescript-eslint/no-explicit-any': 'warn', // Disallow the any type
       '@typescript-eslint/no-floating-promises': 'warn', // Require Promises to be handled appropriately
+      '@typescript-eslint/no-namespace': 'warn', // Disallow TypeScript namespaces
+      '@typescript-eslint/no-var-requires': 'warn', // Disallow require() style imports
+      '@typescript-eslint/unbound-method': 'warn', // Disallow unbound methods
       '@typescript-eslint/no-misused-promises': 'warn', // Disallow Promises in places not designed to handle them
       '@typescript-eslint/no-unnecessary-type-assertion': 'warn', // Disallow type assertions that do not change the type of an expression
       '@typescript-eslint/no-unsafe-return': 'warn', // Disallow returning a value with type any from a function
