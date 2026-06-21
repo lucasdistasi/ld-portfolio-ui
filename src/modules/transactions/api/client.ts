@@ -1,6 +1,4 @@
-import axios, { type AxiosInstance } from 'axios';
-import { env } from '@/shared/config/env.ts';
+import { createApiClient } from '@/shared/api/createApiClient';
+import { env } from '@/shared/config/env';
 
-export const transactionServiceApi: AxiosInstance = axios.create({
-  baseURL: env.api.transactionServiceApiBaseUrl,
-});
+export const transactionServiceApi = createApiClient(env.api.transactionServiceApiBaseUrl);
