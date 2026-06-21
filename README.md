@@ -1,73 +1,63 @@
-# React + TypeScript + Vite
+# ld-portfolio-ui
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+![CI](https://github.com/lucasdistasi/ld-portfolio-ui/actions/workflows/main.yml/badge.svg)
+![Check & Test](https://github.com/lucasdistasi/ld-portfolio-ui/actions/workflows/check-and-test.yml/badge.svg)
 
-Currently, two official plugins are available:
+![React](https://img.shields.io/badge/React-19-58c4dc?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178c6?logo=typescript)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Portfolio management dashboard built with React, TypeScript, and Vite.
 
-## React Compiler
+## 🧩 Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 19** — UI library
+- **TypeScript 6** — type safety
+- **Vite 8** — bundler and dev server
+- **Tailwind CSS 4** — styling
+- **React Router 7** — routing
+- **TanStack React Query 5** — server state
+- **Zustand 5** — client state
+- **React Hook Form + Zod** — form validation
+- **Recharts** — charts
+- **shadcn/ui** — component primitives
+- **Vitest** — testing
+- **ESLint + Prettier** — linting and formatting
+- **Husky + lint-staged** — pre-commit hooks
 
-## Expanding the ESLint configuration
+## 📋 Prerequisites
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Node.js** >= 22
+- **pnpm** >= 9
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 🚀 Setup
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install
+pnpm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 📜 Available scripts
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Script           | Description                     |
+| :--------------- | :------------------------------ |
+| `pnpm run dev`   | Start development server        |
+| `pnpm run build` | Type-check and build for prod   |
+| `pnpm run lint`  | Run ESLint                      |
+| `pnpm run check` | ESLint + Prettier check         |
+| `pnpm run fix`   | Auto-fix lint and format issues |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## ⚙️ GitHub Workflows
+
+- **check-and-test.yml** — Runs on every pull request open or update, sends a Telegram notification, and executes the
+  build and lint tasks.
+- **main.yml** — Runs on every merge to main and executes the build and lint tasks.
+
+## 🔑 Actions secrets
+
+| Secret                       | Description                                                                               |
+| :--------------------------- | :---------------------------------------------------------------------------------------- |
+| **TELEGRAM_CHAT_ID**         | ID of the Telegram group where notifications will be sent.                                |
+| **TELEGRAM_GH_PR_BOT_TOKEN** | Token of the Telegram bot used to send notifications when a pull request is created.      |
+| **TELEGRAM_GH_PR_TOPIC_ID**  | ID of the Telegram topic where notifications will be sent when a pull request is created. |

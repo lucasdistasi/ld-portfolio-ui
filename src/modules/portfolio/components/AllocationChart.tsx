@@ -64,6 +64,7 @@ export function AllocationChart() {
           <Skeleton className="h-72 w-72 shrink-0 rounded-full" />
           <div className="flex flex-col gap-4">
             {Array.from({ length: 3 }).map((_, i) => (
+              // eslint-disable-next-line react-x/no-array-index-key
               <div key={i} className="flex items-center gap-3">
                 <Skeleton className="h-3 w-3 rounded-full" />
                 <Skeleton className="h-4 w-14" />

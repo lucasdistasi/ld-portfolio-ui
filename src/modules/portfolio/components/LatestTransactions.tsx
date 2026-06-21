@@ -68,6 +68,7 @@ export function LatestTransactions() {
           <TableBody>
             {isLoading &&
               Array.from({ length: 6 }).map((_, i) => (
+                // eslint-disable-next-line react-x/no-array-index-key
                 <TableRow key={`skeleton-${i}`} className="border-border">
                   <TableCell className="text-muted-foreground text-sm">
                     <Skeleton className="h-4 w-24" />
@@ -103,8 +104,11 @@ export function LatestTransactions() {
 
             {!isLoading &&
               latestTransactions.length > 0 &&
-              latestTransactions.map((transaction, index) => (
-                <TableRow key={index} className="border-border hover:bg-accent/50">
+              latestTransactions.map((transaction) => (
+                <TableRow
+                  key={`${transaction.date}-${transaction.asset}-${transaction.transactionType}`}
+                  className="border-border hover:bg-accent/50"
+                >
                   <TableCell className="text-muted-foreground text-sm">
                     {formatDate(transaction.date, transaction.asset)}
                   </TableCell>

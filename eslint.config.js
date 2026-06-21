@@ -2,6 +2,8 @@ import js from '@eslint/js';
 import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
+import reactX from 'eslint-plugin-react-x';
+import reactDom from 'eslint-plugin-react-dom';
 import tseslint from 'typescript-eslint';
 import eslintConfigPrettier from 'eslint-config-prettier';
 
@@ -15,6 +17,8 @@ export default defineConfig([
       js.configs.recommended,
       ...tseslint.configs.recommendedTypeChecked,
       reactHooks.configs.flat.recommended,
+      reactX.configs['recommended-typescript'],
+      reactDom.configs.recommended,
       reactRefresh.configs.vite,
     ],
     languageOptions: {
@@ -32,6 +36,9 @@ export default defineConfig([
       '@typescript-eslint/await-thenable': 'warn', // Disallow awaiting a value that is not a Thenable
       '@typescript-eslint/no-explicit-any': 'warn', // Disallow the any type
       '@typescript-eslint/no-floating-promises': 'warn', // Require Promises to be handled appropriately
+      '@typescript-eslint/no-namespace': 'warn', // Disallow TypeScript namespaces
+      '@typescript-eslint/no-var-requires': 'warn', // Disallow require() style imports
+      '@typescript-eslint/unbound-method': 'warn', // Disallow unbound methods
       '@typescript-eslint/no-misused-promises': 'warn', // Disallow Promises in places not designed to handle them
       '@typescript-eslint/no-unnecessary-type-assertion': 'warn', // Disallow type assertions that do not change the type of an expression
       '@typescript-eslint/no-unsafe-return': 'warn', // Disallow returning a value with type any from a function

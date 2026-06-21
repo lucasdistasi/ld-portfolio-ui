@@ -288,28 +288,18 @@ const CedearsPage = () => {
                     minimumFractionDigits: 2,
                   })}
                 </TableCell>
-                {(() => {
-                  const isPos = cedear.arsChange24h >= 0;
-                  return (
-                    <TableCell
-                      className={`text-center font-medium ${isPos ? 'text-emerald-400' : 'text-red-400'} bg-blue-500/5`}
-                    >
-                      {isPos ? '+' : ''}
-                      {cedear.arsChange24h.toFixed(2)}%
-                    </TableCell>
-                  );
-                })()}
-                {(() => {
-                  const isPos = cedear.usdChange24h >= 0;
-                  return (
-                    <TableCell
-                      className={`text-center font-medium ${isPos ? 'text-emerald-400' : 'text-red-400'} bg-emerald-500/5`}
-                    >
-                      {isPos ? '+' : ''}
-                      {cedear.usdChange24h.toFixed(2)}%
-                    </TableCell>
-                  );
-                })()}
+                <TableCell
+                  className={`text-center font-medium ${cedear.arsChange24h >= 0 ? 'text-emerald-400' : 'text-red-400'} bg-blue-500/5`}
+                >
+                  {cedear.arsChange24h >= 0 ? '+' : ''}
+                  {cedear.arsChange24h.toFixed(2)}%
+                </TableCell>
+                <TableCell
+                  className={`text-center font-medium ${cedear.usdChange24h >= 0 ? 'text-emerald-400' : 'text-red-400'} bg-emerald-500/5`}
+                >
+                  {cedear.usdChange24h >= 0 ? '+' : ''}
+                  {cedear.usdChange24h.toFixed(2)}%
+                </TableCell>
                 <TableCell className="bg-blue-500/5 text-center font-semibold">
                   $
                   {cedear.arsBalance.toLocaleString('en-US', {

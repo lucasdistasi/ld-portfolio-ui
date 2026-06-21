@@ -66,6 +66,7 @@ export function TopAssetsChart() {
           <Skeleton className="h-72 w-72 shrink-0 rounded-full" />
           <div className="flex flex-col gap-2">
             {Array.from({ length: 5 }).map((_, i) => (
+              // eslint-disable-next-line react-x/no-array-index-key
               <div key={i} className="flex items-center gap-3">
                 <Skeleton className="h-2.5 w-2.5 rounded-full" />
                 <Skeleton className="h-4 w-12" />
