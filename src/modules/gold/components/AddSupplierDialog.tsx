@@ -1,17 +1,22 @@
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/shared/shadcn/components/ui/dialog';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
+import { DialogError } from '@/shared/components/DialogError';
+import { ApiError } from '@/shared/errors/ApiError';
 import { addSupplierSchema, type AddSupplierForm } from '../schemas/supplier.schema';
 
 interface Props {
   open: boolean;
   onClose: () => void;
-  onAdd: (name: string) => void;
+  onAdd: (name: string) => Promise<void>;
 }
 
 export function AddSupplierDialog({ open, onClose, onAdd }: Props) {
+  const [error, setError] = useState<ApiError | null>(null);
+
   const {
     register,
     handleSubmit,
@@ -23,14 +28,20 @@ export function AddSupplierDialog({ open, onClose, onAdd }: Props) {
   });
 
   const handleClose = () => {
+    setError(null);
     reset();
     onClose();
   };
 
   const onSubmit = async (data: AddSupplierForm) => {
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    onAdd(data.name);
-    handleClose();
+    setError(null);
+
+    try {
+      await onAdd(data.name);
+      handleClose();
+    } catch (e) {
+      setError(e instanceof ApiError ? e : new ApiError('Failed to add supplier'));
+    }
   };
 
   return (
@@ -39,6 +50,8 @@ export function AddSupplierDialog({ open, onClose, onAdd }: Props) {
         <DialogHeader>
           <DialogTitle>Add Supplier</DialogTitle>
         </DialogHeader>
+
+        {error?.problem && <DialogError problem={error.problem} />}
 
         <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
           <div className="px-6 py-4">

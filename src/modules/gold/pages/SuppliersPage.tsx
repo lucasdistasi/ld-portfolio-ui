@@ -7,11 +7,13 @@ import { Link } from 'react-router-dom';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { AddSupplierDialog } from '../components/AddSupplierDialog';
 import { useGetSuppliers } from '../hooks/useGetSuppliers';
+import { usePostSupplier } from '../hooks/usePostSupplier';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 
 export const SuppliersPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const { data, isLoading, error } = useGetSuppliers();
+  const { mutateAsync } = usePostSupplier();
   const suppliers = data ?? [];
 
   return (
@@ -23,7 +25,13 @@ export const SuppliersPage = () => {
         </Button>
       </div>
 
-      <AddSupplierDialog open={dialogOpen} onClose={() => setDialogOpen(false)} onAdd={() => {}} />
+      <AddSupplierDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        onAdd={async (name) => {
+          await mutateAsync({ name });
+        }}
+      />
 
       {isLoading ? (
         <div className="flex justify-center py-12">
