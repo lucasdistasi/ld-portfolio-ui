@@ -1,5 +1,5 @@
 # 1. build stage
-FROM node:24.16.0-alpine AS builder
+FROM node:24.17.0-alpine AS builder
 WORKDIR /app
 
 ARG VITE_API_PORTFOLIO_BALANCE_TRACKER_BASE_URL
