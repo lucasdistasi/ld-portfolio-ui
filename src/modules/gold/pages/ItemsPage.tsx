@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Card, CardContent } from '@/shared/shadcn/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
@@ -6,18 +6,53 @@ import { Loader2 } from 'lucide-react';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { useGetGoldItems } from '../hooks/useGetGoldItems';
+import { usePostGoldItem } from '../hooks/usePostGoldItem';
+import { AddGoldTransactionDialog } from '../components/AddGoldTransactionDialog';
+import type { AurumResponse } from '../types/responses/aurumResponse';
 
 export const ItemsPage = () => {
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [page, setPage] = useState(0);
+  const { mutateAsync } = usePostGoldItem();
+  const [items, setItems] = useState<AurumResponse[]>([]);
+  const accumulatedPagesRef = useRef<Set<number>>(new Set());
+  const resetRef = useRef(false);
   const { data, isLoading, error } = useGetGoldItems({ page });
-  const items = data?.items ?? [];
+
+  useEffect(() => {
+    if (!data?.items) return;
+    if (page === 0 && (resetRef.current || accumulatedPagesRef.current.size === 0)) {
+      resetRef.current = false;
+      setItems(data.items);
+      accumulatedPagesRef.current = new Set([0]);
+    } else if (!accumulatedPagesRef.current.has(page)) {
+      setItems((prev) => [...prev, ...data.items]);
+      accumulatedPagesRef.current.add(page);
+    }
+  }, [data, page]);
+
+  const handleLoadMore = () => {
+    setPage((p) => p + 1);
+  };
 
   return (
     <>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Items</h1>
-        <Button className="bg-blue-600 text-white hover:bg-blue-700">+ Add Item</Button>
+        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
+          Add Gold Transaction
+        </Button>
       </div>
+
+      <AddGoldTransactionDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        onAdd={async (data) => {
+          await mutateAsync(data);
+          resetRef.current = true;
+          setPage(0);
+        }}
+      />
 
       {isLoading ? (
         <div className="flex justify-center py-12">
@@ -63,7 +98,7 @@ export const ItemsPage = () => {
               <Button
                 variant="ghost"
                 className="text-muted-foreground hover:text-foreground hover:bg-accent"
-                onClick={() => setPage((p) => p + 1)}
+                onClick={handleLoadMore}
               >
                 Load more
               </Button>
