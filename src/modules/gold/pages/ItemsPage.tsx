@@ -20,13 +20,13 @@ export const ItemsPage = () => {
   const { data, isLoading, error } = useGetGoldItems({ page });
 
   useEffect(() => {
-    if (!data?.items) return;
+    if (!data?.content) return;
     if (page === 0 && (resetRef.current || accumulatedPagesRef.current.size === 0)) {
       resetRef.current = false;
-      setItems(data.items);
+      setItems(data.content);
       accumulatedPagesRef.current = new Set([0]);
     } else if (!accumulatedPagesRef.current.has(page)) {
-      setItems((prev) => [...prev, ...data.items]);
+      setItems((prev) => [...prev, ...data.content]);
       accumulatedPagesRef.current.add(page);
     }
   }, [data, page]);
