@@ -9,10 +9,3 @@ export interface AurumResponse {
   description: string;
   supplier: SupplierResponse;
 }
-
-export interface PageAurumResponse {
-  page: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  items: AurumResponse[];
-}
