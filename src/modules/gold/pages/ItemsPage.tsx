@@ -84,7 +84,7 @@ export const ItemsPage = () => {
                     <TableCell className="text-muted-foreground">{item.karat}k</TableCell>
                     <TableCell className="text-right">{item.grams}g</TableCell>
                     <TableCell className="text-right font-semibold">
-                      ${parseInt(item.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                      ${Number(item.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </TableCell>
                     <TableCell className="text-muted-foreground pr-6">{item.supplier.name}</TableCell>
                   </TableRow>
