@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { TrendingDown, TrendingUp } from 'lucide-react';
-import { Area, AreaChart, CartesianGrid, PieChart, Pie, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
+import { AllocationDonut } from '@/modules/gold/components/AllocationDonut.tsx';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
@@ -17,16 +18,6 @@ const GOLD_PRICE = {
   pricePerOz: 3_320.45,
   netChange24h: 42.1,
   percentChange24h: 1.28,
-};
-
-const ALLOCATION_DATA = [
-  { name: 'Bars', value: 65, color: '#f59e0b', fill: '#f59e0b' },
-  { name: 'Coins', value: 35, color: '#fbbf24', fill: '#fbbf24' },
-];
-
-const allocationConfig = {
-  Bars: { label: 'Bars', color: '#f59e0b' },
-  Coins: { label: 'Coins', color: '#fbbf24' },
 };
 
 interface DataPoint {
@@ -184,23 +175,6 @@ function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
           minimumFractionDigits: 2,
         })}
       </p>
-    </div>
-  );
-}
-
-interface AllocTooltipProps {
-  active?: boolean;
-  payload?: { name: string; value: number }[];
-}
-
-function AllocTooltip({ active, payload }: AllocTooltipProps) {
-  if (!active || !payload?.length) return null;
-  const item = payload[0];
-  if (!item) return null;
-  return (
-    <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
-      <p className="text-muted-foreground text-xs">{item.name}</p>
-      <p className="text-foreground text-sm font-semibold">{item.value}%</p>
     </div>
   );
 }
@@ -393,41 +367,7 @@ export const InsightsPage = () => {
         </CardContent>
       </Card>
 
-      {/* Allocation donut */}
-      <Card className="bg-card border-border text-card-foreground">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
-            Gold Allocation
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center">
-          <ChartContainer config={allocationConfig} className="h-72 w-72 shrink-0">
-            <PieChart>
-              <Pie
-                data={ALLOCATION_DATA}
-                cx="50%"
-                cy="50%"
-                innerRadius="55%"
-                outerRadius="80%"
-                paddingAngle={3}
-                dataKey="value"
-                strokeWidth={0}
-              />
-              <Tooltip content={<AllocTooltip />} />
-            </PieChart>
-          </ChartContainer>
-
-          <div className="flex flex-col gap-4">
-            {ALLOCATION_DATA.map((entry) => (
-              <div key={entry.name} className="flex items-center gap-3">
-                <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
-                <span className="text-foreground/80 w-14 text-sm">{entry.name}</span>
-                <span className="text-foreground text-sm font-semibold">{entry.value}%</span>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
+      <AllocationDonut />
     </div>
   );
 };
