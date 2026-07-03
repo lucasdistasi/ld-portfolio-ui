@@ -1,12 +1,7 @@
-import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { TrendingDown, TrendingUp } from 'lucide-react';
-import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { AllocationDonut } from '@/modules/gold/components/AllocationDonut.tsx';
-import { Button } from '@/shared/shadcn/components/ui/button';
-import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
-import { type RangeKey, RANGES } from '@/shared/types/date-range.ts';
+import { BalanceHistoryChart } from '@/modules/gold/components/BalanceHistoryChart.tsx';
 
 const TOTAL_BALANCE = {
   balance: 12_450.0,
@@ -19,125 +14,6 @@ const GOLD_PRICE = {
   netChange24h: 42.1,
   percentChange24h: 1.28,
 };
-
-interface DataPoint {
-  label: string;
-  balance: number;
-}
-
-const CHART_DATA: Record<RangeKey, DataPoint[]> = {
-  '1D': [
-    { label: '00:00', balance: 11_800 },
-    { label: '04:00', balance: 12_600 },
-    { label: '08:00', balance: 11_400 },
-    { label: '12:00', balance: 13_100 },
-    { label: '16:00', balance: 10_900 },
-    { label: '20:00', balance: 12_800 },
-    { label: '23:59', balance: 12_450 },
-  ],
-  '3D': [
-    { label: 'Day 1 AM', balance: 13_200 },
-    { label: 'Day 1 PM', balance: 10_600 },
-    { label: 'Day 2 AM', balance: 14_100 },
-    { label: 'Day 2 PM', balance: 9_800 },
-    { label: 'Day 3 AM', balance: 13_500 },
-    { label: 'Day 3 PM', balance: 12_450 },
-  ],
-  '1W': [
-    { label: 'Mon', balance: 13_400 },
-    { label: 'Tue', balance: 10_100 },
-    { label: 'Wed', balance: 14_800 },
-    { label: 'Thu', balance: 9_600 },
-    { label: 'Fri', balance: 13_900 },
-    { label: 'Sat', balance: 11_200 },
-    { label: 'Sun', balance: 12_450 },
-  ],
-  '1M': [
-    { label: 'Apr 9', balance: 9_800 },
-    { label: 'Apr 13', balance: 12_400 },
-    { label: 'Apr 17', balance: 8_600 },
-    { label: 'Apr 21', balance: 14_200 },
-    { label: 'Apr 25', balance: 10_400 },
-    { label: 'Apr 29', balance: 13_600 },
-    { label: 'May 3', balance: 9_200 },
-    { label: 'May 7', balance: 12_450 },
-  ],
-  '3M': [
-    { label: 'Feb', balance: 7_400 },
-    { label: 'Feb W2', balance: 10_800 },
-    { label: 'Feb W3', balance: 8_400 },
-    { label: 'Feb W4', balance: 12_600 },
-    { label: 'Mar W1', balance: 9_600 },
-    { label: 'Mar W2', balance: 14_200 },
-    { label: 'Mar W3', balance: 7_800 },
-    { label: 'Mar W4', balance: 13_400 },
-    { label: 'Apr W1', balance: 9_000 },
-    { label: 'Apr W2', balance: 11_800 },
-    { label: 'Apr W3', balance: 8_200 },
-    { label: 'May', balance: 12_450 },
-  ],
-  '6M': [
-    { label: 'Nov', balance: 5_600 },
-    { label: 'Dec', balance: 8_400 },
-    { label: 'Jan', balance: 7_000 },
-    { label: 'Feb', balance: 11_200 },
-    { label: 'Mar', balance: 9_200 },
-    { label: 'Apr', balance: 14_400 },
-    { label: 'May', balance: 12_450 },
-  ],
-  '1Y': [
-    { label: 'May 25', balance: 4_200 },
-    { label: 'Jun 25', balance: 6_000 },
-    { label: 'Jul 25', balance: 5_000 },
-    { label: 'Aug 25', balance: 7_800 },
-    { label: 'Sep 25', balance: 6_400 },
-    { label: 'Oct 25', balance: 10_200 },
-    { label: 'Nov 25', balance: 8_200 },
-    { label: 'Dec 25', balance: 12_600 },
-    { label: 'Jan 26', balance: 9_400 },
-    { label: 'Feb 26', balance: 13_600 },
-    { label: 'Mar 26', balance: 10_200 },
-    { label: 'Apr 26', balance: 14_800 },
-    { label: 'May 26', balance: 12_450 },
-  ],
-  ALL: [
-    { label: '2021', balance: 1_800 },
-    { label: 'Q2 21', balance: 4_600 },
-    { label: 'Q3 21', balance: 3_000 },
-    { label: 'Q4 21', balance: 7_200 },
-    { label: '2022', balance: 5_200 },
-    { label: 'Q2 22', balance: 2_400 },
-    { label: 'Q3 22', balance: 3_600 },
-    { label: 'Q4 22', balance: 2_000 },
-    { label: '2023', balance: 4_800 },
-    { label: 'Q2 23', balance: 7_600 },
-    { label: 'Q3 23', balance: 6_000 },
-    { label: 'Q4 23', balance: 10_400 },
-    { label: '2024', balance: 8_400 },
-    { label: 'Q2 24', balance: 12_800 },
-    { label: 'Q3 24', balance: 9_800 },
-    { label: 'Q4 24', balance: 13_600 },
-    { label: '2025', balance: 10_800 },
-    { label: 'Q2 25', balance: 8_200 },
-    { label: 'Q3 25', balance: 11_600 },
-    { label: 'Q4 25', balance: 14_400 },
-    { label: '2026', balance: 12_450 },
-  ],
-};
-
-const RANGE_LABELS: Record<RangeKey, string> = {
-  '1D': 'Balance — Last 24 Hours',
-  '3D': 'Balance — Last 3 Days',
-  '1W': 'Balance — Last Week',
-  '1M': 'Balance — Last Month',
-  '3M': 'Balance — Last 3 Months',
-  '6M': 'Balance — Last 6 Months',
-  '1Y': 'Balance — Last Year',
-  ALL: 'Balance — All Time',
-};
-
-const ACCENT = '#f59e0b'; // amber-400
-const chartConfig = { balance: { label: 'Balance', color: ACCENT } };
 
 function TrendBadge({ value, prefix = '' }: { value: number; prefix?: string }) {
   const positive = value >= 0;
@@ -156,41 +32,7 @@ function TrendBadge({ value, prefix = '' }: { value: number; prefix?: string }) 
   );
 }
 
-interface ChartTooltipProps {
-  active?: boolean;
-  payload?: { value: number }[];
-  label?: string;
-}
-
-function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
-  if (!active || !payload?.length) return null;
-  const item = payload[0];
-  if (!item) return null;
-  return (
-    <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
-      <p className="text-muted-foreground mb-1 text-xs">{label}</p>
-      <p className="text-sm font-semibold" style={{ color: ACCENT }}>
-        $
-        {Number(item.value).toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-        })}
-      </p>
-    </div>
-  );
-}
-
 export const InsightsPage = () => {
-  const [range, setRange] = useState<RangeKey>('1W');
-  const data = CHART_DATA[range];
-
-  const first = data[0];
-  const last = data[data.length - 1];
-  const net = first && last ? last.balance - first.balance : 0;
-  const pct = first && last ? (net / first.balance) * 100 : 0;
-  const chartPositive = net >= 0;
-  const ChartTrendIcon = chartPositive ? TrendingUp : TrendingDown;
-  const chartTrendColor = chartPositive ? 'text-emerald-400' : 'text-red-400';
-
   const balPositive = TOTAL_BALANCE.percentChange24h >= 0;
   const balTrendColor = balPositive ? 'text-emerald-400' : 'text-red-400';
   const BalIcon = balPositive ? TrendingUp : TrendingDown;
@@ -273,100 +115,7 @@ export const InsightsPage = () => {
           </CardContent>
         </Card>
       </div>
-
-      {/* Daily balance chart */}
-      <Card className="bg-card border-border text-card-foreground">
-        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <CardTitle className="text-foreground text-base font-semibold">{RANGE_LABELS[range]}</CardTitle>
-            <span className={`flex items-center gap-1 text-sm font-medium ${chartTrendColor}`}>
-              <ChartTrendIcon className="h-4 w-4" />
-              {chartPositive ? '+' : ''}$
-              {Math.abs(net).toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-              <span className="text-xs opacity-75">
-                ({chartPositive ? '+' : ''}
-                {pct.toFixed(2)}%)
-              </span>
-            </span>
-          </div>
-
-          {/* Mobile combobox */}
-          <div className="md:hidden">
-            <Select value={range} onValueChange={(v) => setRange(v as RangeKey)}>
-              <SelectTrigger className="w-36">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {RANGES.map((r) => (
-                  <SelectItem key={r} value={r}>
-                    {RANGE_LABELS[r].replace('Balance — ', '')}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Desktop buttons */}
-          <div className="hidden gap-2 md:flex">
-            {RANGES.map((r) => (
-              <Button
-                key={r}
-                size="sm"
-                variant={range === r ? 'default' : 'ghost'}
-                className={
-                  range === r
-                    ? 'bg-amber-500 text-white hover:bg-amber-600'
-                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                }
-                onClick={() => setRange(r)}
-              >
-                {r}
-              </Button>
-            ))}
-          </div>
-        </CardHeader>
-
-        <CardContent className="pt-2">
-          <ChartContainer config={chartConfig} className="h-96 w-full">
-            <AreaChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="goldGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={ACCENT} stopOpacity={0.3} />
-                  <stop offset="95%" stopColor={ACCENT} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-              <XAxis
-                dataKey="label"
-                tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
-                axisLine={{ stroke: 'var(--color-border)' }}
-                tickLine={false}
-              />
-              <YAxis
-                tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
-                axisLine={false}
-                tickLine={false}
-                tickFormatter={(v: number) => `$${(v / 1_000).toFixed(1)}k`}
-                width={56}
-              />
-              <Tooltip content={<ChartTooltip />} />
-              <Area
-                type="monotone"
-                dataKey="balance"
-                stroke={ACCENT}
-                strokeWidth={2}
-                fill="url(#goldGradient)"
-                dot={false}
-                activeDot={{ r: 5 }}
-              />
-            </AreaChart>
-          </ChartContainer>
-        </CardContent>
-      </Card>
-
+      <BalanceHistoryChart />
       <AllocationDonut />
     </div>
   );

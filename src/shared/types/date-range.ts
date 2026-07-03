@@ -25,14 +25,14 @@ export const RANGE_TO_DATE_RANGE: Record<RangeKey, DateRange> = {
 };
 
 export const RANGE_LABELS: Record<RangeKey, string> = {
-  '1D': 'Balance - Last 24 Hours',
-  '3D': 'Balance - Last 3 Days',
-  '1W': 'Balance - Last Week',
-  '1M': 'Balance - Last Month',
-  '3M': 'Balance - Last 3 Months',
-  '6M': 'Balance - Last 6 Months',
-  '1Y': 'Balance - Last Year',
-  ALL: 'Balance - All Time',
+  '1D': 'Balance — Last 24 Hours',
+  '3D': 'Balance — Last 3 Days',
+  '1W': 'Balance — Last Week',
+  '1M': 'Balance — Last Month',
+  '3M': 'Balance — Last 3 Months',
+  '6M': 'Balance — Last 6 Months',
+  '1Y': 'Balance — Last Year',
+  ALL: 'Balance — All Time',
 };
 
 // prettier-ignore
