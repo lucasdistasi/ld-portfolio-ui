@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
@@ -7,8 +7,10 @@ import { Loader2 } from 'lucide-react';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { useGetGoldTransactions } from '@/modules/transactions/hooks/useGetGoldTransactions';
+import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse';
 import { usePostGoldItem } from '../hooks/usePostGoldItem';
 import { AddGoldTransactionDialog } from '../components/AddGoldTransactionDialog';
+import { ItemDetailDialog } from '../components/ItemDetailDialog';
 
 type SortField = 'date' | 'arsPrice' | 'usdPrice';
 type SortDir = 'asc' | 'desc';
@@ -25,6 +27,8 @@ function fmt(value: number | null | undefined) {
 
 export const TransactionsPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
+  const [selectedTransaction, setSelectedTransaction] = useState<GoldTransactionResponse | null>(null);
   const [page, setPage] = useState(0);
   const { mutateAsync } = usePostGoldItem();
 
@@ -67,6 +71,14 @@ export const TransactionsPage = () => {
         onClose={() => setDialogOpen(false)}
         onAdd={async (data) => {
           await mutateAsync(data);
+        }}
+      />
+      <ItemDetailDialog
+        itemId={selectedItemId}
+        transaction={selectedTransaction}
+        onClose={() => {
+          setSelectedItemId(null);
+          setSelectedTransaction(null);
         }}
       />
 
@@ -186,7 +198,17 @@ export const TransactionsPage = () => {
                     <TableCell className="text-right font-semibold">ARS {fmt(tx.arsPrice)}</TableCell>
                     <TableCell className="text-right font-semibold">USD {fmt(tx.usdPrice)}</TableCell>
                     <TableCell className="font-medium">{tx.currency}</TableCell>
-                    <TableCell className="text-muted-foreground pr-6">{tx.itemId}</TableCell>
+                    <TableCell className="pr-6">
+                      <button
+                        className="cursor-pointer border-none bg-transparent text-blue-400 hover:text-blue-300 hover:underline"
+                        onClick={() => {
+                          setSelectedItemId(tx.itemId);
+                          setSelectedTransaction(tx);
+                        }}
+                      >
+                        {tx.itemId}
+                      </button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
