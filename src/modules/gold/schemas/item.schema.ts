@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 export const addItemSchema = z.object({
   grams: z.number().positive('Grams must be positive'),
-  karat: z.enum(['22k', '24k'], { message: 'Karat is required' }),
+  karat: z
+    .number('Karat is required')
+    .int()
+    .refine((v) => v === 22 || v === 24, { message: 'Karat must be 22 or 24' }),
   arsPrice: z.number().positive('ARS price must be positive'),
   usdPrice: z.number().positive('USD price must be positive'),
   currency: z.enum(['ARS', 'USD'], { message: 'Currency is required' }),
@@ -13,4 +16,4 @@ export const addItemSchema = z.object({
   supplierId: z.string().min(1, 'Supplier is required'),
 });
 
-export type AddItemForm = z.infer<typeof addItemSchema>;
+export type AddItemForm = z.input<typeof addItemSchema>;

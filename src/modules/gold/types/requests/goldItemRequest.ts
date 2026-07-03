@@ -1,6 +1,6 @@
 export interface GoldTransactionRequest {
   grams: number;
-  karat: '22k' | '24k';
+  karat: number;
   arsPrice: number;
   usdPrice: number;
   currency: 'ARS' | 'USD';
