@@ -4,7 +4,7 @@ export interface AurumResponse {
   id: string;
   price: string;
   grams: string;
-  karat: string;
+  karat: number;
   type: string;
   description: string;
   supplier: SupplierResponse;
