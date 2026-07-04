@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
@@ -42,6 +42,17 @@ export const TransactionsPage = () => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
+  const validationErrors = useMemo(() => {
+    const errors: { price?: string; date?: string } = {};
+    if (priceMin && priceMax && Number(priceMin) > Number(priceMax)) {
+      errors.price = 'Min price must be less than or equal to max price';
+    }
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      errors.date = 'From date must be on or before to date';
+    }
+    return errors;
+  }, [priceMin, priceMax, dateFrom, dateTo]);
+
   const [appliedFilters, setAppliedFilters] = useState<GetGoldTransactionsParams>({
     page: 0,
     size: PAGE_SIZE,
@@ -51,6 +62,7 @@ export const TransactionsPage = () => {
   const transactions = data?.content ?? [];
 
   const handleApply = () => {
+    if (Object.keys(validationErrors).length > 0) return;
     setAppliedFilters({
       page: 0,
       size: PAGE_SIZE,
@@ -115,6 +127,7 @@ export const TransactionsPage = () => {
                 <SelectItem value="ARS">ARS</SelectItem>
               </SelectContent>
             </Select>
+            <div className="h-5" />
           </div>
 
           <div className="flex flex-col gap-1">
@@ -126,6 +139,7 @@ export const TransactionsPage = () => {
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPriceMin(e.target.value)}
               className="bg-background border-border w-36"
             />
+            <div className="h-5" />
           </div>
 
           <div className="flex flex-col gap-1">
@@ -137,6 +151,9 @@ export const TransactionsPage = () => {
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPriceMax(e.target.value)}
               className="bg-background border-border w-36"
             />
+            <div className="h-5">
+              {validationErrors.price && <span className="text-xs text-red-400">{validationErrors.price}</span>}
+            </div>
           </div>
         </div>
 
@@ -165,6 +182,7 @@ export const TransactionsPage = () => {
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDateFrom(e.target.value)}
               className="bg-background border-border w-40"
             />
+            <div className="h-5" />
           </div>
 
           <div className="flex flex-col gap-1">
@@ -175,6 +193,9 @@ export const TransactionsPage = () => {
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDateTo(e.target.value)}
               className="bg-background border-border w-40"
             />
+            <div className="h-5">
+              {validationErrors.date && <span className="text-xs text-red-400">{validationErrors.date}</span>}
+            </div>
           </div>
         </div>
 
@@ -206,7 +227,11 @@ export const TransactionsPage = () => {
             </Select>
           </div>
 
-          <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={handleApply}>
+          <Button
+            className="bg-blue-600 text-white hover:bg-blue-700"
+            disabled={Object.keys(validationErrors).length > 0}
+            onClick={handleApply}
+          >
             Apply
           </Button>
           <Button
