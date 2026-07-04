@@ -5,9 +5,22 @@ import type { GoldTransactionResponse } from '@/modules/transactions/types/respo
 
 export function useGetGoldTransactions(params: GetGoldTransactionsParams) {
   return useQuery<PageResponse<GoldTransactionResponse>>({
-    queryKey: ['getGoldTransactions', params.page, params.size, params.sortBy, params.sortOrder],
+    queryKey: [
+      'getGoldTransactions',
+      params.page,
+      params.size,
+      params.sortBy,
+      params.sortOrder,
+      params.currency,
+      params.minPrice,
+      params.maxPrice,
+      params.fromDate,
+      params.toDate,
+      params.transactionCurrency,
+    ],
     queryFn: () => getGoldTransactions(params),
     staleTime: 60_000,
     gcTime: 300_000,
+    placeholderData: (previousData) => previousData,
   });
 }
