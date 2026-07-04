@@ -35,6 +35,8 @@ export const TransactionsPage = () => {
   const [sortField, setSortField] = useState<SortField>('date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
 
+  const [priceCurrency, setPriceCurrency] = useState('USD');
+  const [paymentCurrency, setPaymentCurrency] = useState('');
   const [priceMin, setPriceMin] = useState('');
   const [priceMax, setPriceMax] = useState('');
   const [dateFrom, setDateFrom] = useState('');
@@ -48,6 +50,8 @@ export const TransactionsPage = () => {
   };
 
   const handleClear = () => {
+    setPriceCurrency('USD');
+    setPaymentCurrency('');
     setPriceMin('');
     setPriceMax('');
     setDateFrom('');
@@ -95,7 +99,20 @@ export const TransactionsPage = () => {
           <div className="border-border bg-card mb-4 space-y-4 rounded-lg border p-4">
             <div className="flex flex-wrap items-end gap-3">
               <div className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">ARS price ≥</span>
+                <span className="text-muted-foreground text-xs">Price in</span>
+                <Select value={priceCurrency} onValueChange={(v) => setPriceCurrency(v)}>
+                  <SelectTrigger className="bg-background border-border w-28">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="USD">USD</SelectItem>
+                    <SelectItem value="ARS">ARS</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <span className="text-muted-foreground text-xs">Price ≥</span>
                 <Input
                   type="number"
                   placeholder="0.00"
@@ -106,7 +123,7 @@ export const TransactionsPage = () => {
               </div>
 
               <div className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">ARS price ≤</span>
+                <span className="text-muted-foreground text-xs">Price ≤</span>
                 <Input
                   type="number"
                   placeholder="0.00"
@@ -115,7 +132,25 @@ export const TransactionsPage = () => {
                   className="bg-background border-border w-36"
                 />
               </div>
+            </div>
 
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="flex flex-col gap-1">
+                <span className="text-muted-foreground text-xs">Paid in</span>
+                <Select value={paymentCurrency} onValueChange={(v) => setPaymentCurrency(v)}>
+                  <SelectTrigger className="bg-background border-border w-28">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">All</SelectItem>
+                    <SelectItem value="USD">USD</SelectItem>
+                    <SelectItem value="ARS">ARS</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-end gap-3">
               <div className="flex flex-col gap-1">
                 <span className="text-muted-foreground text-xs">Date from</span>
                 <Input
