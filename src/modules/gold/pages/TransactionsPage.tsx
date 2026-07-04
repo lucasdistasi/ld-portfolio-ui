@@ -193,11 +193,39 @@ export const TransactionsPage = () => {
               <TableBody>
                 {transactions.map((tx) => (
                   <TableRow key={tx.id} className="border-border hover:bg-accent/50">
-                    <TableCell className="text-muted-foreground pl-6">{tx.date}</TableCell>
-                    <TableCell className="font-medium">{tx.transactionType}</TableCell>
-                    <TableCell className="text-right font-semibold">ARS {fmt(tx.arsPrice)}</TableCell>
-                    <TableCell className="text-right font-semibold">USD {fmt(tx.usdPrice)}</TableCell>
-                    <TableCell className="font-medium">{tx.currency}</TableCell>
+                    <TableCell className="text-muted-foreground pl-6">
+                      {new Intl.DateTimeFormat('en-US', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                      }).format(new Date(tx.date + 'T00:00:00'))}
+                    </TableCell>
+                    <TableCell>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
+                          tx.transactionType === 'BUY'
+                            ? 'bg-emerald-400/10 text-emerald-400'
+                            : 'bg-red-400/10 text-red-400'
+                        }`}
+                      >
+                        {tx.transactionType}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right font-semibold">
+                      <span className="text-blue-400">ARS</span> {fmt(tx.arsPrice)}
+                    </TableCell>
+                    <TableCell className="text-right font-semibold">
+                      <span className="text-emerald-400">USD</span> {fmt(tx.usdPrice)}
+                    </TableCell>
+                    <TableCell>
+                      <span
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
+                          tx.currency === 'USD' ? 'bg-emerald-400/10 text-emerald-400' : 'bg-blue-400/10 text-blue-400'
+                        }`}
+                      >
+                        {tx.currency}
+                      </span>
+                    </TableCell>
                     <TableCell className="pr-6">
                       <button
                         className="cursor-pointer border-none bg-transparent text-blue-400 hover:text-blue-300 hover:underline"

@@ -1,6 +1,6 @@
-import { TrendingDown, TrendingUp } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
+import { TrendBadge } from '@/shared/components/TrendBadge';
 import { useGetTotalBalance } from '@/modules/gold/hooks/useGetTotalBalance';
 
 export const BalanceSummaryCard = () => {
@@ -9,7 +9,6 @@ export const BalanceSummaryCard = () => {
   const balanceValue = data?.balance ? Number(data.balance) : 0;
   const netChangeValue = data?.netChange ? Number(data.netChange) : 0;
   const percentageChangeValue = data?.percentageChange ?? 0;
-  const isPositive = netChangeValue >= 0;
 
   return (
     <Card className="bg-card border-border text-card-foreground">
@@ -25,9 +24,8 @@ export const BalanceSummaryCard = () => {
             <Skeleton className="h-5 w-48" />
           </div>
         ) : error ? (
-          <div>
-            <p className="text-muted-foreground text-xs">Balance</p>
-            <p className="text-muted-foreground text-sm">Could not load balance data.</p>
+          <div className="flex h-24 items-center justify-center">
+            <p className="text-sm text-red-400">Error retrieving data</p>
           </div>
         ) : (
           <>
@@ -40,22 +38,12 @@ export const BalanceSummaryCard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-muted-foreground text-xs">Net 24h</p>
-                <p className={`text-sm font-medium ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
-                  {isPositive ? '+' : ''}${netChangeValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                </p>
+                <TrendBadge value={netChangeValue} prefix="$" />
               </div>
               <div className="text-right">
                 <p className="text-muted-foreground text-xs">% 24h</p>
-                <p className={`text-sm font-medium ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
-                  {isPositive ? '+' : ''}
-                  {percentageChangeValue.toFixed(2)}%
-                </p>
+                <TrendBadge value={percentageChangeValue} />%
               </div>
-              {isPositive ? (
-                <TrendingUp className="h-6 w-6 text-emerald-400" />
-              ) : (
-                <TrendingDown className="h-6 w-6 text-red-400" />
-              )}
             </div>
           </>
         )}

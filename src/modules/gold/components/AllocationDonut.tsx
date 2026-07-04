@@ -1,7 +1,9 @@
 import { PieChart, Pie, Tooltip } from 'recharts';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
+import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { useGetBalanceByType } from '@/modules/gold/hooks/useGetBalanceByType';
+import type { BalanceByTypeResponse } from '@/modules/gold/types/responses/balanceByTypeResponse';
 
 const allocationConfig = {
   Bars: { label: 'Bars', color: '#f59e0b' },
@@ -28,27 +30,49 @@ function AllocTooltip({ active, payload }: AllocTooltipProps) {
   );
 }
 
-export const AllocationDonut = () => {
-  const { data: balanceByType, isLoading: isLoadingAllocation } = useGetBalanceByType();
+function hasValidData(data: unknown): data is BalanceByTypeResponse {
+  if (!data || typeof data !== 'object') return false;
+  const d = data as Record<string, unknown>;
+  return (
+    typeof d.totalBalance === 'string' &&
+    typeof d.barsBalance === 'string' &&
+    typeof d.barsPercentage === 'string' &&
+    typeof d.coinsBalance === 'string' &&
+    typeof d.coinsPercentage === 'string'
+  );
+}
 
-  const allocationData = balanceByType
-    ? [
-        {
-          name: 'Bars',
-          value: Number(balanceByType.barsPercentage),
-          balance: balanceByType.barsBalance,
-          color: '#f59e0b',
-          fill: '#f59e0b',
-        },
-        {
-          name: 'Coins',
-          value: Number(balanceByType.coinsPercentage),
-          balance: balanceByType.coinsBalance,
-          color: '#fbbf24',
-          fill: '#fbbf24',
-        },
-      ]
-    : [];
+export const AllocationDonut = () => {
+  const { data: balanceByType, isLoading: isLoadingAllocation, error } = useGetBalanceByType();
+
+  if (error) {
+    return errorUi();
+  }
+
+  if (isLoadingAllocation || !balanceByType) {
+    return skeletonUi();
+  }
+
+  if (!hasValidData(balanceByType)) {
+    return errorUi();
+  }
+
+  const allocationData = [
+    {
+      name: 'Bars',
+      value: Number(balanceByType.barsPercentage),
+      balance: balanceByType.barsBalance,
+      color: '#f59e0b',
+      fill: '#f59e0b',
+    },
+    {
+      name: 'Coins',
+      value: Number(balanceByType.coinsPercentage),
+      balance: balanceByType.coinsBalance,
+      color: '#fbbf24',
+      fill: '#fbbf24',
+    },
+  ];
 
   return (
     <Card className="bg-card border-border text-card-foreground">
@@ -58,51 +82,82 @@ export const AllocationDonut = () => {
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center">
-        {isLoadingAllocation ? (
-          <p className="text-muted-foreground text-sm">Loading...</p>
-        ) : !balanceByType ? (
-          <p className="text-muted-foreground text-sm">No allocation data available.</p>
-        ) : (
-          <>
-            <ChartContainer config={allocationConfig} className="h-72 w-72 shrink-0">
-              <PieChart>
-                <Pie
-                  data={allocationData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius="55%"
-                  outerRadius="80%"
-                  paddingAngle={3}
-                  dataKey="value"
-                  strokeWidth={0}
-                />
-                <Tooltip content={<AllocTooltip />} />
-              </PieChart>
-            </ChartContainer>
+        <ChartContainer config={allocationConfig} className="h-72 w-72 shrink-0">
+          <PieChart>
+            <Pie
+              data={allocationData}
+              cx="50%"
+              cy="50%"
+              innerRadius="55%"
+              outerRadius="80%"
+              paddingAngle={3}
+              dataKey="value"
+              strokeWidth={0}
+            />
+            <Tooltip content={<AllocTooltip />} />
+          </PieChart>
+        </ChartContainer>
 
-            <div className="flex flex-col gap-4">
-              {allocationData.map((entry) => (
-                <div key={entry.name} className="flex flex-col gap-0.5">
-                  <div className="flex items-center gap-3">
-                    <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
-                    <span className="text-foreground/80 w-14 text-sm">{entry.name}</span>
-                    <span className="text-foreground text-sm font-semibold">{entry.value}%</span>
-                  </div>
-                  <p className="text-muted-foreground pl-6 text-xs">
-                    ${Number(entry.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                  </p>
-                </div>
-              ))}
-              <div className="border-border border-t pt-2">
-                <p className="text-muted-foreground text-xs">Total</p>
-                <p className="text-foreground text-sm font-semibold">
-                  ${Number(balanceByType.totalBalance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                </p>
+        <div className="flex flex-col gap-4">
+          {allocationData.map((entry) => (
+            <div key={entry.name} className="flex flex-col gap-0.5">
+              <div className="flex items-center gap-3">
+                <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
+                <span className="text-foreground/80 w-14 text-sm">{entry.name}</span>
+                <span className="text-foreground text-sm font-semibold">{entry.value}%</span>
               </div>
+              <p className="text-muted-foreground pl-6 text-xs">
+                ${Number(entry.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              </p>
             </div>
-          </>
-        )}
+          ))}
+          <div className="border-border border-t pt-2">
+            <p className="text-muted-foreground text-xs">Total</p>
+            <p className="text-foreground text-sm font-semibold">
+              ${Number(balanceByType.totalBalance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+            </p>
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
 };
+
+function errorUi() {
+  return (
+    <Card className="bg-card border-border text-card-foreground">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+          Gold Allocation
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex h-72 items-center justify-center">
+        <span className="text-sm text-red-400">Error retrieving data</span>
+      </CardContent>
+    </Card>
+  );
+}
+
+function skeletonUi() {
+  return (
+    <Card className="bg-card border-border text-card-foreground">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+          Gold Allocation
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center">
+        <Skeleton className="h-72 w-72 shrink-0 rounded-full" />
+        <div className="flex flex-col gap-4">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-3">
+              <Skeleton className="h-3 w-3 rounded-full" />
+              <Skeleton className="h-4 w-14" />
+              <Skeleton className="h-4 w-10" />
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
