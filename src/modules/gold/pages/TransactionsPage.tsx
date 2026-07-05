@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
@@ -7,6 +7,7 @@ import { Loader2 } from 'lucide-react';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { useGetGoldTransactions } from '@/modules/transactions/hooks/useGetGoldTransactions';
+import type { GetGoldTransactionsParams } from '@/modules/transactions/api/getGoldTransactions';
 import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse';
 import { usePostGoldItem } from '../hooks/usePostGoldItem';
 import { AddGoldTransactionDialog } from '../components/AddGoldTransactionDialog';
@@ -29,32 +30,63 @@ export const TransactionsPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [selectedTransaction, setSelectedTransaction] = useState<GoldTransactionResponse | null>(null);
-  const [page, setPage] = useState(0);
   const { mutateAsync } = usePostGoldItem();
 
   const [sortField, setSortField] = useState<SortField>('date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
 
+  const [priceCurrency, setPriceCurrency] = useState('USD');
+  const [paymentCurrency, setPaymentCurrency] = useState('');
   const [priceMin, setPriceMin] = useState('');
   const [priceMax, setPriceMax] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
-  const { data, isLoading, error } = useGetGoldTransactions({ page, size: PAGE_SIZE });
+  const validationErrors = useMemo(() => {
+    const errors: { price?: string; date?: string } = {};
+    if (priceMin && priceMax && Number(priceMin) > Number(priceMax)) {
+      errors.price = 'Min price must be less than or equal to max price';
+    }
+    if (dateFrom && dateTo && dateFrom > dateTo) {
+      errors.date = 'From date must be on or before to date';
+    }
+    return errors;
+  }, [priceMin, priceMax, dateFrom, dateTo]);
+
+  const [appliedFilters, setAppliedFilters] = useState<GetGoldTransactionsParams>({
+    page: 0,
+    size: PAGE_SIZE,
+  });
+
+  const { data, isLoading, error } = useGetGoldTransactions(appliedFilters);
   const transactions = data?.content ?? [];
 
   const handleApply = () => {
-    setPage(0);
+    if (Object.keys(validationErrors).length > 0) return;
+    setAppliedFilters({
+      page: 0,
+      size: PAGE_SIZE,
+      sortBy: sortField === 'date' ? 'DATE' : sortField === 'arsPrice' ? 'ARS_PRICE' : 'USD_PRICE',
+      sortOrder: sortDir.toUpperCase() as 'ASC' | 'DESC',
+      currency: priceCurrency as 'USD' | 'ARS',
+      minPrice: priceMin ? Number(priceMin) : undefined,
+      maxPrice: priceMax ? Number(priceMax) : undefined,
+      fromDate: dateFrom || undefined,
+      toDate: dateTo || undefined,
+      transactionCurrency: (paymentCurrency || undefined) as 'USD' | 'ARS' | undefined,
+    });
   };
 
   const handleClear = () => {
+    setPriceCurrency('USD');
+    setPaymentCurrency('');
     setPriceMin('');
     setPriceMax('');
     setDateFrom('');
     setDateTo('');
     setSortField('date');
     setSortDir('desc');
-    setPage(0);
+    setAppliedFilters({ page: 0, size: PAGE_SIZE });
   };
 
   return (
@@ -82,6 +114,136 @@ export const TransactionsPage = () => {
         }}
       />
 
+      <div className="border-border bg-card mb-4 space-y-4 rounded-lg border p-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-xs">Price in</span>
+            <Select value={priceCurrency} onValueChange={(v) => setPriceCurrency(v)}>
+              <SelectTrigger className="bg-background border-border w-28">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="USD">USD</SelectItem>
+                <SelectItem value="ARS">ARS</SelectItem>
+              </SelectContent>
+            </Select>
+            <div className="h-5" />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-xs">Price ≥</span>
+            <Input
+              type="number"
+              placeholder="0.00"
+              value={priceMin}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPriceMin(e.target.value)}
+              className="bg-background border-border w-36"
+            />
+            <div className="h-5" />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-xs">Price ≤</span>
+            <Input
+              type="number"
+              placeholder="0.00"
+              value={priceMax}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPriceMax(e.target.value)}
+              className="bg-background border-border w-36"
+            />
+            <div className="h-5">
+              {validationErrors.price && <span className="text-xs text-red-400">{validationErrors.price}</span>}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-xs">Paid in</span>
+            <Select value={paymentCurrency} onValueChange={(v) => setPaymentCurrency(v)}>
+              <SelectTrigger className="bg-background border-border w-28">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">All</SelectItem>
+                <SelectItem value="USD">USD</SelectItem>
+                <SelectItem value="ARS">ARS</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-xs">Date from</span>
+            <Input
+              type="date"
+              value={dateFrom}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDateFrom(e.target.value)}
+              className="bg-background border-border w-40"
+            />
+            <div className="h-5" />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-xs">Date to</span>
+            <Input
+              type="date"
+              value={dateTo}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDateTo(e.target.value)}
+              className="bg-background border-border w-40"
+            />
+            <div className="h-5">
+              {validationErrors.date && <span className="text-xs text-red-400">{validationErrors.date}</span>}
+            </div>
+          </div>
+        </div>
+
+        <div className="border-border flex flex-wrap items-end gap-3 border-t pt-4">
+          <div className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-xs">Sort by</span>
+            <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
+              <SelectTrigger className="bg-background border-border w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="date">Date</SelectItem>
+                <SelectItem value="arsPrice">ARS Price</SelectItem>
+                <SelectItem value="usdPrice">USD Price</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <span className="text-muted-foreground text-xs">Direction</span>
+            <Select value={sortDir} onValueChange={(v) => setSortDir(v as SortDir)}>
+              <SelectTrigger className="bg-background border-border w-32">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="asc">Ascending</SelectItem>
+                <SelectItem value="desc">Descending</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <Button
+            className="bg-blue-600 text-white hover:bg-blue-700"
+            disabled={Object.keys(validationErrors).length > 0}
+            onClick={handleApply}
+          >
+            Apply
+          </Button>
+          <Button
+            variant="ghost"
+            className="text-muted-foreground hover:text-foreground hover:bg-accent"
+            onClick={handleClear}
+          >
+            Clear filters
+          </Button>
+        </div>
+      </div>
+
       {isLoading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
@@ -91,186 +253,98 @@ export const TransactionsPage = () => {
       ) : transactions.length === 0 ? (
         <p className="text-muted-foreground py-12 text-center">No transactions found</p>
       ) : (
-        <>
-          <div className="border-border bg-card mb-4 space-y-4 rounded-lg border p-4">
-            <div className="flex flex-wrap items-end gap-3">
-              <div className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">ARS price ≥</span>
-                <Input
-                  type="number"
-                  placeholder="0.00"
-                  value={priceMin}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPriceMin(e.target.value)}
-                  className="bg-background border-border w-36"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">ARS price ≤</span>
-                <Input
-                  type="number"
-                  placeholder="0.00"
-                  value={priceMax}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPriceMax(e.target.value)}
-                  className="bg-background border-border w-36"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">Date from</span>
-                <Input
-                  type="date"
-                  value={dateFrom}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDateFrom(e.target.value)}
-                  className="bg-background border-border w-40"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">Date to</span>
-                <Input
-                  type="date"
-                  value={dateTo}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDateTo(e.target.value)}
-                  className="bg-background border-border w-40"
-                />
-              </div>
-            </div>
-
-            <div className="border-border flex flex-wrap items-end gap-3 border-t pt-4">
-              <div className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">Sort by</span>
-                <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
-                  <SelectTrigger className="bg-background border-border w-40">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="date">Date</SelectItem>
-                    <SelectItem value="arsPrice">ARS Price</SelectItem>
-                    <SelectItem value="usdPrice">USD Price</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <span className="text-muted-foreground text-xs">Direction</span>
-                <Select value={sortDir} onValueChange={(v) => setSortDir(v as SortDir)}>
-                  <SelectTrigger className="bg-background border-border w-32">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="asc">Ascending</SelectItem>
-                    <SelectItem value="desc">Descending</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={handleApply}>
-                Apply
-              </Button>
-              <Button
-                variant="ghost"
-                className="text-muted-foreground hover:text-foreground hover:bg-accent"
-                onClick={handleClear}
-              >
-                Clear filters
-              </Button>
-            </div>
-          </div>
-
-          <div className="border-border bg-card overflow-hidden rounded-lg border">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-border hover:bg-transparent">
-                  <TableHead className="text-muted-foreground pl-6">Date</TableHead>
-                  <TableHead className="text-muted-foreground">Type</TableHead>
-                  <TableHead className="text-muted-foreground text-right">ARS Price</TableHead>
-                  <TableHead className="text-muted-foreground text-right">USD Price</TableHead>
-                  <TableHead className="text-muted-foreground">Currency</TableHead>
-                  <TableHead className="text-muted-foreground pr-6">Item ID</TableHead>
+        <div className="border-border bg-card overflow-hidden rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-border hover:bg-transparent">
+                <TableHead className="text-muted-foreground pl-6">Date</TableHead>
+                <TableHead className="text-muted-foreground">Type</TableHead>
+                <TableHead className="text-muted-foreground text-right">ARS Price</TableHead>
+                <TableHead className="text-muted-foreground text-right">USD Price</TableHead>
+                <TableHead className="text-muted-foreground">Currency</TableHead>
+                <TableHead className="text-muted-foreground pr-6">Item ID</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {transactions.map((tx) => (
+                <TableRow key={tx.id} className="border-border hover:bg-accent/50">
+                  <TableCell className="text-muted-foreground pl-6">
+                    {new Intl.DateTimeFormat('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    }).format(new Date(tx.date + 'T00:00:00'))}
+                  </TableCell>
+                  <TableCell>
+                    <span
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
+                        tx.transactionType === 'BUY'
+                          ? 'bg-emerald-400/10 text-emerald-400'
+                          : 'bg-red-400/10 text-red-400'
+                      }`}
+                    >
+                      {tx.transactionType}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-right font-semibold">
+                    <span className="text-blue-400">ARS</span> {fmt(tx.arsPrice)}
+                  </TableCell>
+                  <TableCell className="text-right font-semibold">
+                    <span className="text-emerald-400">USD</span> {fmt(tx.usdPrice)}
+                  </TableCell>
+                  <TableCell>
+                    <span
+                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
+                        tx.currency === 'USD' ? 'bg-emerald-400/10 text-emerald-400' : 'bg-blue-400/10 text-blue-400'
+                      }`}
+                    >
+                      {tx.currency}
+                    </span>
+                  </TableCell>
+                  <TableCell className="pr-6">
+                    <button
+                      className="cursor-pointer border-none bg-transparent text-blue-400 hover:text-blue-300 hover:underline"
+                      onClick={() => {
+                        setSelectedItemId(tx.itemId);
+                        setSelectedTransaction(tx);
+                      }}
+                    >
+                      {tx.itemId}
+                    </button>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {transactions.map((tx) => (
-                  <TableRow key={tx.id} className="border-border hover:bg-accent/50">
-                    <TableCell className="text-muted-foreground pl-6">
-                      {new Intl.DateTimeFormat('en-US', {
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric',
-                      }).format(new Date(tx.date + 'T00:00:00'))}
-                    </TableCell>
-                    <TableCell>
-                      <span
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
-                          tx.transactionType === 'BUY'
-                            ? 'bg-emerald-400/10 text-emerald-400'
-                            : 'bg-red-400/10 text-red-400'
-                        }`}
-                      >
-                        {tx.transactionType}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right font-semibold">
-                      <span className="text-blue-400">ARS</span> {fmt(tx.arsPrice)}
-                    </TableCell>
-                    <TableCell className="text-right font-semibold">
-                      <span className="text-emerald-400">USD</span> {fmt(tx.usdPrice)}
-                    </TableCell>
-                    <TableCell>
-                      <span
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
-                          tx.currency === 'USD' ? 'bg-emerald-400/10 text-emerald-400' : 'bg-blue-400/10 text-blue-400'
-                        }`}
-                      >
-                        {tx.currency}
-                      </span>
-                    </TableCell>
-                    <TableCell className="pr-6">
-                      <button
-                        className="cursor-pointer border-none bg-transparent text-blue-400 hover:text-blue-300 hover:underline"
-                        onClick={() => {
-                          setSelectedItemId(tx.itemId);
-                          setSelectedTransaction(tx);
-                        }}
-                      >
-                        {tx.itemId}
-                      </button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+              ))}
+            </TableBody>
+          </Table>
 
-            {data && (
-              <div className="border-border flex items-center justify-between border-t px-6 py-3">
-                <p className="text-muted-foreground text-sm">
-                  Page {data.page + 1} of {data.totalPages}
-                </p>
-                <div className="flex gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-muted-foreground hover:text-foreground hover:bg-accent"
-                    disabled={page === 0}
-                    onClick={() => setPage((p) => p - 1)}
-                  >
-                    Previous
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-muted-foreground hover:text-foreground hover:bg-accent"
-                    disabled={!data.hasNextPage}
-                    onClick={() => setPage((p) => p + 1)}
-                  >
-                    Next
-                  </Button>
-                </div>
+          {data && (
+            <div className="border-border flex items-center justify-between border-t px-6 py-3">
+              <p className="text-muted-foreground text-sm">
+                Page {data.page + 1} of {data.totalPages}
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground hover:text-foreground hover:bg-accent"
+                  disabled={appliedFilters.page === 0}
+                  onClick={() => setAppliedFilters((prev) => ({ ...prev, page: prev.page! - 1 }))}
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground hover:text-foreground hover:bg-accent"
+                  disabled={!data.hasNextPage}
+                  onClick={() => setAppliedFilters((prev) => ({ ...prev, page: prev.page! + 1 }))}
+                >
+                  Next
+                </Button>
               </div>
-            )}
-          </div>
-        </>
+            </div>
+          )}
+        </div>
       )}
     </>
   );
