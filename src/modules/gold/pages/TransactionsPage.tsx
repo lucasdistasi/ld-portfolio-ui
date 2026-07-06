@@ -3,7 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
-import { Loader2 } from 'lucide-react';
+import { Eye, Loader2 } from 'lucide-react';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { useGetGoldTransactions } from '@/modules/transactions/hooks/useGetGoldTransactions';
@@ -262,7 +262,7 @@ export const TransactionsPage = () => {
                 <TableHead className="text-muted-foreground text-right">ARS Price</TableHead>
                 <TableHead className="text-muted-foreground text-right">USD Price</TableHead>
                 <TableHead className="text-muted-foreground">Currency</TableHead>
-                <TableHead className="text-muted-foreground pr-6">Item ID</TableHead>
+                <TableHead className="text-muted-foreground pr-6">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -302,15 +302,18 @@ export const TransactionsPage = () => {
                     </span>
                   </TableCell>
                   <TableCell className="pr-6">
-                    <button
-                      className="cursor-pointer border-none bg-transparent text-blue-400 hover:text-blue-300 hover:underline"
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="hover:bg-accent gap-1 text-blue-400 hover:text-blue-300"
                       onClick={() => {
                         setSelectedItemId(tx.itemId);
                         setSelectedTransaction(tx);
                       }}
                     >
-                      {tx.itemId}
-                    </button>
+                      <Eye className="h-3.5 w-3.5" />
+                      View
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
