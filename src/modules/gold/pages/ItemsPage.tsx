@@ -1,10 +1,11 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/shared/shadcn/components/ui/button';
-import { Card, CardContent } from '@/shared/shadcn/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
-import { Eye, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye, Loader2 } from 'lucide-react';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
+import { getPageNumbers } from '@/shared/utils/getPageNumbers';
 import { useGetGoldItems } from '../hooks/useGetGoldItems';
 import { usePostGoldItem } from '../hooks/usePostGoldItem';
 import { AddGoldTransactionDialog } from '../components/AddGoldTransactionDialog';
@@ -15,26 +16,17 @@ export const ItemsPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<AurumResponse | null>(null);
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
   const { mutateAsync } = usePostGoldItem();
-  const [items, setItems] = useState<AurumResponse[]>([]);
-  const accumulatedPagesRef = useRef<Set<number>>(new Set());
-  const resetRef = useRef(false);
-  const { data, isLoading, error } = useGetGoldItems({ page });
+  const { data, isLoading, error } = useGetGoldItems({ page, size: pageSize });
 
-  useEffect(() => {
-    if (!data?.content) return;
-    if (page === 0 && (resetRef.current || accumulatedPagesRef.current.size === 0)) {
-      resetRef.current = false;
-      setItems(data.content);
-      accumulatedPagesRef.current = new Set([0]);
-    } else if (!accumulatedPagesRef.current.has(page)) {
-      setItems((prev) => [...prev, ...data.content]);
-      accumulatedPagesRef.current.add(page);
-    }
-  }, [data, page]);
+  const items = data?.content ?? [];
+  const totalPages = data?.totalPages ?? 0;
+  const totalElements = data?.totalElements ?? 0;
 
-  const handleLoadMore = () => {
-    setPage((p) => p + 1);
+  const handlePageSizeChange = (newSize: string) => {
+    setPageSize(Number(newSize));
+    setPage(0);
   };
 
   return (
@@ -51,7 +43,6 @@ export const ItemsPage = () => {
         onClose={() => setDialogOpen(false)}
         onAdd={async (data) => {
           await mutateAsync(data);
-          resetRef.current = true;
           setPage(0);
         }}
       />
@@ -67,60 +58,131 @@ export const ItemsPage = () => {
       ) : items.length === 0 ? (
         <p className="text-muted-foreground py-12 text-center">No items found</p>
       ) : (
-        <Card className="bg-card border-border text-card-foreground">
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-border hover:bg-transparent">
-                  <TableHead className="text-muted-foreground pl-6">Description</TableHead>
-                  <TableHead className="text-muted-foreground">Type</TableHead>
-                  <TableHead className="text-muted-foreground">Karat</TableHead>
-                  <TableHead className="text-muted-foreground text-right">Grams</TableHead>
-                  <TableHead className="text-muted-foreground text-right">Price</TableHead>
-                  <TableHead className="text-muted-foreground pr-6">Supplier</TableHead>
-                  <TableHead className="text-muted-foreground w-20 pr-6">Actions</TableHead>
+        <div className="border-border bg-card overflow-hidden rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-border hover:bg-transparent">
+                <TableHead className="text-muted-foreground pl-6">Description</TableHead>
+                <TableHead className="text-muted-foreground">Type</TableHead>
+                <TableHead className="text-muted-foreground">Karat</TableHead>
+                <TableHead className="text-muted-foreground text-right">Grams</TableHead>
+                <TableHead className="text-muted-foreground text-right">Price</TableHead>
+                <TableHead className="text-muted-foreground pr-6">Supplier</TableHead>
+                <TableHead className="text-muted-foreground w-20 pr-6">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((item) => (
+                <TableRow key={item.id} className="border-border hover:bg-accent/50">
+                  <TableCell className="pl-6 font-medium">{item.description}</TableCell>
+                  <TableCell className="text-muted-foreground">{item.type}</TableCell>
+                  <TableCell className="text-muted-foreground">{item.karat}k</TableCell>
+                  <TableCell className="text-right">{item.grams}g</TableCell>
+                  <TableCell className="text-right font-semibold">
+                    ${Number(item.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground pr-6">{item.supplier.name}</TableCell>
+                  <TableCell className="pr-6">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="hover:bg-accent gap-1 text-blue-400 hover:text-blue-300"
+                      onClick={() => setSelectedItem(item)}
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      View
+                    </Button>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((item) => (
-                  <TableRow key={item.id} className="border-border hover:bg-accent/50">
-                    <TableCell className="pl-6 font-medium">{item.description}</TableCell>
-                    <TableCell className="text-muted-foreground">{item.type}</TableCell>
-                    <TableCell className="text-muted-foreground">{item.karat}k</TableCell>
-                    <TableCell className="text-right">{item.grams}g</TableCell>
-                    <TableCell className="text-right font-semibold">
-                      ${Number(item.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground pr-6">{item.supplier.name}</TableCell>
-                    <TableCell className="pr-6">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="hover:bg-accent gap-1 text-blue-400 hover:text-blue-300"
-                        onClick={() => setSelectedItem(item)}
-                      >
-                        <Eye className="h-3.5 w-3.5" />
-                        View
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
+              ))}
+            </TableBody>
+          </Table>
 
-          {data?.hasNextPage && (
-            <div className="border-border flex justify-center border-t py-4">
-              <Button
-                variant="ghost"
-                className="text-muted-foreground hover:text-foreground hover:bg-accent"
-                onClick={handleLoadMore}
-              >
-                Load more
-              </Button>
+          {data && (
+            <div className="border-border flex items-center justify-between border-t px-6 py-3">
+              <div className="flex items-center gap-4">
+                <p className="text-muted-foreground text-sm">
+                  Showing {items.length} of {totalElements} results
+                </p>
+                <Select value={String(pageSize)} onValueChange={handlePageSizeChange}>
+                  <SelectTrigger className="h-8 w-20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="10">10</SelectItem>
+                    <SelectItem value="15">15</SelectItem>
+                    <SelectItem value="20">20</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center gap-1">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-muted-foreground h-8 w-8 p-0"
+                  disabled={page === 0}
+                  onClick={() => setPage((p) => Math.max(0, p - 10))}
+                >
+                  <ChevronsLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-muted-foreground h-8 w-8 p-0"
+                  disabled={page === 0}
+                  onClick={() => setPage((p) => p - 1)}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+
+                {getPageNumbers(page, totalPages).map((entry) => {
+                  if (entry.type === 'ellipsis') {
+                    return (
+                      <span key={`ellipsis-${entry.position}`} className="text-muted-foreground px-1 text-sm">
+                        ...
+                      </span>
+                    );
+                  }
+                  const pageNum = entry.number;
+                  return (
+                    <Button
+                      key={pageNum}
+                      size="sm"
+                      variant={pageNum === page ? 'default' : 'ghost'}
+                      className={`h-8 min-w-8 p-0 ${
+                        pageNum === page
+                          ? 'bg-blue-600 text-white hover:bg-blue-700'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                      }`}
+                      onClick={() => setPage(pageNum)}
+                    >
+                      {pageNum + 1}
+                    </Button>
+                  );
+                })}
+
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-muted-foreground h-8 w-8 p-0"
+                  disabled={page >= totalPages - 1}
+                  onClick={() => setPage((p) => p + 1)}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-muted-foreground h-8 w-8 p-0"
+                  disabled={page >= totalPages - 1}
+                  onClick={() => setPage((p) => Math.min(totalPages - 1, p + 10))}
+                >
+                  <ChevronsRight className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           )}
-        </Card>
+        </div>
       )}
     </>
   );

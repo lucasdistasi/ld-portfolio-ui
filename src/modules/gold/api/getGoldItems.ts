@@ -5,11 +5,12 @@ import { parsePageResponse } from '@/shared/utils/parsePageResponse.ts';
 
 export interface GetGoldItemsParams {
   page: number;
+  size?: number;
 }
 
-export const getGoldItems = async ({ page }: GetGoldItemsParams): Promise<PageResponse<AurumResponse>> => {
+export const getGoldItems = async ({ page, size }: GetGoldItemsParams): Promise<PageResponse<AurumResponse>> => {
   const response = await aurumBalanceTrackerApi.get<PageResponse<AurumResponse>>('/v1/aurum', {
-    params: { page },
+    params: { page, size },
   });
 
   return parsePageResponse(response);

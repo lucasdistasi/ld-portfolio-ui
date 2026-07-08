@@ -3,9 +3,10 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
-import { Eye, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye, Loader2 } from 'lucide-react';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
+import { getPageNumbers } from '@/shared/utils/getPageNumbers';
 import { useGetGoldTransactions } from '@/modules/transactions/hooks/useGetGoldTransactions';
 import type { GetGoldTransactionsParams } from '@/modules/transactions/api/getGoldTransactions';
 import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse';
@@ -16,7 +17,7 @@ import { ItemDetailDialog } from '../components/ItemDetailDialog';
 type SortField = 'date' | 'arsPrice' | 'usdPrice';
 type SortDir = 'asc' | 'desc';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE_OPTIONS = [10, 15, 20];
 
 function fmt(value: number | null | undefined) {
   if (value == null) return '—';
@@ -53,10 +54,18 @@ export const TransactionsPage = () => {
     return errors;
   }, [priceMin, priceMax, dateFrom, dateTo]);
 
+  const [pageSize, setPageSize] = useState(10);
+
   const [appliedFilters, setAppliedFilters] = useState<GetGoldTransactionsParams>({
     page: 0,
-    size: PAGE_SIZE,
+    size: 10,
   });
+
+  const handlePageSizeChange = (newSize: string) => {
+    const size = Number(newSize);
+    setPageSize(size);
+    setAppliedFilters((prev) => ({ ...prev, page: 0, size }));
+  };
 
   const { data, isLoading, error } = useGetGoldTransactions(appliedFilters);
   const transactions = data?.content ?? [];
@@ -65,7 +74,7 @@ export const TransactionsPage = () => {
     if (Object.keys(validationErrors).length > 0) return;
     setAppliedFilters({
       page: 0,
-      size: PAGE_SIZE,
+      size: pageSize,
       sortBy: sortField === 'date' ? 'DATE' : sortField === 'arsPrice' ? 'ARS_PRICE' : 'USD_PRICE',
       sortOrder: sortDir.toUpperCase() as 'ASC' | 'DESC',
       currency: priceCurrency as 'USD' | 'ARS',
@@ -86,7 +95,7 @@ export const TransactionsPage = () => {
     setDateTo('');
     setSortField('date');
     setSortDir('desc');
-    setAppliedFilters({ page: 0, size: PAGE_SIZE });
+    setAppliedFilters({ page: 0, size: pageSize });
   };
 
   return (
@@ -322,27 +331,91 @@ export const TransactionsPage = () => {
 
           {data && (
             <div className="border-border flex items-center justify-between border-t px-6 py-3">
-              <p className="text-muted-foreground text-sm">
-                Page {data.page + 1} of {data.totalPages}
-              </p>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-4">
+                <p className="text-muted-foreground text-sm">
+                  Showing {transactions.length} of {data.totalElements} results
+                </p>
+                <Select value={String(pageSize)} onValueChange={handlePageSizeChange}>
+                  <SelectTrigger className="h-8 w-20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {PAGE_SIZE_OPTIONS.map((size) => (
+                      <SelectItem key={size} value={String(size)}>
+                        {size}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-center gap-1">
                 <Button
-                  variant="ghost"
                   size="sm"
-                  className="text-muted-foreground hover:text-foreground hover:bg-accent"
+                  variant="ghost"
+                  className="text-muted-foreground h-8 w-8 p-0"
                   disabled={appliedFilters.page === 0}
-                  onClick={() => setAppliedFilters((prev) => ({ ...prev, page: prev.page! - 1 }))}
+                  onClick={() => setAppliedFilters((prev) => ({ ...prev, page: Math.max(0, (prev.page ?? 0) - 10) }))}
                 >
-                  Previous
+                  <ChevronsLeft className="h-4 w-4" />
                 </Button>
                 <Button
-                  variant="ghost"
                   size="sm"
-                  className="text-muted-foreground hover:text-foreground hover:bg-accent"
-                  disabled={!data.hasNextPage}
-                  onClick={() => setAppliedFilters((prev) => ({ ...prev, page: prev.page! + 1 }))}
+                  variant="ghost"
+                  className="text-muted-foreground h-8 w-8 p-0"
+                  disabled={appliedFilters.page === 0}
+                  onClick={() => setAppliedFilters((prev) => ({ ...prev, page: (prev.page ?? 0) - 1 }))}
                 >
-                  Next
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+
+                {getPageNumbers(data.page, data.totalPages).map((entry) => {
+                  if (entry.type === 'ellipsis') {
+                    return (
+                      <span key={`ellipsis-${entry.position}`} className="text-muted-foreground px-1 text-sm">
+                        ...
+                      </span>
+                    );
+                  }
+                  const pageNum = entry.number;
+                  return (
+                    <Button
+                      key={pageNum}
+                      size="sm"
+                      variant={pageNum === appliedFilters.page ? 'default' : 'ghost'}
+                      className={`h-8 min-w-8 p-0 ${
+                        pageNum === appliedFilters.page
+                          ? 'bg-blue-600 text-white hover:bg-blue-700'
+                          : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                      }`}
+                      onClick={() => setAppliedFilters((prev) => ({ ...prev, page: pageNum }))}
+                    >
+                      {pageNum + 1}
+                    </Button>
+                  );
+                })}
+
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-muted-foreground h-8 w-8 p-0"
+                  disabled={!data?.hasNextPage}
+                  onClick={() => setAppliedFilters((prev) => ({ ...prev, page: (prev.page ?? 0) + 1 }))}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-muted-foreground h-8 w-8 p-0"
+                  disabled={!data?.hasNextPage}
+                  onClick={() =>
+                    setAppliedFilters((prev) => ({
+                      ...prev,
+                      page: Math.min(data.totalPages - 1, (prev.page ?? 0) + 10),
+                    }))
+                  }
+                >
+                  <ChevronsRight className="h-4 w-4" />
                 </Button>
               </div>
             </div>
