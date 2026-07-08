@@ -29,16 +29,14 @@ export function ItemDetailDialog({ itemId, transaction, onClose }: Props) {
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Transaction &amp; Item Details</DialogTitle>
+          <DialogTitle>Transaction Details</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6 px-6 py-4">
           {transaction && (
             <section>
-              <h3 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wide uppercase">Transaction</h3>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-                <div className="flex flex-col gap-1">
-                  <p className="text-muted-foreground text-xs">Date</p>
+              <div className="border-border rounded-lg border p-3">
+                <div className="mb-2 flex items-center justify-between">
                   <p className="text-sm font-semibold">
                     {new Intl.DateTimeFormat('en-US', {
                       year: 'numeric',
@@ -46,22 +44,37 @@ export function ItemDetailDialog({ itemId, transaction, onClose }: Props) {
                       day: 'numeric',
                     }).format(new Date(transaction.date + 'T00:00:00'))}
                   </p>
+                  <span
+                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      transaction.transactionType === 'BUY'
+                        ? 'bg-emerald-400/10 text-emerald-400'
+                        : 'bg-red-400/10 text-red-400'
+                    }`}
+                  >
+                    {transaction.transactionType}
+                  </span>
                 </div>
-                <div className="flex flex-col gap-1">
-                  <p className="text-muted-foreground text-xs">Type</p>
-                  <p className="text-sm font-semibold">{transaction.transactionType}</p>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <p className="text-muted-foreground text-xs">ARS Price</p>
-                  <p className="text-sm font-semibold">ARS {fmt(transaction.arsPrice)}</p>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <p className="text-muted-foreground text-xs">USD Price</p>
-                  <p className="text-sm font-semibold">USD {fmt(transaction.usdPrice)}</p>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <p className="text-muted-foreground text-xs">Currency</p>
-                  <p className="text-sm font-semibold">{transaction.currency}</p>
+                <div className="grid grid-cols-3 gap-3 text-sm">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-muted-foreground text-xs">ARS Price</span>
+                    <span className="font-semibold text-blue-400">ARS {fmt(transaction.arsPrice)}</span>
+                  </div>
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-muted-foreground text-xs">USD Price</span>
+                    <span className="font-semibold text-emerald-400">USD {fmt(transaction.usdPrice)}</span>
+                  </div>
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-muted-foreground text-xs">Currency</span>
+                    <span
+                      className={`inline-flex w-fit items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
+                        transaction.currency === 'USD'
+                          ? 'bg-emerald-400/10 text-emerald-400'
+                          : 'bg-blue-400/10 text-blue-400'
+                      }`}
+                    >
+                      {transaction.currency}
+                    </span>
+                  </div>
                 </div>
               </div>
             </section>
@@ -70,7 +83,7 @@ export function ItemDetailDialog({ itemId, transaction, onClose }: Props) {
           <hr className="border-border" />
 
           <section>
-            <h3 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wide uppercase">Item</h3>
+            <h3 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wide uppercase">Item Details</h3>
 
             {isLoading && (
               <div className="flex justify-center py-6">
@@ -90,27 +103,27 @@ export function ItemDetailDialog({ itemId, transaction, onClose }: Props) {
 
             {data && (
               <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-                <div className="flex flex-col gap-1">
-                  <p className="text-muted-foreground text-xs">Price</p>
-                  <p className="text-sm font-semibold">
-                    ${Number(data.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                  </p>
+                <div className="col-span-2 flex flex-col gap-1">
+                  <p className="text-muted-foreground text-xs">Description</p>
+                  <p className="text-sm font-semibold">{data.description}</p>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <p className="text-muted-foreground text-xs">Grams</p>
-                  <p className="text-sm font-semibold">{data.grams}g</p>
+                  <p className="text-muted-foreground text-xs">Type</p>
+                  <p className="text-sm font-semibold">{data.type}</p>
                 </div>
                 <div className="flex flex-col gap-1">
                   <p className="text-muted-foreground text-xs">Karat</p>
                   <p className="text-sm font-semibold">{data.karat}k</p>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <p className="text-muted-foreground text-xs">Type</p>
-                  <p className="text-sm font-semibold">{data.type}</p>
+                  <p className="text-muted-foreground text-xs">Grams</p>
+                  <p className="text-sm font-semibold">{data.grams}g</p>
                 </div>
-                <div className="col-span-2 flex flex-col gap-1">
-                  <p className="text-muted-foreground text-xs">Description</p>
-                  <p className="text-sm">{data.description}</p>
+                <div className="flex flex-col gap-1">
+                  <p className="text-muted-foreground text-xs">Price</p>
+                  <p className="text-sm font-semibold">
+                    ${Number(data.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                  </p>
                 </div>
                 <div className="col-span-2 flex flex-col gap-1">
                   <p className="text-muted-foreground text-xs">Supplier</p>

@@ -2,16 +2,18 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Card, CardContent } from '@/shared/shadcn/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
-import { Loader2 } from 'lucide-react';
+import { Eye, Loader2 } from 'lucide-react';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { useGetGoldItems } from '../hooks/useGetGoldItems';
 import { usePostGoldItem } from '../hooks/usePostGoldItem';
 import { AddGoldTransactionDialog } from '../components/AddGoldTransactionDialog';
+import { ItemTransactionsDialog } from '../components/ItemTransactionsDialog';
 import type { AurumResponse } from '../types/responses/aurumResponse';
 
 export const ItemsPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<AurumResponse | null>(null);
   const [page, setPage] = useState(0);
   const { mutateAsync } = usePostGoldItem();
   const [items, setItems] = useState<AurumResponse[]>([]);
@@ -54,6 +56,8 @@ export const ItemsPage = () => {
         }}
       />
 
+      <ItemTransactionsDialog item={selectedItem} onClose={() => setSelectedItem(null)} />
+
       {isLoading ? (
         <div className="flex justify-center py-12">
           <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
@@ -74,6 +78,7 @@ export const ItemsPage = () => {
                   <TableHead className="text-muted-foreground text-right">Grams</TableHead>
                   <TableHead className="text-muted-foreground text-right">Price</TableHead>
                   <TableHead className="text-muted-foreground pr-6">Supplier</TableHead>
+                  <TableHead className="text-muted-foreground w-20 pr-6">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -87,6 +92,17 @@ export const ItemsPage = () => {
                       ${Number(item.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                     </TableCell>
                     <TableCell className="text-muted-foreground pr-6">{item.supplier.name}</TableCell>
+                    <TableCell className="pr-6">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="hover:bg-accent gap-1 text-blue-400 hover:text-blue-300"
+                        onClick={() => setSelectedItem(item)}
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        View
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
