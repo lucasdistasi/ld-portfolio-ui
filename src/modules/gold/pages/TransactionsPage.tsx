@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye, Loader2 } 
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { getPageNumbers } from '@/shared/utils/getPageNumbers';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useGetGoldTransactions } from '@/modules/transactions/hooks/useGetGoldTransactions';
 import type { GetGoldTransactionsParams } from '@/modules/transactions/api/getGoldTransactions';
 import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse';
@@ -28,6 +29,7 @@ function fmt(value: number | null | undefined) {
 }
 
 export const TransactionsPage = () => {
+  useDocumentTitle('Gold | Transactions');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [selectedTransaction, setSelectedTransaction] = useState<GoldTransactionResponse | null>(null);
@@ -69,6 +71,7 @@ export const TransactionsPage = () => {
 
   const { data, isLoading, error } = useGetGoldTransactions(appliedFilters);
   const transactions = data?.content ?? [];
+  const hasNoTransactions = transactions.length === 0;
 
   const handleApply = () => {
     if (Object.keys(validationErrors).length > 0) return;
@@ -238,7 +241,7 @@ export const TransactionsPage = () => {
 
           <Button
             className="bg-blue-600 text-white hover:bg-blue-700"
-            disabled={Object.keys(validationErrors).length > 0}
+            disabled={Object.keys(validationErrors).length > 0 || !data || hasNoTransactions}
             onClick={handleApply}
           >
             Apply

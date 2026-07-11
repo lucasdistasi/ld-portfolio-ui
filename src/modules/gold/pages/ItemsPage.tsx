@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Eye, Loader2 } 
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { getPageNumbers } from '@/shared/utils/getPageNumbers';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useGetGoldItems } from '../hooks/useGetGoldItems';
 import { usePostGoldItem } from '../hooks/usePostGoldItem';
 import { AddGoldTransactionDialog } from '../components/AddGoldTransactionDialog';
@@ -13,6 +14,7 @@ import { ItemTransactionsDialog } from '../components/ItemTransactionsDialog';
 import type { AurumResponse } from '../types/responses/aurumResponse';
 
 export const ItemsPage = () => {
+  useDocumentTitle('Gold | Items');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<AurumResponse | null>(null);
   const [page, setPage] = useState(0);
