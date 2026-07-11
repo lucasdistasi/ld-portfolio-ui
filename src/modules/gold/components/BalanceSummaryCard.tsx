@@ -6,8 +6,8 @@ import { useGetTotalBalance } from '@/modules/gold/hooks/useGetTotalBalance';
 export const BalanceSummaryCard = () => {
   const { data, isLoading, error } = useGetTotalBalance();
 
-  const balanceValue = data?.balance ? Number(data.balance) : 0;
-  const netChangeValue = data?.netChange ? Number(data.netChange) : 0;
+  const balanceValue = data ? Number(data.balance) : 0;
+  const netChangeValue = data ? Number(data.netChange) : 0;
   const percentageChangeValue = data?.percentageChange ?? 0;
 
   return (
