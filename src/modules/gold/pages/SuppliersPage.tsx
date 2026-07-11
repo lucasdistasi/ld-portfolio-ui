@@ -9,8 +9,10 @@ import { AddSupplierDialog } from '../components/AddSupplierDialog';
 import { useGetSuppliers } from '../hooks/useGetSuppliers';
 import { usePostSupplier } from '../hooks/usePostSupplier';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 export const SuppliersPage = () => {
+  useDocumentTitle('Gold | Suppliers');
   const [dialogOpen, setDialogOpen] = useState(false);
   const { data, isLoading, error } = useGetSuppliers();
   const { mutateAsync } = usePostSupplier();
@@ -21,7 +23,7 @@ export const SuppliersPage = () => {
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Suppliers</h1>
         <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
-          + Add Supplier
+          Add Supplier
         </Button>
       </div>
 
