@@ -1,0 +1,38 @@
+import type { AurumResponse } from '../types/responses/aurumResponse';
+
+interface Props {
+  response: AurumResponse;
+}
+
+export function ItemDetailGrid({ response }: Props) {
+  return (
+    <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+      <div className="col-span-2 flex flex-col gap-1">
+        <p className="text-muted-foreground text-xs">Description</p>
+        <p className="text-sm font-semibold">{response.description}</p>
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="text-muted-foreground text-xs">Type</p>
+        <p className="text-sm font-semibold">{response.type}</p>
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="text-muted-foreground text-xs">Karat</p>
+        <p className="text-sm font-semibold">{response.karat}k</p>
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="text-muted-foreground text-xs">Grams</p>
+        <p className="text-sm font-semibold">{response.grams}g</p>
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="text-muted-foreground text-xs">Price</p>
+        <p className="text-sm font-semibold">
+          ${Number(response.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+        </p>
+      </div>
+      <div className="col-span-2 flex flex-col gap-1">
+        <p className="text-muted-foreground text-xs">Supplier</p>
+        <p className="text-sm font-semibold">{response.supplier.name}</p>
+      </div>
+    </div>
+  );
+}
