@@ -71,7 +71,16 @@ export const TransactionsPage = () => {
 
   const { data, isLoading, error } = useGetGoldTransactions(appliedFilters);
   const transactions = data?.content ?? [];
-  const hasNoTransactions = transactions.length === 0;
+
+  const hasNoActiveFilters =
+    !appliedFilters.currency &&
+    appliedFilters.minPrice == null &&
+    appliedFilters.maxPrice == null &&
+    !appliedFilters.fromDate &&
+    !appliedFilters.toDate &&
+    !appliedFilters.transactionCurrency;
+
+  const isEmptySystem = hasNoActiveFilters && !!data && data.totalElements === 0;
 
   const handleApply = () => {
     if (Object.keys(validationErrors).length > 0) return;
@@ -241,7 +250,7 @@ export const TransactionsPage = () => {
 
           <Button
             className="bg-blue-600 text-white hover:bg-blue-700"
-            disabled={Object.keys(validationErrors).length > 0 || !data || hasNoTransactions}
+            disabled={Object.keys(validationErrors).length > 0 || !data || isEmptySystem}
             onClick={handleApply}
           >
             Apply
