@@ -3,9 +3,10 @@ import { TrendingDown, TrendingUp } from 'lucide-react';
 interface TrendBadgeProps {
   value: number;
   prefix?: string;
+  suffix?: string;
 }
 
-export function TrendBadge({ value, prefix = '' }: TrendBadgeProps) {
+export function TrendBadge({ value, prefix = '', suffix = '' }: TrendBadgeProps) {
   const trendColor = value > 0 ? 'text-emerald-400' : value < 0 ? 'text-red-400' : 'text-muted-foreground';
   const Icon = value > 0 ? TrendingUp : value < 0 ? TrendingDown : null;
 
@@ -18,6 +19,7 @@ export function TrendBadge({ value, prefix = '' }: TrendBadgeProps) {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       })}
+      {suffix}
     </span>
   );
 }

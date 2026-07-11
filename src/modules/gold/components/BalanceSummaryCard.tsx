@@ -43,7 +43,7 @@ export const BalanceSummaryCard = () => {
               <div className="text-right">
                 <p className="text-muted-foreground text-xs">% 24h</p>
                 <span className="whitespace-nowrap">
-                  <TrendBadge value={percentageChangeValue} />%
+                  <TrendBadge value={percentageChangeValue} suffix="%" />
                 </span>
               </div>
             </div>

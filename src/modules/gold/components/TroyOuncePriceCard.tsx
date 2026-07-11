@@ -42,7 +42,7 @@ export const TroyOuncePriceCard = () => {
               <div className="text-right">
                 <p className="text-muted-foreground text-xs">% 24h</p>
                 <span className="whitespace-nowrap">
-                  <TrendBadge value={Number(data!.percentageChange)} />%
+                  <TrendBadge value={Number(data!.percentageChange)} suffix="%" />
                 </span>
               </div>
             </div>
