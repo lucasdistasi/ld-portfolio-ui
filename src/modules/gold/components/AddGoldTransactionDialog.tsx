@@ -93,7 +93,10 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
                   name="karat"
                   control={control}
                   render={({ field }) => (
-                    <Select value={field.value?.toString()} onValueChange={(v) => field.onChange(Number(v))}>
+                    <Select
+                      value={field.value?.toString() ?? ''}
+                      onValueChange={(v) => field.onChange(v ? Number(v) : undefined)}
+                    >
                       <SelectTrigger
                         className={`bg-background border-border w-full ${
                           errors.karat ? 'border-red-500 focus-visible:ring-red-500' : ''
@@ -130,7 +133,7 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
                   name="type"
                   control={control}
                   render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select value={field.value ?? ''} onValueChange={field.onChange}>
                       <SelectTrigger
                         className={`bg-background border-border w-full ${
                           errors.type ? 'border-red-500 focus-visible:ring-red-500' : ''
@@ -188,7 +191,7 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
                   name="currency"
                   control={control}
                   render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select value={field.value ?? ''} onValueChange={field.onChange}>
                       <SelectTrigger
                         className={`bg-background border-border w-full ${
                           errors.currency ? 'border-red-500 focus-visible:ring-red-500' : ''
@@ -212,7 +215,7 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
                   name="transactionType"
                   control={control}
                   render={({ field }) => (
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select value={field.value ?? ''} onValueChange={field.onChange}>
                       <SelectTrigger
                         className={`bg-background border-border w-full ${
                           errors.transactionType ? 'border-red-500 focus-visible:ring-red-500' : ''
@@ -252,7 +255,7 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
                 name="supplierId"
                 control={control}
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
+                  <Select value={field.value ?? ''} onValueChange={field.onChange}>
                     <SelectTrigger
                       className={`bg-background border-border w-full ${
                         errors.supplierId ? 'border-red-500 focus-visible:ring-red-500' : ''
