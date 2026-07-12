@@ -49,12 +49,12 @@ export const AllocationDonut = () => {
     return errorUi();
   }
 
-  if (isLoadingAllocation || !balanceByType) {
+  if (isLoadingAllocation) {
     return skeletonUi();
   }
 
-  if (!hasValidData(balanceByType)) {
-    return errorUi();
+  if (!balanceByType || !hasValidData(balanceByType)) {
+    return emptyUi();
   }
 
   const allocationData = [
@@ -138,6 +138,21 @@ function errorUi() {
   );
 }
 
+function emptyUi() {
+  return (
+    <Card className="bg-card border-border text-card-foreground">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+          Gold Allocation
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex h-72 items-center justify-center">
+        <p className="text-muted-foreground text-sm">Not enough data</p>
+      </CardContent>
+    </Card>
+  );
+}
+
 function skeletonUi() {
   return (
     <Card className="bg-card border-border text-card-foreground">
@@ -149,8 +164,8 @@ function skeletonUi() {
       <CardContent className="flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center">
         <Skeleton className="h-72 w-72 shrink-0 rounded-full" />
         <div className="flex flex-col gap-4">
-          {Array.from({ length: 2 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3">
+          {Object.keys(allocationConfig).map((id) => (
+            <div key={id} className="flex items-center gap-3">
               <Skeleton className="h-3 w-3 rounded-full" />
               <Skeleton className="h-4 w-14" />
               <Skeleton className="h-4 w-10" />

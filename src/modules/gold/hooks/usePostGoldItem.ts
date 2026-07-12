@@ -8,6 +8,10 @@ export function usePostGoldItem() {
     mutationFn: postGoldItem,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['getGoldItems'] });
+      void queryClient.invalidateQueries({ queryKey: ['getBalanceByType'] });
+      void queryClient.invalidateQueries({ queryKey: ['getTotalBalance'] });
+      void queryClient.invalidateQueries({ queryKey: ['getBalanceHistory'] });
+      void queryClient.invalidateQueries({ queryKey: ['getTroyOuncePrice'] });
     },
   });
 }

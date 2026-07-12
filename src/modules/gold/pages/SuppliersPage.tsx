@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Card, CardContent } from '@/shared/shadcn/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
-import { Loader2, BarChart2, Pencil, Trash2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { AddSupplierDialog } from '../components/AddSupplierDialog';
 import { useGetSuppliers } from '../hooks/useGetSuppliers';
@@ -50,13 +49,16 @@ export const SuppliersPage = () => {
               <TableHeader>
                 <TableRow className="border-border hover:bg-transparent">
                   <TableHead className="text-muted-foreground pl-6">Name</TableHead>
+                  {/*
                   <TableHead className="text-muted-foreground pr-6 text-right" />
+                  */}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {suppliers.map((supplier) => (
                   <TableRow key={supplier.id} className="border-border hover:bg-accent/50">
                     <TableCell className="pl-6 font-medium">{supplier.name}</TableCell>
+                    {/*
                     <TableCell className="pr-6 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <Button
@@ -87,6 +89,7 @@ export const SuppliersPage = () => {
                         </Button>
                       </div>
                     </TableCell>
+                    */}
                   </TableRow>
                 ))}
               </TableBody>

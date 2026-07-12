@@ -36,13 +36,13 @@ export const TroyOuncePriceCard = () => {
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-muted-foreground text-xs">Net 24h</p>
+                <p className="text-muted-foreground text-xs">Net 24h Change</p>
                 <TrendBadge value={Number(data!.netChange)} prefix="$" />
               </div>
               <div className="text-right">
-                <p className="text-muted-foreground text-xs">% 24h</p>
+                <p className="text-muted-foreground text-xs">% 24h Change</p>
                 <span className="whitespace-nowrap">
-                  <TrendBadge value={Number(data!.percentageChange)} />%
+                  <TrendBadge value={Number(data!.percentageChange)} suffix="%" />
                 </span>
               </div>
             </div>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo, type ChangeEvent } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
@@ -71,7 +71,16 @@ export const TransactionsPage = () => {
 
   const { data, isLoading, error } = useGetGoldTransactions(appliedFilters);
   const transactions = data?.content ?? [];
-  const hasNoTransactions = transactions.length === 0;
+
+  const hasNoActiveFilters =
+    !appliedFilters.currency &&
+    appliedFilters.minPrice == null &&
+    appliedFilters.maxPrice == null &&
+    !appliedFilters.fromDate &&
+    !appliedFilters.toDate &&
+    !appliedFilters.transactionCurrency;
+
+  const isEmptySystem = hasNoActiveFilters && !!data && data.totalElements === 0;
 
   const handleApply = () => {
     if (Object.keys(validationErrors).length > 0) return;
@@ -148,7 +157,7 @@ export const TransactionsPage = () => {
               type="number"
               placeholder="0.00"
               value={priceMin}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPriceMin(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setPriceMin(e.target.value)}
               className="bg-background border-border w-36"
             />
             <div className="h-5" />
@@ -160,7 +169,7 @@ export const TransactionsPage = () => {
               type="number"
               placeholder="0.00"
               value={priceMax}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPriceMax(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setPriceMax(e.target.value)}
               className="bg-background border-border w-36"
             />
             <div className="h-5">
@@ -191,7 +200,7 @@ export const TransactionsPage = () => {
             <Input
               type="date"
               value={dateFrom}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDateFrom(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setDateFrom(e.target.value)}
               className="bg-background border-border w-40"
             />
             <div className="h-5" />
@@ -202,7 +211,7 @@ export const TransactionsPage = () => {
             <Input
               type="date"
               value={dateTo}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDateTo(e.target.value)}
+              onChange={(e: ChangeEvent<HTMLInputElement>) => setDateTo(e.target.value)}
               className="bg-background border-border w-40"
             />
             <div className="h-5">
@@ -241,7 +250,7 @@ export const TransactionsPage = () => {
 
           <Button
             className="bg-blue-600 text-white hover:bg-blue-700"
-            disabled={Object.keys(validationErrors).length > 0 || !data || hasNoTransactions}
+            disabled={Object.keys(validationErrors).length > 0 || !data || isEmptySystem}
             onClick={handleApply}
           >
             Apply
