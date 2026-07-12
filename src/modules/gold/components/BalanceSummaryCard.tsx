@@ -37,11 +37,11 @@ export const BalanceSummaryCard = () => {
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-muted-foreground text-xs">Net 24h</p>
+                <p className="text-muted-foreground text-xs">Net 24h Change</p>
                 <TrendBadge value={netChangeValue} prefix="$" />
               </div>
               <div className="text-right">
-                <p className="text-muted-foreground text-xs">% 24h</p>
+                <p className="text-muted-foreground text-xs">% 24h Change</p>
                 <span className="whitespace-nowrap">
                   <TrendBadge value={percentageChangeValue} suffix="%" />
                 </span>

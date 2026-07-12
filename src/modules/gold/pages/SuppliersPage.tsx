@@ -49,7 +49,9 @@ export const SuppliersPage = () => {
               <TableHeader>
                 <TableRow className="border-border hover:bg-transparent">
                   <TableHead className="text-muted-foreground pl-6">Name</TableHead>
+                  {/*
                   <TableHead className="text-muted-foreground pr-6 text-right" />
+                  */}
                 </TableRow>
               </TableHeader>
               <TableBody>
