@@ -11,7 +11,9 @@ import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useGetGoldTransactions } from '@/modules/transactions/hooks/useGetGoldTransactions';
 import type { GetGoldTransactionsParams } from '@/modules/transactions/api/getGoldTransactions';
 import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse';
+import { useQueryClient } from '@tanstack/react-query';
 import { usePostGoldItem } from '../hooks/usePostGoldItem';
+import type { PageResponse } from '@/shared/types/pageResponse';
 import { AddGoldTransactionDialog } from '../components/AddGoldTransactionDialog';
 import { ItemDetailDialog } from '../components/ItemDetailDialog';
 
@@ -33,6 +35,7 @@ export const TransactionsPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [selectedTransaction, setSelectedTransaction] = useState<GoldTransactionResponse | null>(null);
+  const queryClient = useQueryClient();
   const { mutateAsync } = usePostGoldItem();
 
   const [sortField, setSortField] = useState<SortField>('date');
@@ -123,7 +126,43 @@ export const TransactionsPage = () => {
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         onAdd={async (data) => {
-          await mutateAsync(data);
+          const result = await mutateAsync(data);
+
+          queryClient.setQueryData<PageResponse<GoldTransactionResponse>>(
+            [
+              'getGoldTransactions',
+              appliedFilters.page,
+              appliedFilters.size,
+              appliedFilters.sortBy,
+              appliedFilters.sortOrder,
+              appliedFilters.currency,
+              appliedFilters.minPrice,
+              appliedFilters.maxPrice,
+              appliedFilters.fromDate,
+              appliedFilters.toDate,
+              appliedFilters.transactionCurrency,
+            ],
+            (old) => {
+              if (!old) return old;
+              return {
+                ...old,
+                content: [
+                  {
+                    id: result.id + '-pending',
+                    itemId: result.id,
+                    arsPrice: data.arsPrice,
+                    usdPrice: data.usdPrice,
+                    currency: data.currency,
+                    transactionType: data.transactionType,
+                    date: data.date,
+                    isProcessing: true as const,
+                  },
+                  ...old.content,
+                ],
+                totalElements: old.totalElements + 1,
+              };
+            },
+          );
         }}
       />
       <ItemDetailDialog
@@ -323,18 +362,25 @@ export const TransactionsPage = () => {
                     </span>
                   </TableCell>
                   <TableCell className="pr-6">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="hover:bg-accent gap-1 text-blue-400 hover:text-blue-300"
-                      onClick={() => {
-                        setSelectedItemId(tx.itemId);
-                        setSelectedTransaction(tx);
-                      }}
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                      View
-                    </Button>
+                    {'isProcessing' in tx ? (
+                      <span className="inline-flex h-9 items-center gap-1 rounded-md px-3 text-xs text-yellow-400">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        Processing...
+                      </span>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="hover:bg-accent gap-1 text-blue-400 hover:text-blue-300"
+                        onClick={() => {
+                          setSelectedItemId(tx.itemId);
+                          setSelectedTransaction(tx);
+                        }}
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        View
+                      </Button>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
