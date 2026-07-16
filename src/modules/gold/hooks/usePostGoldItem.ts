@@ -12,6 +12,9 @@ export function usePostGoldItem() {
       void queryClient.invalidateQueries({ queryKey: ['getTotalBalance'] });
       void queryClient.invalidateQueries({ queryKey: ['getBalanceHistory'] });
       void queryClient.invalidateQueries({ queryKey: ['getTroyOuncePrice'] });
+      setTimeout(() => {
+        void queryClient.invalidateQueries({ queryKey: ['getGoldTransactions'] });
+      }, 3000);
     },
   });
 }

@@ -3,7 +3,7 @@ import { ApiError } from '@/shared/errors/ApiError';
 import type { ProblemDetailResponse } from '@/shared/types/problemDetailResponse';
 
 export function createApiClient(baseURL: string): AxiosInstance {
-  const instance = axios.create({ baseURL, timeout: 5000 });
+  const instance = axios.create({ baseURL, timeout: 30_000 });
 
   instance.interceptors.response.use(
     (response) => response,
