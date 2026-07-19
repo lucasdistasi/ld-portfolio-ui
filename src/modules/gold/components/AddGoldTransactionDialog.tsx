@@ -30,10 +30,10 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
   } = useForm<AddItemForm>({
     resolver: zodResolver(addItemSchema),
     defaultValues: {
-      grams: undefined,
+      grams: '',
       karat: undefined,
-      arsPrice: undefined,
-      usdPrice: undefined,
+      arsPrice: '',
+      usdPrice: '',
       currency: undefined,
       transactionType: undefined,
       date: '',
@@ -75,11 +75,11 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
               <div className="flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">Grams</p>
                 <Input
-                  type="number"
-                  step="any"
+                  type="text"
+                  inputMode="decimal"
                   placeholder="0.00"
                   autoComplete="off"
-                  {...register('grams', { valueAsNumber: true })}
+                  {...register('grams')}
                   className={`bg-background border-border ${
                     errors.grams ? 'border-red-500 focus-visible:ring-red-500' : ''
                   }`}
@@ -119,6 +119,7 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
                 <Input
                   placeholder="Gold bar 10g"
                   autoComplete="off"
+                  maxLength={64}
                   {...register('description')}
                   className={`bg-background border-border ${
                     errors.description ? 'border-red-500 focus-visible:ring-red-500' : ''
@@ -158,11 +159,11 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
               <div className="flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">ARS Price</p>
                 <Input
-                  type="number"
-                  step="any"
+                  type="text"
+                  inputMode="decimal"
                   placeholder="0.00"
                   autoComplete="off"
-                  {...register('arsPrice', { valueAsNumber: true })}
+                  {...register('arsPrice')}
                   className={`bg-background border-border ${
                     errors.arsPrice ? 'border-red-500 focus-visible:ring-red-500' : ''
                   }`}
@@ -173,11 +174,11 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
               <div className="flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">USD Price</p>
                 <Input
-                  type="number"
-                  step="any"
+                  type="text"
+                  inputMode="decimal"
                   placeholder="0.00"
                   autoComplete="off"
-                  {...register('usdPrice', { valueAsNumber: true })}
+                  {...register('usdPrice')}
                   className={`bg-background border-border ${
                     errors.usdPrice ? 'border-red-500 focus-visible:ring-red-500' : ''
                   }`}

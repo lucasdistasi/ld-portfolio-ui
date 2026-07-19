@@ -45,7 +45,12 @@ export const ItemsPage = () => {
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         onAdd={async (data) => {
-          await mutateAsync(data);
+          await mutateAsync({
+            ...data,
+            grams: Number(data.grams),
+            arsPrice: Number(data.arsPrice),
+            usdPrice: Number(data.usdPrice),
+          });
           setPage(0);
         }}
       />

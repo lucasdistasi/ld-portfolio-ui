@@ -127,7 +127,12 @@ export const TransactionsPage = () => {
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         onAdd={async (data) => {
-          const result = await mutateAsync(data);
+          const result = await mutateAsync({
+            ...data,
+            grams: Number(data.grams),
+            arsPrice: Number(data.arsPrice),
+            usdPrice: Number(data.usdPrice),
+          });
 
           queryClient.setQueryData<PageResponse<GoldTransactionResponse>>(
             [
@@ -151,8 +156,8 @@ export const TransactionsPage = () => {
                   {
                     id: result.id + '-pending',
                     itemId: result.id,
-                    arsPrice: data.arsPrice,
-                    usdPrice: data.usdPrice,
+                    arsPrice: Number(data.arsPrice),
+                    usdPrice: Number(data.usdPrice),
                     currency: data.currency,
                     transactionType: data.transactionType,
                     date: data.date,
