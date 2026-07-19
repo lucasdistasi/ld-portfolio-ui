@@ -15,6 +15,7 @@ import type { AurumResponse } from '../types/responses/aurumResponse';
 
 export const ItemsPage = () => {
   useDocumentTitle('Gold | Items');
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<AurumResponse | null>(null);
   const [page, setPage] = useState(0);
@@ -64,27 +65,29 @@ export const ItemsPage = () => {
           <Table>
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="text-muted-foreground pl-6">Description</TableHead>
-                <TableHead className="text-muted-foreground">Type</TableHead>
-                <TableHead className="text-muted-foreground">Karat</TableHead>
-                <TableHead className="text-muted-foreground text-right">Grams</TableHead>
-                <TableHead className="text-muted-foreground text-right">Price</TableHead>
-                <TableHead className="text-muted-foreground pr-6">Supplier</TableHead>
-                <TableHead className="text-muted-foreground w-20 pr-6">Actions</TableHead>
+                <TableHead className="text-muted-foreground w-[400px] pl-6">Description</TableHead>
+                <TableHead className="text-muted-foreground w-20 text-center">Type</TableHead>
+                <TableHead className="text-muted-foreground w-20 text-center">Karat</TableHead>
+                <TableHead className="text-muted-foreground w-24 text-right">Grams</TableHead>
+                <TableHead className="text-muted-foreground w-32 text-right">Price</TableHead>
+                <TableHead className="text-muted-foreground w-[140px] pr-6 text-center">Supplier</TableHead>
+                <TableHead className="text-muted-foreground w-24 pr-6 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {items.map((item) => (
                 <TableRow key={item.id} className="border-border hover:bg-accent/50">
-                  <TableCell className="pl-6 font-medium">{item.description}</TableCell>
-                  <TableCell className="text-muted-foreground">{item.type}</TableCell>
-                  <TableCell className="text-muted-foreground">{item.karat}k</TableCell>
+                  <TableCell className="max-w-[400px] truncate pl-6 font-medium">{item.description}</TableCell>
+                  <TableCell className="text-muted-foreground text-center">{item.type}</TableCell>
+                  <TableCell className="text-muted-foreground text-center">{item.karat}k</TableCell>
                   <TableCell className="text-right">{item.grams}g</TableCell>
                   <TableCell className="text-right font-semibold">
                     ${Number(item.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </TableCell>
-                  <TableCell className="text-muted-foreground pr-6">{item.supplier.name}</TableCell>
-                  <TableCell className="pr-6">
+                  <TableCell className="text-muted-foreground max-w-[140px] truncate pr-6 text-center">
+                    {item.supplier.name}
+                  </TableCell>
+                  <TableCell className="pr-6 text-right">
                     <Button
                       size="sm"
                       variant="ghost"

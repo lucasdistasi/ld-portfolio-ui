@@ -32,6 +32,7 @@ function fmt(value: number | null | undefined) {
 
 export const TransactionsPage = () => {
   useDocumentTitle('Gold | Transactions');
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [selectedTransaction, setSelectedTransaction] = useState<GoldTransactionResponse | null>(null);
@@ -317,25 +318,25 @@ export const TransactionsPage = () => {
           <Table>
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="text-muted-foreground pl-6">Date</TableHead>
-                <TableHead className="text-muted-foreground">Type</TableHead>
-                <TableHead className="text-muted-foreground text-right">ARS Price</TableHead>
-                <TableHead className="text-muted-foreground text-right">USD Price</TableHead>
-                <TableHead className="text-muted-foreground">Currency</TableHead>
-                <TableHead className="text-muted-foreground pr-6">Actions</TableHead>
+                <TableHead className="text-muted-foreground w-40 pl-6 text-center">Date</TableHead>
+                <TableHead className="text-muted-foreground w-20 text-center">Type</TableHead>
+                <TableHead className="text-muted-foreground w-24 text-center">Currency</TableHead>
+                <TableHead className="text-muted-foreground w-[200px] text-right">ARS Price</TableHead>
+                <TableHead className="text-muted-foreground w-[200px] text-right">USD Price</TableHead>
+                <TableHead className="text-muted-foreground w-24 pr-6 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {transactions.map((tx) => (
                 <TableRow key={tx.id} className="border-border hover:bg-accent/50">
-                  <TableCell className="text-muted-foreground pl-6">
+                  <TableCell className="text-muted-foreground pl-6 text-center">
                     {new Intl.DateTimeFormat('en-US', {
                       year: 'numeric',
                       month: 'long',
                       day: 'numeric',
                     }).format(new Date(tx.date + 'T00:00:00'))}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-center">
                     <span
                       className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
                         tx.transactionType === 'BUY'
@@ -346,13 +347,7 @@ export const TransactionsPage = () => {
                       {tx.transactionType}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right font-semibold">
-                    <span className="text-blue-400">ARS</span> {fmt(tx.arsPrice)}
-                  </TableCell>
-                  <TableCell className="text-right font-semibold">
-                    <span className="text-emerald-400">USD</span> {fmt(tx.usdPrice)}
-                  </TableCell>
-                  <TableCell>
+                  <TableCell className="text-center">
                     <span
                       className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
                         tx.currency === 'USD' ? 'bg-emerald-400/10 text-emerald-400' : 'bg-blue-400/10 text-blue-400'
@@ -361,7 +356,13 @@ export const TransactionsPage = () => {
                       {tx.currency}
                     </span>
                   </TableCell>
-                  <TableCell className="pr-6">
+                  <TableCell className="max-w-[200px] truncate text-right font-semibold">
+                    <span className="text-blue-400">ARS</span> {fmt(tx.arsPrice)}
+                  </TableCell>
+                  <TableCell className="max-w-[200px] truncate text-right font-semibold">
+                    <span className="text-emerald-400">USD</span> {fmt(tx.usdPrice)}
+                  </TableCell>
+                  <TableCell className="pr-6 text-right">
                     {'isProcessing' in tx ? (
                       <span className="inline-flex h-9 items-center gap-1 rounded-md px-3 text-xs text-yellow-400">
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
