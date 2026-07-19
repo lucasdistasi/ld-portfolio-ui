@@ -9,7 +9,7 @@ export function ItemDetailGrid({ response }: Props) {
     <div className="grid grid-cols-2 gap-x-4 gap-y-3">
       <div className="col-span-2 flex flex-col gap-1">
         <p className="text-muted-foreground text-xs">Description</p>
-        <p className="text-sm font-semibold">{response.description}</p>
+        <p className="text-sm font-semibold wrap-break-word">{response.description}</p>
       </div>
       <div className="flex flex-col gap-1">
         <p className="text-muted-foreground text-xs">Type</p>
