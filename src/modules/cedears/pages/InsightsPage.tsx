@@ -3,20 +3,10 @@ import { TrendingDown, TrendingUp } from 'lucide-react';
 import { DailyArsBalanceChart } from '@/modules/cedears/components/DailyArsBalanceChart';
 import { DailyUsdBalanceChart } from '@/modules/cedears/components/DailyUsdBalanceChart';
 import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
+import { BalanceCardsComponent } from '@/modules/cedears/components/BalanceCardsComponent';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle.ts';
 
 // ── mock data ────────────────────────────────────────────────────────────────
-const TOTAL_ARS = {
-  balance: 8_450_230,
-  netChange24h: 124_800,
-  percentChange24h: 1.5,
-};
-
-const TOTAL_USD = {
-  balance: 8_200,
-  netChange24h: -95.5,
-  percentChange24h: -1.15,
-};
-
 const TOP_GAINER_ARS = {
   name: 'MercadoLibre',
   ticker: 'MELI',
@@ -84,99 +74,14 @@ function TrendBadgeArs({ value }: { value: number }) {
 }
 
 export const InsightsPage = () => {
-  const arsPositive = TOTAL_ARS.percentChange24h >= 0;
-  const arsTrendColor = arsPositive ? 'text-emerald-400' : 'text-red-400';
-  const ArsIcon = arsPositive ? TrendingUp : TrendingDown;
-
-  const usdPositive = TOTAL_USD.percentChange24h >= 0;
-  const usdTrendColor = usdPositive ? 'text-emerald-400' : 'text-red-400';
-  const UsdIcon = usdPositive ? TrendingUp : TrendingDown;
+  useDocumentTitle('CEDEARs | Insights');
 
   return (
     <div className="space-y-6">
       <h1 className="text-center text-4xl font-bold tracking-tight">CEDEARS Portfolio</h1>
 
-      {/* Summary cards */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-        {/* Card 1 – Total ARS Balance */}
-        <Card className="bg-card border-border text-card-foreground">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
-              Total ARS Balance
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div>
-              <p className="text-muted-foreground text-xs">Balance</p>
-              <p className="text-2xl font-semibold">
-                ARS{' '}
-                {TOTAL_ARS.balance.toLocaleString('es-AR', {
-                  maximumFractionDigits: 0,
-                })}
-              </p>
-            </div>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-muted-foreground text-xs">Net 24h</p>
-                <p className={`text-sm font-medium ${arsTrendColor}`}>
-                  {TOTAL_ARS.netChange24h >= 0 ? '+' : ''}ARS{' '}
-                  {Math.abs(TOTAL_ARS.netChange24h).toLocaleString('es-AR', {
-                    maximumFractionDigits: 0,
-                  })}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-muted-foreground text-xs">% 24h</p>
-                <p className={`text-sm font-medium ${arsTrendColor}`}>
-                  {TOTAL_ARS.percentChange24h >= 0 ? '+' : ''}
-                  {TOTAL_ARS.percentChange24h.toFixed(2)}%
-                </p>
-              </div>
-              <ArsIcon className={`h-6 w-6 ${arsTrendColor}`} />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Card 2 – Total USD Balance */}
-        <Card className="bg-card border-border text-card-foreground">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
-              Total USD Balance
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div>
-              <p className="text-muted-foreground text-xs">Balance</p>
-              <p className="text-2xl font-semibold">
-                $
-                {TOTAL_USD.balance.toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </p>
-            </div>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-muted-foreground text-xs">Net 24h</p>
-                <p className={`text-sm font-medium ${usdTrendColor}`}>
-                  {TOTAL_USD.netChange24h >= 0 ? '+' : ''}$
-                  {Math.abs(TOTAL_USD.netChange24h).toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-muted-foreground text-xs">% 24h</p>
-                <p className={`text-sm font-medium ${usdTrendColor}`}>
-                  {TOTAL_USD.percentChange24h >= 0 ? '+' : ''}
-                  {TOTAL_USD.percentChange24h.toFixed(2)}%
-                </p>
-              </div>
-              <UsdIcon className={`h-6 w-6 ${usdTrendColor}`} />
-            </div>
-          </CardContent>
-        </Card>
+        <BalanceCardsComponent />
 
         {/* Card 3 – Top Gainer ARS */}
         <Card className="bg-card border-border text-card-foreground">
