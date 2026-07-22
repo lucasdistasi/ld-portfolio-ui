@@ -1,21 +1,39 @@
+import { useState } from 'react';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Card, CardContent } from '@/shared/shadcn/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Loader2 } from 'lucide-react';
 import { ErrorCard } from '@/shared/components/ErrorCard';
+import { AddBrokerDialog } from '../components/AddBrokerDialog';
 import { useGetBrokers } from '../hooks/useGetBrokers';
+import { usePostBroker } from '../hooks/usePostBroker';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 export const BrokersPage = () => {
+  useDocumentTitle('CEDEARs | Brokers');
+
+  const [dialogOpen, setDialogOpen] = useState(false);
   const { data, isLoading, error } = useGetBrokers();
+  const { mutateAsync } = usePostBroker();
   const brokers = data ?? [];
 
   return (
     <>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Brokers</h1>
-        <Button className="bg-blue-600 text-white hover:bg-blue-700">Add Broker</Button>
+        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
+          Add Broker
+        </Button>
       </div>
+
+      <AddBrokerDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        onAdd={async (name) => {
+          await mutateAsync({ name });
+        }}
+      />
 
       {isLoading ? (
         <div className="flex justify-center py-12">
