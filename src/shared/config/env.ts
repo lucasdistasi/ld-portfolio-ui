@@ -14,5 +14,6 @@ export const env = {
     transactionServiceApiBaseUrl: requireEnv('VITE_API_TRANSACTION_SERVICE_BASE_URL'),
     aurumBalanceTrackerApiBaseUrl: requireEnv('VITE_API_AURUM_BALANCE_TRACKER_BASE_URL'),
     goldServiceApiBaseUrl: requireEnv('VITE_API_GOLD_SERVICE_BASE_URL'),
+    cedearsBalanceTrackerApiBaseUrl: requireEnv('VITE_API_CEDEARS_BALANCE_TRACKER_BASE_URL'),
   },
 } as const;
