@@ -9,54 +9,90 @@ import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { type RangeKey, RANGES, RANGE_TO_DATE_RANGE } from '@/shared/types/date-range.ts';
 import { useGetBalanceHistory } from '@/modules/cedears/hooks/useGetBalanceHistory';
 
-const RANGE_LABELS: Record<RangeKey, string> = {
-  '1D': 'USD Balance — Last 24 Hours',
-  '3D': 'USD Balance — Last 3 Days',
-  '1W': 'USD Balance — Last Week',
-  '1M': 'USD Balance — Last Month',
-  '3M': 'USD Balance — Last 3 Months',
-  '6M': 'USD Balance — Last 6 Months',
-  '1Y': 'USD Balance — Last Year',
-  ALL: 'USD Balance — All Time',
+type BalanceCurrency = 'ARS' | 'USD';
+
+interface Props {
+  currency: BalanceCurrency;
+}
+
+const CURRENCY_CONFIG = {
+  ARS: {
+    accent: '#60a5fa',
+    activeButtonClass: 'bg-blue-600 text-white hover:bg-blue-700',
+    gradientId: 'arsGradient',
+    rangeLabelPrefix: 'ARS Balance — ',
+    dateLocale: 'es-AR',
+    balanceField: 'ars' as const,
+    changeField: 'arsChange' as const,
+    priceDiffField: 'arsDifference' as const,
+    prefix: 'ARS ',
+    yAxisFormatter: (v: number) => (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : `${(v / 1_000).toFixed(0)}k`),
+    formatAmount: (v: number) => v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  },
+  USD: {
+    accent: '#34d399',
+    activeButtonClass: 'bg-emerald-600 text-white hover:bg-emerald-700',
+    gradientId: 'usdCedearsGradient',
+    rangeLabelPrefix: 'USD Balance — ',
+    dateLocale: 'en-US',
+    balanceField: 'usd' as const,
+    changeField: 'usdChange' as const,
+    priceDiffField: 'usdDifference' as const,
+    prefix: '$',
+    yAxisFormatter: (v: number) => `$${(v / 1_000).toFixed(1)}k`,
+    formatAmount: (v: number) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  },
+} as const;
+
+const RANGE_LABELS: Record<RangeKey, (prefix: string) => string> = {
+  '1D': (p) => `${p}Balance — Last 24 Hours`,
+  '3D': (p) => `${p}Balance — Last 3 Days`,
+  '1W': (p) => `${p}Balance — Last Week`,
+  '1M': (p) => `${p}Balance — Last Month`,
+  '3M': (p) => `${p}Balance — Last 3 Months`,
+  '6M': (p) => `${p}Balance — Last 6 Months`,
+  '1Y': (p) => `${p}Balance — Last Year`,
+  ALL: (p) => `${p}Balance — All Time`,
 };
 
-const ACCENT = '#34d399';
-
-const chartConfig = {
-  balance: { label: 'USD Balance', color: ACCENT },
-};
-
-interface CustomTooltipProps {
+function ChartTooltipInner({
+  active,
+  payload,
+  label,
+  currency,
+}: {
   active?: boolean;
   payload?: { value: number }[];
   label?: string;
-}
-
-function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
+  currency: BalanceCurrency;
+}) {
   if (!active || !payload?.length) return null;
+
   const item = payload[0];
+
   if (!item) return null;
+
+  const cfg = CURRENCY_CONFIG[currency];
+
   return (
     <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
       <p className="text-muted-foreground mb-1 text-xs">{label}</p>
-      <p className="text-sm font-semibold" style={{ color: ACCENT }}>
-        $
-        {Number(item.value).toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}
+      <p className="text-sm font-semibold" style={{ color: cfg.accent }}>
+        {cfg.prefix}
+        {cfg.formatAmount(Number(item.value))}
       </p>
     </div>
   );
 }
 
-export function DailyUsdBalanceChart() {
+export function BalanceHistoryChart({ currency }: Props) {
+  const config = CURRENCY_CONFIG[currency];
   const [range, setRange] = useState<RangeKey>('1W');
   const dateRange = RANGE_TO_DATE_RANGE[range];
   const { data, isLoading, error } = useGetBalanceHistory(dateRange);
 
-  const percentageChange = data?.change?.usdChange;
-  const absoluteChange = data?.priceDifference?.usdDifference;
+  const percentageChange = data?.change?.[config.changeField];
+  const absoluteChange = data?.priceDifference?.[config.priceDiffField];
   const trend =
     percentageChange != null ? (percentageChange > 0 ? 'up' : percentageChange < 0 ? 'down' : 'flat') : null;
   const trendColor = trend === 'up' ? 'text-emerald-400' : trend === 'down' ? 'text-red-400' : 'text-muted-foreground';
@@ -66,17 +102,15 @@ export function DailyUsdBalanceChart() {
     <Card className="bg-card border-border text-card-foreground">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <div className="flex flex-wrap items-center gap-3">
-          <CardTitle className="text-foreground text-base font-semibold">{RANGE_LABELS[range]}</CardTitle>
+          <CardTitle className="text-foreground text-base font-semibold">
+            {RANGE_LABELS[range](config.rangeLabelPrefix)}
+          </CardTitle>
           {trend != null ? (
             <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
               {TrendIcon && <TrendIcon className="h-4 w-4" />}
-              {trend === 'up' ? '+' : ''}$
-              {absoluteChange != null
-                ? Math.abs(Number(absoluteChange)).toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })
-                : ''}
+              {trend === 'up' ? '+' : ''}
+              {config.prefix}
+              {absoluteChange != null ? config.formatAmount(Math.abs(Number(absoluteChange))) : ''}
               <span className="text-xs opacity-75">
                 ({trend === 'up' ? '+' : ''}
                 {percentageChange?.toFixed(2)}%)
@@ -93,7 +127,7 @@ export function DailyUsdBalanceChart() {
             <SelectContent>
               {RANGES.map((r) => (
                 <SelectItem key={r} value={r}>
-                  {RANGE_LABELS[r].replace('USD Balance — ', '')}
+                  {RANGE_LABELS[r](config.rangeLabelPrefix).replace(config.rangeLabelPrefix, '')}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -108,7 +142,7 @@ export function DailyUsdBalanceChart() {
               variant={range === r ? 'default' : 'ghost'}
               className={
                 range === r
-                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                  ? config.activeButtonClass
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
               }
               onClick={() => setRange(r)}
@@ -133,15 +167,18 @@ export function DailyUsdBalanceChart() {
             </p>
           </div>
         ) : (
-          <ChartContainer config={chartConfig} className="h-96 w-full">
+          <ChartContainer
+            config={{ balance: { label: `${currency} Balance`, color: config.accent } }}
+            className="h-96 w-full"
+          >
             <AreaChart
-              data={data.balances.map((b) => ({ date: b.date, balance: Number(b.balance.usd) }))}
+              data={data.balances.map((b) => ({ date: b.date, balance: Number(b.balance[config.balanceField]) }))}
               margin={{ top: 8, right: 16, left: 0, bottom: 0 }}
             >
               <defs>
-                <linearGradient id="usdCedearsGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={ACCENT} stopOpacity={0.3} />
-                  <stop offset="95%" stopColor={ACCENT} stopOpacity={0} />
+                <linearGradient id={config.gradientId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor={config.accent} stopOpacity={0.3} />
+                  <stop offset="95%" stopColor={config.accent} stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
@@ -153,23 +190,27 @@ export function DailyUsdBalanceChart() {
                 tickFormatter={(value: string) => {
                   const [y, m, d] = value.split('-');
                   const date = new Date(+y, +m - 1, +d);
-                  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                  return date.toLocaleDateString(config.dateLocale, {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  });
                 }}
               />
               <YAxis
                 tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(v: number) => `$${(v / 1_000).toFixed(1)}k`}
+                tickFormatter={config.yAxisFormatter}
                 width={56}
               />
-              <Tooltip content={<CustomTooltip />} />
+              <Tooltip content={<ChartTooltipInner currency={currency} />} />
               <Area
                 type="monotone"
                 dataKey="balance"
-                stroke={ACCENT}
+                stroke={config.accent}
                 strokeWidth={2}
-                fill="url(#usdCedearsGradient)"
+                fill={`url(#${config.gradientId})`}
                 dot={false}
                 activeDot={{ r: 5 }}
               />
