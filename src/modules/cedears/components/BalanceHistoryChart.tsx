@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { CartesianGrid, Area, AreaChart, XAxis, YAxis, Tooltip } from 'recharts';
-import { TrendingUp, TrendingDown } from 'lucide-react';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
+import { TrendingUp, TrendingDown } from 'lucide-react';
 import { type RangeKey, RANGES, RANGE_TO_DATE_RANGE } from '@/shared/types/date-range.ts';
+import { getTrend } from '@/shared/hooks/useTrend';
 import { useGetBalanceHistory } from '@/modules/cedears/hooks/useGetBalanceHistory';
 
 type BalanceCurrency = 'ARS' | 'USD';
@@ -93,10 +95,7 @@ export function BalanceHistoryChart({ currency }: Props) {
 
   const percentageChange = data?.change?.[config.changeField];
   const absoluteChange = data?.priceDifference?.[config.priceDiffField];
-  const trend =
-    percentageChange != null ? (percentageChange > 0 ? 'up' : percentageChange < 0 ? 'down' : 'flat') : null;
-  const trendColor = trend === 'up' ? 'text-emerald-400' : trend === 'down' ? 'text-red-400' : 'text-muted-foreground';
-  const TrendIcon = trend === 'up' ? TrendingUp : trend === 'down' ? TrendingDown : null;
+  const { trend, trendColor } = getTrend(percentageChange);
 
   return (
     <Card className="bg-card border-border text-card-foreground">
@@ -107,7 +106,8 @@ export function BalanceHistoryChart({ currency }: Props) {
           </CardTitle>
           {trend != null ? (
             <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
-              {TrendIcon && <TrendIcon className="h-4 w-4" />}
+              {trend === 'up' && <TrendingUp className="h-4 w-4" />}
+              {trend === 'down' && <TrendingDown className="h-4 w-4" />}
               {trend === 'up' ? '+' : ''}
               {config.prefix}
               {absoluteChange != null ? config.formatAmount(Math.abs(Number(absoluteChange))) : ''}

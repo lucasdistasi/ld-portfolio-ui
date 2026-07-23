@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
-import { TrendingDown, TrendingUp } from 'lucide-react';
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
+import { TrendingDown, TrendingUp } from 'lucide-react';
 import { type RangeKey, RANGES, RANGE_TO_DATE_RANGE, RANGE_LABELS } from '@/shared/types/date-range';
+import { getTrend } from '@/shared/hooks/useTrend';
 import { useGetBalanceHistory } from '@/modules/gold/hooks/useGetBalanceHistory';
 
 const ACCENT = '#f59e0b';
@@ -36,10 +38,7 @@ export const BalanceHistoryChart = () => {
 
   const percentageChange = data?.percentageChange;
   const absoluteChange = data?.absoluteChange;
-  const trend =
-    percentageChange != null ? (percentageChange > 0 ? 'up' : percentageChange < 0 ? 'down' : 'flat') : null;
-  const trendColor = trend === 'up' ? 'text-emerald-400' : trend === 'down' ? 'text-red-400' : 'text-muted-foreground';
-  const TrendIcon = trend === 'up' ? TrendingUp : trend === 'down' ? TrendingDown : null;
+  const { trend, trendColor } = getTrend(percentageChange);
 
   return (
     <Card className="bg-card border-border text-card-foreground">
@@ -48,7 +47,8 @@ export const BalanceHistoryChart = () => {
           <CardTitle className="text-foreground text-base font-semibold">{RANGE_LABELS[range]}</CardTitle>
           {trend != null ? (
             <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
-              {TrendIcon && <TrendIcon className="h-4 w-4" />}
+              {trend === 'up' && <TrendingUp className="h-4 w-4" />}
+              {trend === 'down' && <TrendingDown className="h-4 w-4" />}
               {trend === 'up' ? '+' : ''}
               {absoluteChange != null
                 ? `$${Number(absoluteChange).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
