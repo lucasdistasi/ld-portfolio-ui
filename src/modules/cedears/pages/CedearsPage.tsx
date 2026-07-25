@@ -181,7 +181,9 @@ const CedearsPage = () => {
                             minimumFractionDigits: 2,
                           })}
                         </TableCell>
-                        <TableCell className="text-muted-foreground text-center">{cedear.ratio}:1</TableCell>
+                        <TableCell className="text-muted-foreground text-center">
+                          {cedear.ratio != null ? `${cedear.ratio}:1` : '?'}
+                        </TableCell>
                         <TableCell className="pr-6 text-center">
                           <Link to={`/cedears/${cedear.ticker}`}>
                             <Button
