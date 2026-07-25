@@ -84,10 +84,11 @@ export const BalanceCardsComponent = () => {
         <CardContent className="space-y-3">
           <div>
             <p className="text-muted-foreground text-xs">Balance</p>
-            <p className="text-2xl font-semibold">
-              ARS{' '}
+            <p className="text-2xl font-semibold text-blue-400">
+              $
               {Number(arsBalance).toLocaleString('es-AR', {
-                maximumFractionDigits: 0,
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
               })}
             </p>
           </div>
@@ -112,7 +113,7 @@ export const BalanceCardsComponent = () => {
         <CardContent className="space-y-3">
           <div>
             <p className="text-muted-foreground text-xs">Balance</p>
-            <p className="text-2xl font-semibold">
+            <p className="text-2xl font-semibold text-emerald-400">
               $
               {Number(usdBalance).toLocaleString('en-US', {
                 minimumFractionDigits: 2,
