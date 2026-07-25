@@ -92,6 +92,7 @@ const CedearsPage = () => {
             <Table>
               <TableHeader>
                 <TableRow className="border-border hover:bg-transparent">
+                  <TableHead className="text-muted-foreground w-8 pl-6 text-center">#</TableHead>
                   <TableHead className="text-muted-foreground pl-6">Ticker</TableHead>
                   <TableHead className="text-muted-foreground text-center">% Alloc</TableHead>
                   <TableHead className="text-muted-foreground text-center">Qty</TableHead>
@@ -126,12 +127,12 @@ const CedearsPage = () => {
               <TableBody>
                 {filtered.length === 0 ? (
                   <TableRow className="border-border hover:bg-transparent">
-                    <TableCell colSpan={11} className="text-muted-foreground py-12 text-center">
+                    <TableCell colSpan={12} className="text-muted-foreground py-12 text-center">
                       No cedears match your search
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filtered.map((cedear) => {
+                  filtered.map((cedear, index) => {
                     const arsPrice = Number(cedear.currentPrice.ars);
                     const usdPrice = Number(cedear.currentPrice.usd);
                     const arsBalance = Number(cedear.balance.ars);
@@ -140,6 +141,7 @@ const CedearsPage = () => {
                     const usdChange = cedear.lastDayPercentageChange.usd;
                     return (
                       <TableRow key={cedear.ticker} className="border-border hover:bg-accent/50">
+                        <TableCell className="text-muted-foreground pl-6 text-center text-xs">{index + 1}</TableCell>
                         <TableCell className="pl-6 font-medium">{cedear.ticker}</TableCell>
                         <TableCell className="text-muted-foreground text-center">
                           {cedear.percentage.toFixed(1)}%
