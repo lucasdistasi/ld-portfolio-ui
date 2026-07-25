@@ -1,9 +1,8 @@
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-import { DailyArsBalanceChart } from '@/modules/cedears/components/DailyArsBalanceChart';
-import { DailyUsdBalanceChart } from '@/modules/cedears/components/DailyUsdBalanceChart';
 import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
 import { BalanceCardsComponent } from '@/modules/cedears/components/BalanceCardsComponent';
 import { TopGainerCardsComponent } from '@/modules/cedears/components/TopGainerCardsComponent';
+import { BalanceHistoryChart } from '../components/BalanceHistoryChart';
 
 const CEDEARS_DISTRIBUTION: DistributionEntry[] = [
   { name: 'AAPL', value: 18, color: '#60a5fa' },
@@ -39,9 +38,8 @@ export const InsightsPage = () => {
         <TopGainerCardsComponent />
       </div>
 
-      {/* Charts */}
-      <DailyArsBalanceChart />
-      <DailyUsdBalanceChart />
+      <BalanceHistoryChart currency="ARS" />
+      <BalanceHistoryChart currency="USD" />
 
       {/* Distribution row */}
       <div className="flex flex-col gap-6 xl:flex-row">
