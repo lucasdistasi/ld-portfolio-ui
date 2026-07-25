@@ -52,7 +52,13 @@ const CURRENCIES: { key: CedearsCurrency; label: string; prefix: string }[] = [
 
 export const CedearsDistributionChart = () => {
   const [currency, setCurrency] = useState<CedearsCurrency>('ARS');
-  const { data, isLoading, error } = useGetTopCedears(currency);
+  const { data: arsData, isLoading: arsLoading, isFetching: arsFetching, error: arsError } = useGetTopCedears('ARS');
+  const { data: usdData, isLoading: usdLoading, isFetching: usdFetching, error: usdError } = useGetTopCedears('USD');
+
+  const currentData = currency === 'ARS' ? arsData : usdData;
+  const isLoading = currency === 'ARS' ? arsLoading : usdLoading;
+  const isFetching = currency === 'ARS' ? arsFetching : usdFetching;
+  const error = currency === 'ARS' ? arsError : usdError;
 
   if (error) {
     return (
@@ -69,7 +75,7 @@ export const CedearsDistributionChart = () => {
     );
   }
 
-  if (isLoading) {
+  if (!currentData && isLoading) {
     return (
       <Card className="bg-card border-border text-card-foreground flex-1">
         <CardHeader className="pb-2">
@@ -93,7 +99,7 @@ export const CedearsDistributionChart = () => {
     );
   }
 
-  if (!data || data.length === 0) {
+  if (!currentData || currentData.length === 0) {
     return (
       <Card className="bg-card border-border text-card-foreground flex-1">
         <CardHeader className="pb-2">
@@ -108,8 +114,9 @@ export const CedearsDistributionChart = () => {
     );
   }
 
-  const enriched = enrichData(data);
-  const prefix = currency === 'ARS' ? 'ARS ' : '$';
+  const enriched = enrichData(currentData);
+  const prefix = '$';
+  const balanceColor = currency === 'ARS' ? 'text-blue-400' : 'text-emerald-400';
 
   const chartConfig = Object.fromEntries(enriched.map((e) => [e.ticker, { label: e.ticker, color: e.color }]));
 
@@ -127,7 +134,7 @@ export const CedearsDistributionChart = () => {
               variant={currency === c.key ? 'default' : 'ghost'}
               className={
                 currency === c.key
-                  ? 'bg-blue-600 text-white hover:bg-blue-700'
+                  ? `${c.key === 'ARS' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white`
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
               }
               onClick={() => setCurrency(c.key)}
@@ -137,7 +144,9 @@ export const CedearsDistributionChart = () => {
           ))}
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center">
+      <CardContent
+        className={`flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center ${isFetching && currentData ? 'opacity-60 transition-opacity duration-200' : ''}`}
+      >
         <ChartContainer config={chartConfig} className="h-72 w-72 shrink-0">
           <PieChart>
             <Pie
@@ -163,7 +172,7 @@ export const CedearsDistributionChart = () => {
                 <span className="text-foreground/80 w-20 truncate text-sm">{entry.ticker}</span>
                 <span className="text-foreground text-sm font-semibold">{entry.percentage.toFixed(2)}%</span>
               </div>
-              <p className="text-muted-foreground pl-6 text-xs">
+              <p className={`pl-6 text-xs ${balanceColor}`}>
                 {prefix}
                 {Number(entry.balance).toLocaleString('en-US', {
                   minimumFractionDigits: 2,
