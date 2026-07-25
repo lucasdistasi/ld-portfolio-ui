@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Card, CardContent } from '@/shared/shadcn/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
-import { Loader2 } from 'lucide-react';
+import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { AddBrokerDialog } from '../components/AddBrokerDialog';
 import { useGetBrokers } from '../hooks/useGetBrokers';
@@ -36,8 +36,9 @@ export const BrokersPage = () => {
       />
 
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
+        <div className="space-y-4">
+          <Skeleton className="h-8 w-32" />
+          <Skeleton className="h-48 w-full rounded-lg" />
         </div>
       ) : error ? (
         <ErrorCard {...getErrorProps(error)} />
