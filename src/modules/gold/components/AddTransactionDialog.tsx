@@ -16,7 +16,7 @@ interface Props {
   onAdd: (data: AddItemForm) => Promise<void>;
 }
 
-export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
+export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
   const [error, setError] = useState<ApiError | null>(null);
   const { data: suppliers, isLoading: suppliersLoading, error: suppliersError } = useGetSuppliers(open);
   const suppliersReady = !suppliersLoading && !suppliersError && suppliers && suppliers.length > 0;

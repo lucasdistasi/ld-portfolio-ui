@@ -9,7 +9,7 @@ import { getPageNumbers } from '@/shared/utils/getPageNumbers';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useGetGoldItems } from '../hooks/useGetGoldItems';
 import { usePostGoldItem } from '../hooks/usePostGoldItem';
-import { AddGoldTransactionDialog } from '../components/AddGoldTransactionDialog';
+import { AddTransactionDialog } from '../components/AddTransactionDialog.tsx';
 import { ItemTransactionsDialog } from '../components/ItemTransactionsDialog';
 import type { AurumResponse } from '../types/responses/aurumResponse';
 
@@ -41,7 +41,7 @@ export const ItemsPage = () => {
         </Button>
       </div>
 
-      <AddGoldTransactionDialog
+      <AddTransactionDialog
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         onAdd={async (data) => {
