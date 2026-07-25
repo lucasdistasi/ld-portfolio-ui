@@ -1,22 +1,9 @@
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { BalanceHistoryChart } from '@/modules/cedears/components/BalanceHistoryChart';
 import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
 import { BalanceCardsComponent } from '@/modules/cedears/components/BalanceCardsComponent';
 import { TopGainerCardsComponent } from '@/modules/cedears/components/TopGainerCardsComponent';
-import { BalanceHistoryChart } from '../components/BalanceHistoryChart';
-
-const CEDEARS_DISTRIBUTION: DistributionEntry[] = [
-  { name: 'AAPL', value: 18, color: '#60a5fa' },
-  { name: 'MSFT', value: 15, color: '#a78bfa' },
-  { name: 'AMZN', value: 12, color: '#f59e0b' },
-  { name: 'GOOGL', value: 10, color: '#34d399' },
-  { name: 'META', value: 9, color: '#fb923c' },
-  { name: 'TSLA', value: 8, color: '#f472b6' },
-  { name: 'NVDA', value: 7, color: '#38bdf8' },
-  { name: 'MELI', value: 6, color: '#fbbf24' },
-  { name: 'BABA', value: 5, color: '#e879f9' },
-  { name: 'BRK.B', value: 4, color: '#2dd4bf' },
-  { name: 'Others', value: 6, color: '#94a3b8' },
-];
+import { CedearsDistributionChart } from '@/modules/cedears/components/CedearsDistributionChart';
 
 const BROKERS_DISTRIBUTION: DistributionEntry[] = [
   { name: 'Balanz', value: 38, color: '#60a5fa' },
@@ -32,18 +19,14 @@ export const InsightsPage = () => {
   return (
     <div className="space-y-6">
       <h1 className="text-center text-4xl font-bold tracking-tight">CEDEARS Portfolio</h1>
-
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <BalanceCardsComponent />
         <TopGainerCardsComponent />
       </div>
-
       <BalanceHistoryChart currency="ARS" />
       <BalanceHistoryChart currency="USD" />
-
-      {/* Distribution row */}
       <div className="flex flex-col gap-6 xl:flex-row">
-        <DistributionChart title="CEDEARs Distribution" data={CEDEARS_DISTRIBUTION} />
+        <CedearsDistributionChart />
         <DistributionChart title="Brokers Distribution" data={BROKERS_DISTRIBUTION} />
       </div>
     </div>
