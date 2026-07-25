@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, useFieldArray, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, Plus, X } from 'lucide-react';
@@ -43,9 +43,14 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
 
   const { fields, append, remove } = useFieldArray({ control, name: 'taxes' });
 
+  useEffect(() => {
+    if (open) {
+      reset();
+    }
+  }, [open, reset]);
+
   const handleClose = () => {
     setError(null);
-    reset();
     onClose();
   };
 

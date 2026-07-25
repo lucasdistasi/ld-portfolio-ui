@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/shared/shadcn/components/ui/dialog';
@@ -43,9 +43,14 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
     },
   });
 
+  useEffect(() => {
+    if (open) {
+      reset();
+    }
+  }, [open, reset]);
+
   const handleClose = () => {
     setError(null);
-    reset();
     onClose();
   };
 
