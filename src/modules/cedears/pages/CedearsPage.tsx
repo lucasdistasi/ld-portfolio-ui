@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
@@ -11,6 +12,7 @@ import { useGetCedearsInsights } from '@/modules/cedears/hooks/useGetCedearsInsi
 import { usePostTransaction } from '@/modules/cedears/hooks/usePostTransaction';
 import { AddTransactionDialog } from '@/modules/cedears/components/AddTransactionDialog';
 import type { TransactionForm } from '@/modules/cedears/schemas/transaction.schema';
+import type { CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
 
 const formatPrice = (val: string, locale: string) =>
   val ? `$${Number(val).toLocaleString(locale, { minimumFractionDigits: 2 })}` : '-';
@@ -27,9 +29,10 @@ const CedearsPage = () => {
   useDocumentTitle('CEDEARs');
 
   const [search, setSearch] = useState('');
+  const [currency, setCurrency] = useState<CedearsCurrency>('ARS');
   const [dialogOpen, setDialogOpen] = useState(false);
   const { mutateAsync } = usePostTransaction();
-  const { data, isLoading, error } = useGetCedearsInsights();
+  const { data, isLoading, isFetching, error } = useGetCedearsInsights(currency);
 
   if (isLoading) {
     return (
@@ -40,7 +43,7 @@ const CedearsPage = () => {
     );
   }
 
-  if (error) {
+  if (error && !data) {
     return (
       <>
         <div className="mb-6 flex items-center justify-between">
@@ -97,9 +100,23 @@ const CedearsPage = () => {
                 className="bg-card border-border w-48"
               />
             </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-muted-foreground text-xs">Currency</span>
+              <Select value={currency} onValueChange={(v) => setCurrency(v as CedearsCurrency)}>
+                <SelectTrigger className="bg-card border-border w-24">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ARS">ARS</SelectItem>
+                  <SelectItem value="USD">USD</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
-          <div className="border-border bg-card overflow-hidden rounded-lg border">
+          <div
+            className={`border-border bg-card overflow-hidden rounded-lg border ${isFetching && data ? 'opacity-60 transition-opacity duration-200' : ''}`}
+          >
             <Table>
               <TableHeader>
                 <TableRow className="border-border hover:bg-transparent">
@@ -107,29 +124,29 @@ const CedearsPage = () => {
                   <TableHead className="text-muted-foreground pl-6">Ticker</TableHead>
                   <TableHead className="text-muted-foreground text-center">% Alloc</TableHead>
                   <TableHead className="text-muted-foreground text-center">Qty</TableHead>
-                  <TableHead className="bg-blue-500/10 text-center">
-                    <span className="font-semibold text-blue-400">ARS</span>{' '}
-                    <span className="text-muted-foreground">Price</span>
-                  </TableHead>
-                  <TableHead className="bg-emerald-500/10 text-center">
-                    <span className="font-semibold text-emerald-400">USD</span>{' '}
-                    <span className="text-muted-foreground">Price</span>
-                  </TableHead>
-                  <TableHead className="bg-blue-500/10 text-center">
-                    <span className="font-semibold text-blue-400">ARS</span>{' '}
-                    <span className="text-muted-foreground">24h</span>
-                  </TableHead>
-                  <TableHead className="bg-emerald-500/10 text-center">
-                    <span className="font-semibold text-emerald-400">USD</span>{' '}
-                    <span className="text-muted-foreground">24h</span>
-                  </TableHead>
-                  <TableHead className="bg-blue-500/10 text-center">
+                  <TableHead className="bg-blue-500/5 text-center">
                     <span className="font-semibold text-blue-400">ARS</span>{' '}
                     <span className="text-muted-foreground">Balance</span>
                   </TableHead>
-                  <TableHead className="bg-emerald-500/10 text-center">
+                  <TableHead className="bg-emerald-500/5 text-center">
                     <span className="font-semibold text-emerald-400">USD</span>{' '}
                     <span className="text-muted-foreground">Balance</span>
+                  </TableHead>
+                  <TableHead className="bg-blue-500/5 text-center">
+                    <span className="font-semibold text-blue-400">ARS</span>{' '}
+                    <span className="text-muted-foreground">Price</span>
+                  </TableHead>
+                  <TableHead className="bg-emerald-500/5 text-center">
+                    <span className="font-semibold text-emerald-400">USD</span>{' '}
+                    <span className="text-muted-foreground">Price</span>
+                  </TableHead>
+                  <TableHead className="bg-blue-500/5 text-center">
+                    <span className="font-semibold text-blue-400">ARS</span>{' '}
+                    <span className="text-muted-foreground">24h</span>
+                  </TableHead>
+                  <TableHead className="bg-emerald-500/5 text-center">
+                    <span className="font-semibold text-emerald-400">USD</span>{' '}
+                    <span className="text-muted-foreground">24h</span>
                   </TableHead>
                   <TableHead className="text-muted-foreground text-center">Ratio</TableHead>
                   <TableHead className="text-muted-foreground pr-6 text-center" />
@@ -159,6 +176,12 @@ const CedearsPage = () => {
                           {cedear.percentage.toFixed(1)}%
                         </TableCell>
                         <TableCell className="text-muted-foreground text-center">{cedear.quantity}</TableCell>
+                        <TableCell className="bg-blue-500/5 text-center font-semibold">
+                          {formatBalance(arsBalance, 'es-AR')}
+                        </TableCell>
+                        <TableCell className="bg-emerald-500/5 text-center font-semibold">
+                          {formatBalance(usdBalance, 'en-US')}
+                        </TableCell>
                         <TableCell className="bg-blue-500/5 text-center">{formatPrice(arsPrice, 'es-AR')}</TableCell>
                         <TableCell className="bg-emerald-500/5 text-center">{formatPrice(usdPrice, 'en-US')}</TableCell>
                         <TableCell className={`text-center font-medium ${changeColor(arsChange)} bg-blue-500/5`}>
@@ -168,12 +191,6 @@ const CedearsPage = () => {
                         <TableCell className={`text-center font-medium ${changeColor(usdChange)} bg-emerald-500/5`}>
                           {changeSign(usdChange)}
                           {usdChange.toFixed(2)}%
-                        </TableCell>
-                        <TableCell className="bg-blue-500/5 text-center font-semibold">
-                          {formatBalance(arsBalance, 'es-AR')}
-                        </TableCell>
-                        <TableCell className="bg-emerald-500/5 text-center font-semibold">
-                          {formatBalance(usdBalance, 'en-US')}
                         </TableCell>
                         <TableCell className="text-muted-foreground text-center">
                           {cedear.ratio != null ? `${cedear.ratio}:1` : '-'}
