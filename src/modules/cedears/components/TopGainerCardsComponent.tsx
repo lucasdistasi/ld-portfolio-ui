@@ -103,9 +103,9 @@ export const TopGainerCardsComponent = () => {
             Top Gainer 24h (ARS)
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="flex flex-1 flex-col justify-center space-y-3">
           <div>
-            <p className="leading-tight font-semibold">{arsGainer?.ticker ?? '-'}</p>
+            <p className="text-2xl font-semibold">{arsGainer?.ticker ?? '-'}</p>
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
@@ -117,7 +117,9 @@ export const TopGainerCardsComponent = () => {
             <div>
               <p className="text-muted-foreground text-xs">Net 24h</p>
               {arsGainer ? (
-                <TrendBadge value={Number(arsGainer.netLastDayChange)} prefix="ARS " />
+                <p className="text-sm font-medium">
+                  <TrendBadge value={Number(arsGainer.netLastDayChange)} prefix="$" />
+                </p>
               ) : (
                 <p className="text-muted-foreground text-sm font-medium">-</p>
               )}
@@ -125,7 +127,9 @@ export const TopGainerCardsComponent = () => {
             <div>
               <p className="text-muted-foreground text-xs">% 24h</p>
               {arsGainer ? (
-                <TrendBadge value={Number(arsGainer.percentageLastDayChange)} suffix="%" />
+                <p className="text-sm font-medium">
+                  <TrendBadge value={Number(arsGainer.percentageLastDayChange)} suffix="%" />
+                </p>
               ) : (
                 <p className="text-muted-foreground text-sm font-medium">-</p>
               )}
@@ -139,9 +143,9 @@ export const TopGainerCardsComponent = () => {
             Top Gainer 24h (USD)
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-3">
+        <CardContent className="flex flex-1 flex-col justify-center space-y-3">
           <div>
-            <p className="leading-tight font-semibold">{usdGainer?.ticker ?? '-'}</p>
+            <p className="text-2xl font-semibold">{usdGainer?.ticker ?? '-'}</p>
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
@@ -159,7 +163,9 @@ export const TopGainerCardsComponent = () => {
             <div>
               <p className="text-muted-foreground text-xs">Net 24h</p>
               {usdGainer ? (
-                <TrendBadge value={Number(usdGainer.netLastDayChange)} prefix="$" />
+                <p className="text-sm font-medium">
+                  <TrendBadge value={Number(usdGainer.netLastDayChange)} prefix="$" />
+                </p>
               ) : (
                 <p className="text-muted-foreground text-sm font-medium">-</p>
               )}
@@ -167,7 +173,9 @@ export const TopGainerCardsComponent = () => {
             <div>
               <p className="text-muted-foreground text-xs">% 24h</p>
               {usdGainer ? (
-                <TrendBadge value={Number(usdGainer.percentageLastDayChange)} suffix="%" />
+                <p className="text-sm font-medium">
+                  <TrendBadge value={Number(usdGainer.percentageLastDayChange)} suffix="%" />
+                </p>
               ) : (
                 <p className="text-muted-foreground text-sm font-medium">-</p>
               )}
