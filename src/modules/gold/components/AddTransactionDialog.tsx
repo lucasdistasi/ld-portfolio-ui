@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/shared/shadcn/components/ui/dialog';
@@ -16,7 +16,7 @@ interface Props {
   onAdd: (data: AddItemForm) => Promise<void>;
 }
 
-export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
+export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
   const [error, setError] = useState<ApiError | null>(null);
   const { data: suppliers, isLoading: suppliersLoading, error: suppliersError } = useGetSuppliers(open);
   const suppliersReady = !suppliersLoading && !suppliersError && suppliers && suppliers.length > 0;
@@ -35,7 +35,7 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
       arsPrice: '',
       usdPrice: '',
       currency: undefined,
-      transactionType: undefined,
+      transactionType: 'BUY',
       date: '',
       description: '',
       type: undefined,
@@ -43,9 +43,14 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
     },
   });
 
+  useEffect(() => {
+    if (open) {
+      reset();
+    }
+  }, [open, reset]);
+
   const handleClose = () => {
     setError(null);
-    reset();
     onClose();
   };
 
@@ -212,28 +217,8 @@ export function AddGoldTransactionDialog({ open, onClose, onAdd }: Props) {
 
               <div className="flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">Transaction type</p>
-                <Controller
-                  name="transactionType"
-                  control={control}
-                  render={({ field }) => (
-                    <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                      <SelectTrigger
-                        className={`bg-background border-border w-full ${
-                          errors.transactionType ? 'border-red-500 focus-visible:ring-red-500' : ''
-                        }`}
-                      >
-                        <SelectValue placeholder="Select" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="BUY">BUY</SelectItem>
-                        <SelectItem value="SELL">SELL</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-                {errors.transactionType && (
-                  <p className="mt-1 text-xs text-red-400">{errors.transactionType.message}</p>
-                )}
+                <Input value="BUY" readOnly className="bg-background border-border cursor-default" />
+                <input type="hidden" {...register('transactionType')} />
               </div>
 
               <div className="flex flex-col gap-1">

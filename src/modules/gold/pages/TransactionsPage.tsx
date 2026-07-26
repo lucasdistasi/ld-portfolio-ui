@@ -14,7 +14,7 @@ import type { GoldTransactionResponse } from '@/modules/transactions/types/respo
 import { useQueryClient } from '@tanstack/react-query';
 import { usePostGoldItem } from '../hooks/usePostGoldItem';
 import type { PageResponse } from '@/shared/types/pageResponse';
-import { AddGoldTransactionDialog } from '../components/AddGoldTransactionDialog';
+import { AddTransactionDialog } from '../components/AddTransactionDialog.tsx';
 import { ItemDetailDialog } from '../components/ItemDetailDialog';
 
 type SortField = 'date' | 'arsPrice' | 'usdPrice';
@@ -123,7 +123,7 @@ export const TransactionsPage = () => {
         </Button>
       </div>
 
-      <AddGoldTransactionDialog
+      <AddTransactionDialog
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         onAdd={async (data) => {

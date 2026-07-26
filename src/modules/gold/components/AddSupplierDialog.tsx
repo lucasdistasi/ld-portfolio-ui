@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { AlertTriangle } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/shared/shadcn/components/ui/dialog';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
@@ -51,7 +52,17 @@ export function AddSupplierDialog({ open, onClose, onAdd }: Props) {
           <DialogTitle>Add Supplier</DialogTitle>
         </DialogHeader>
 
-        {error?.problem && <DialogError problem={error.problem} />}
+        {error &&
+          (error.problem ? (
+            <DialogError problem={error.problem} />
+          ) : (
+            <div className="mx-6 mt-6 mb-2 rounded-md border border-red-500/30 bg-red-500/5 p-3">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                <p className="text-sm text-red-400">{error.message}</p>
+              </div>
+            </div>
+          ))}
 
         <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
           <div className="px-6 py-4">

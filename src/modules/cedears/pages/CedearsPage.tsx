@@ -12,6 +12,17 @@ import { usePostTransaction } from '@/modules/cedears/hooks/usePostTransaction';
 import { AddTransactionDialog } from '@/modules/cedears/components/AddTransactionDialog';
 import type { TransactionForm } from '@/modules/cedears/schemas/transaction.schema';
 
+const formatPrice = (val: string, locale: string) =>
+  val ? `$${Number(val).toLocaleString(locale, { minimumFractionDigits: 2 })}` : '-';
+
+const formatBalance = (val: string, locale: string) =>
+  val ? `$${Number(val).toLocaleString(locale, { minimumFractionDigits: 2 })}` : '-';
+
+const changeColor = (val: number) =>
+  val > 0 ? 'text-emerald-400' : val < 0 ? 'text-red-400' : 'text-muted-foreground';
+
+const changeSign = (val: number) => (val > 0 ? '+' : '');
+
 const CedearsPage = () => {
   useDocumentTitle('CEDEARs');
 
@@ -92,6 +103,7 @@ const CedearsPage = () => {
             <Table>
               <TableHeader>
                 <TableRow className="border-border hover:bg-transparent">
+                  <TableHead className="text-muted-foreground w-8 pl-6 text-center">#</TableHead>
                   <TableHead className="text-muted-foreground pl-6">Ticker</TableHead>
                   <TableHead className="text-muted-foreground text-center">% Alloc</TableHead>
                   <TableHead className="text-muted-foreground text-center">Qty</TableHead>
@@ -126,62 +138,46 @@ const CedearsPage = () => {
               <TableBody>
                 {filtered.length === 0 ? (
                   <TableRow className="border-border hover:bg-transparent">
-                    <TableCell colSpan={11} className="text-muted-foreground py-12 text-center">
+                    <TableCell colSpan={12} className="text-muted-foreground py-12 text-center">
                       No cedears match your search
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filtered.map((cedear) => {
-                    const arsPrice = Number(cedear.currentPrice.ars);
-                    const usdPrice = Number(cedear.currentPrice.usd);
-                    const arsBalance = Number(cedear.balance.ars);
-                    const usdBalance = Number(cedear.balance.usd);
+                  filtered.map((cedear, index) => {
+                    const arsPrice = cedear.currentPrice.ars;
+                    const usdPrice = cedear.currentPrice.usd;
+                    const arsBalance = cedear.balance.ars;
+                    const usdBalance = cedear.balance.usd;
                     const arsChange = cedear.lastDayPercentageChange.ars;
                     const usdChange = cedear.lastDayPercentageChange.usd;
+
                     return (
                       <TableRow key={cedear.ticker} className="border-border hover:bg-accent/50">
+                        <TableCell className="text-muted-foreground pl-6 text-center text-xs">{index + 1}</TableCell>
                         <TableCell className="pl-6 font-medium">{cedear.ticker}</TableCell>
                         <TableCell className="text-muted-foreground text-center">
                           {cedear.percentage.toFixed(1)}%
                         </TableCell>
                         <TableCell className="text-muted-foreground text-center">{cedear.quantity}</TableCell>
-                        <TableCell className="bg-blue-500/5 text-center">
-                          $
-                          {arsPrice.toLocaleString('es-AR', {
-                            minimumFractionDigits: 2,
-                          })}
-                        </TableCell>
-                        <TableCell className="bg-emerald-500/5 text-center">
-                          $
-                          {usdPrice.toLocaleString('en-US', {
-                            minimumFractionDigits: 2,
-                          })}
-                        </TableCell>
-                        <TableCell
-                          className={`text-center font-medium ${arsChange >= 0 ? 'text-emerald-400' : 'text-red-400'} bg-blue-500/5`}
-                        >
-                          {arsChange >= 0 ? '+' : ''}
+                        <TableCell className="bg-blue-500/5 text-center">{formatPrice(arsPrice, 'es-AR')}</TableCell>
+                        <TableCell className="bg-emerald-500/5 text-center">{formatPrice(usdPrice, 'en-US')}</TableCell>
+                        <TableCell className={`text-center font-medium ${changeColor(arsChange)} bg-blue-500/5`}>
+                          {changeSign(arsChange)}
                           {arsChange.toFixed(2)}%
                         </TableCell>
-                        <TableCell
-                          className={`text-center font-medium ${usdChange >= 0 ? 'text-emerald-400' : 'text-red-400'} bg-emerald-500/5`}
-                        >
-                          {usdChange >= 0 ? '+' : ''}
+                        <TableCell className={`text-center font-medium ${changeColor(usdChange)} bg-emerald-500/5`}>
+                          {changeSign(usdChange)}
                           {usdChange.toFixed(2)}%
                         </TableCell>
                         <TableCell className="bg-blue-500/5 text-center font-semibold">
-                          $
-                          {arsBalance.toLocaleString('es-AR', {
-                            minimumFractionDigits: 2,
-                          })}
+                          {formatBalance(arsBalance, 'es-AR')}
                         </TableCell>
                         <TableCell className="bg-emerald-500/5 text-center font-semibold">
-                          $
-                          {usdBalance.toLocaleString('en-US', {
-                            minimumFractionDigits: 2,
-                          })}
+                          {formatBalance(usdBalance, 'en-US')}
                         </TableCell>
-                        <TableCell className="text-muted-foreground text-center">{cedear.ratio}:1</TableCell>
+                        <TableCell className="text-muted-foreground text-center">
+                          {cedear.ratio != null ? `${cedear.ratio}:1` : '-'}
+                        </TableCell>
                         <TableCell className="pr-6 text-center">
                           <Link to={`/cedears/${cedear.ticker}`}>
                             <Button
