@@ -95,7 +95,7 @@ export const BalanceCardsComponent = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-muted-foreground text-xs">Net 24h</p>
-              <TrendBadge value={arsMoneyChange} prefix="ARS " />
+              <TrendBadge value={arsMoneyChange} prefix="$" />
             </div>
             <div className="text-right">
               <p className="text-muted-foreground text-xs">% 24h</p>

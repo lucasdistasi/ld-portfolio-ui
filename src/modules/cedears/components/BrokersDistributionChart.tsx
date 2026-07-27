@@ -36,6 +36,7 @@ function BrokersTooltip({ active, payload }: BrokersTooltipProps) {
       <p className="text-muted-foreground text-xs">{item.name}</p>
       <p className="text-foreground text-sm font-semibold">{item.value.toFixed(2)}%</p>
       <p className="text-muted-foreground text-xs">
+        ${''}
         {Number(item.payload.balance).toLocaleString('en-US', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
@@ -152,7 +153,7 @@ export const BrokersDistributionChart = () => {
         </div>
       </CardHeader>
       <CardContent
-        className={`flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center ${isFetching && currentData ? 'opacity-60 transition-opacity duration-200' : ''}`}
+        className={`flex flex-1 flex-col items-center justify-center gap-4 px-6 py-4 min-[500px]:flex-row ${isFetching && currentData ? 'opacity-60 transition-opacity duration-200' : ''}`}
       >
         <ChartContainer config={chartConfig} className="h-72 w-72 shrink-0">
           <PieChart>
