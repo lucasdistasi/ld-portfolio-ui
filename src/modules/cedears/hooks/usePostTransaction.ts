@@ -12,6 +12,7 @@ export function usePostTransaction() {
       void queryClient.invalidateQueries({ queryKey: ['getTopCedears'] });
       void queryClient.invalidateQueries({ queryKey: ['getTopGainer'] });
       void queryClient.invalidateQueries({ queryKey: ['getBalanceHistory'] });
+      void queryClient.invalidateQueries({ queryKey: ['getCedearTransactions'] });
     },
   });
 }
