@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
+import { AlertTriangle } from 'lucide-react';
 import { DialogError } from '@/shared/components/DialogError';
 import { ApiError } from '@/shared/errors/ApiError';
 import { useGetSuppliers } from '../hooks/useGetSuppliers';
@@ -72,7 +73,16 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
           <DialogTitle>Add Gold Transaction</DialogTitle>
         </DialogHeader>
 
-        {error?.problem && <DialogError problem={error.problem} />}
+        {error?.problem ? (
+          <DialogError problem={error.problem} />
+        ) : error ? (
+          <div className="mx-6 mt-6 mb-2 rounded-md border border-red-500/30 bg-red-500/5 p-3">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+              <p className="text-sm text-red-400">{error.message}</p>
+            </div>
+          </div>
+        ) : null}
 
         <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
           <div className="flex flex-col gap-y-4 px-6 py-4">
