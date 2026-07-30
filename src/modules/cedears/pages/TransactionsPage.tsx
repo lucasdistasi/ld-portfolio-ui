@@ -4,11 +4,10 @@ import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { Checkbox } from '@/shared/shadcn/components/ui/checkbox';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
-import { getPageNumbers } from '@/shared/utils/getPageNumbers';
+import { DataTablePagination } from '@/shared/components/DataTablePagination';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useGetCedearTransactions } from '@/modules/transactions/hooks/useGetCedearTransactions';
 import { usePostTransaction } from '@/modules/cedears/hooks/usePostTransaction';
@@ -18,8 +17,6 @@ import { useQueryClient } from '@tanstack/react-query';
 
 type SortField = CedearSortBy;
 type SortDir = 'asc' | 'desc';
-
-const PAGE_SIZE_OPTIONS = [10, 15, 20];
 
 function fmtCurrency(value: string | null | undefined) {
   if (value == null) return '—';
@@ -415,95 +412,15 @@ export const TransactionsPage = () => {
           </Table>
 
           {data && (
-            <div className="border-border flex items-center justify-between border-t px-6 py-3">
-              <div className="flex items-center gap-4">
-                <p className="text-muted-foreground text-sm">
-                  Showing {transactions.length} of {data.totalElements} results
-                </p>
-                <Select value={String(pageSize)} onValueChange={handlePageSizeChange}>
-                  <SelectTrigger className="h-8 w-20">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PAGE_SIZE_OPTIONS.map((size) => (
-                      <SelectItem key={size} value={String(size)}>
-                        {size}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex items-center gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="text-muted-foreground h-8 w-8 p-0"
-                  disabled={appliedFilters.page === 0}
-                  onClick={() => setAppliedFilters((prev) => ({ ...prev, page: Math.max(0, (prev.page ?? 0) - 10) }))}
-                >
-                  <ChevronsLeft className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="text-muted-foreground h-8 w-8 p-0"
-                  disabled={appliedFilters.page === 0}
-                  onClick={() => setAppliedFilters((prev) => ({ ...prev, page: (prev.page ?? 0) - 1 }))}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-
-                {getPageNumbers(data.page, data.totalPages).map((entry) => {
-                  if (entry.type === 'ellipsis') {
-                    return (
-                      <span key={`ellipsis-${entry.position}`} className="text-muted-foreground px-1 text-sm">
-                        ...
-                      </span>
-                    );
-                  }
-                  const pageNum = entry.number;
-                  return (
-                    <Button
-                      key={pageNum}
-                      size="sm"
-                      variant={pageNum === appliedFilters.page ? 'default' : 'ghost'}
-                      className={`h-8 min-w-8 p-0 ${
-                        pageNum === appliedFilters.page
-                          ? 'bg-blue-600 text-white hover:bg-blue-700'
-                          : 'text-muted-foreground hover:text-foreground hover:bg-accent'
-                      }`}
-                      onClick={() => setAppliedFilters((prev) => ({ ...prev, page: pageNum }))}
-                    >
-                      {pageNum + 1}
-                    </Button>
-                  );
-                })}
-
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="text-muted-foreground h-8 w-8 p-0"
-                  disabled={!data?.hasNextPage}
-                  onClick={() => setAppliedFilters((prev) => ({ ...prev, page: (prev.page ?? 0) + 1 }))}
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="text-muted-foreground h-8 w-8 p-0"
-                  disabled={!data?.hasNextPage}
-                  onClick={() =>
-                    setAppliedFilters((prev) => ({
-                      ...prev,
-                      page: Math.min(data.totalPages - 1, (prev.page ?? 0) + 10),
-                    }))
-                  }
-                >
-                  <ChevronsRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
+            <DataTablePagination
+              page={appliedFilters.page ?? 0}
+              totalPages={data.totalPages}
+              totalElements={data.totalElements}
+              pageSize={pageSize}
+              currentCount={transactions.length}
+              onPageChange={(page) => setAppliedFilters((prev) => ({ ...prev, page }))}
+              onPageSizeChange={handlePageSizeChange}
+            />
           )}
         </div>
       )}
