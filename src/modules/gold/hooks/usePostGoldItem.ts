@@ -6,12 +6,19 @@ export function usePostGoldItem() {
 
   return useMutation({
     mutationFn: postGoldItem,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['getGoldItems'] });
-      void queryClient.invalidateQueries({ queryKey: ['getBalanceByType'] });
-      void queryClient.invalidateQueries({ queryKey: ['getTotalBalance'] });
-      void queryClient.invalidateQueries({ queryKey: ['getBalanceHistory'] });
-      void queryClient.invalidateQueries({ queryKey: ['getTroyOuncePrice'] });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['getGoldItems'] }),
+        queryClient.invalidateQueries({ queryKey: ['getBalanceByType'] }),
+        queryClient.invalidateQueries({ queryKey: ['getTotalBalance'] }),
+        queryClient.invalidateQueries({ queryKey: ['getBalanceHistory'] }),
+        queryClient.invalidateQueries({ queryKey: ['getTroyOuncePrice'] }),
+        queryClient.invalidateQueries({ queryKey: ['getTotalBalancesSummary'] }),
+        queryClient.invalidateQueries({ queryKey: ['getPortfolioAllocation'] }),
+        queryClient.invalidateQueries({ queryKey: ['getTopAssetsByBalance'] }),
+        queryClient.invalidateQueries({ queryKey: ['getDatesBalance'] }),
+        queryClient.invalidateQueries({ queryKey: ['getLatestTransactions'] }),
+      ]);
       setTimeout(() => {
         void queryClient.invalidateQueries({ queryKey: ['getGoldTransactions'] });
       }, 3000);
