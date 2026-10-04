@@ -1,21 +1,14 @@
 import { z } from 'zod';
-
-const numberString = (integer: number, label: string) =>
-  z
-    .string()
-    .regex(
-      new RegExp(`^\\d{1,${integer}}(\\.\\d{1,2})?$`),
-      `${label} must be positive with at most ${integer} digits and 2 decimals`,
-    );
+import { positiveDecimal } from '@/shared/schemas/positiveDecimal.ts';
 
 export const addItemSchema = z.object({
-  grams: numberString(8, 'Grams'),
+  grams: positiveDecimal(8, 'Grams'),
   karat: z
     .number('Karat is required')
     .int()
     .refine((v) => v === 22 || v === 24, { message: 'Karat must be 22 or 24' }),
-  arsPrice: numberString(14, 'ARS price'),
-  usdPrice: numberString(14, 'USD price'),
+  arsPrice: positiveDecimal(14, 'ARS price'),
+  usdPrice: positiveDecimal(14, 'USD price'),
   currency: z.enum(['ARS', 'USD'], { message: 'Currency is required' }),
   transactionType: z.enum(['BUY', 'SELL'], { message: 'Type is required' }),
   date: z.string().min(1, 'Date is required'),
