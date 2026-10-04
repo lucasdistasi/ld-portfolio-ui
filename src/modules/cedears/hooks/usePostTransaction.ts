@@ -6,13 +6,20 @@ export function usePostTransaction() {
 
   return useMutation({
     mutationFn: postTransaction,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['getCedearsInsights'] });
-      void queryClient.invalidateQueries({ queryKey: ['getBalanceSummary'] });
-      void queryClient.invalidateQueries({ queryKey: ['getTopCedears'] });
-      void queryClient.invalidateQueries({ queryKey: ['getTopGainer'] });
-      void queryClient.invalidateQueries({ queryKey: ['getBalanceHistory'] });
-      void queryClient.invalidateQueries({ queryKey: ['getCedearTransactions'] });
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['getCedearsInsights'] }),
+        queryClient.invalidateQueries({ queryKey: ['getBalanceSummary'] }),
+        queryClient.invalidateQueries({ queryKey: ['getTopCedears'] }),
+        queryClient.invalidateQueries({ queryKey: ['getTopGainer'] }),
+        queryClient.invalidateQueries({ queryKey: ['getBalanceHistory'] }),
+        queryClient.invalidateQueries({ queryKey: ['getCedearTransactions'] }),
+        queryClient.invalidateQueries({ queryKey: ['getTotalBalancesSummary'] }),
+        queryClient.invalidateQueries({ queryKey: ['getPortfolioAllocation'] }),
+        queryClient.invalidateQueries({ queryKey: ['getTopAssetsByBalance'] }),
+        queryClient.invalidateQueries({ queryKey: ['getDatesBalance'] }),
+        queryClient.invalidateQueries({ queryKey: ['getLatestTransactions'] }),
+      ]);
     },
   });
 }
