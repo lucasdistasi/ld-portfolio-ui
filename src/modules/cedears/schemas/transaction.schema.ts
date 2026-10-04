@@ -1,16 +1,7 @@
 import { z } from 'zod';
+import { positiveDecimal, positiveInteger } from '@/shared/schemas/positiveDecimal.ts';
 
 const tickerPattern = /^[A-Za-z0-9.-]+$/;
-
-const positiveDecimal = (integer: number, label: string) =>
-  z
-    .string()
-    .regex(
-      new RegExp(`^\\d{1,${integer}}(\\.\\d{1,2})?$`),
-      `${label} must be positive with at most ${integer} digits and 2 decimals`,
-    );
-
-const positiveInteger = z.string().regex(/^\d+$/, 'Quantity must be a positive whole number');
 
 export const taxEntrySchema = z.object({
   name: z.string().min(1, 'Tax name is required'),
@@ -23,7 +14,7 @@ export const transactionSchema = z.object({
     .min(1, 'Ticker is required')
     .max(12, 'Ticker must be at most 12 characters')
     .regex(tickerPattern, 'Ticker must contain only letters, numbers, dots or dashes'),
-  quantity: positiveInteger,
+  quantity: positiveInteger('Quantity'),
   type: z.enum(['BUY', 'SELL'], { message: 'Transaction type is required' }),
   subtotal: positiveDecimal(12, 'Subtotal'),
   taxes: z.array(taxEntrySchema).optional(),
