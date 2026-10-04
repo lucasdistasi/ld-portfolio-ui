@@ -3,6 +3,67 @@
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/inter';
 
+/* ── Stock Ticker ── */
+
+@keyframes stock-ticker-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.stock-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: stock-ticker-scroll 35s linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.group:hover .stock-ticker-track {
+  animation-play-state: paused;
+}
+
+.stock-ticker-half {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2rem;
+  padding-right: 2rem;
+}
+
+.stock-ticker-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 11rem;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  padding-right: 2rem;
+}
+
+.stock-ticker-symbol {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+
+.stock-ticker-price {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--muted-foreground);
+}
+
+.stock-ticker-change {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+/* ── Global ── */
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
