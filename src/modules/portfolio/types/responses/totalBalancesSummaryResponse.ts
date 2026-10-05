@@ -11,7 +11,7 @@ interface TotalBalancesData {
 }
 
 interface AssetBalance {
-  balance: number;
-  netChange24h: number;
+  balance: string;
+  netChange24h: string;
   percentChange24h: number;
 }
