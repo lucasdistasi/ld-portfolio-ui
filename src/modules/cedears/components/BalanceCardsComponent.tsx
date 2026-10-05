@@ -66,12 +66,12 @@ export const BalanceCardsComponent = () => {
     );
   }
 
-  const arsBalance = data?.totalBalance.ars ?? '0';
-  const usdBalance = data?.totalBalance.usd ?? '0';
-  const arsMoneyChange = Number(data?.lastDayMoneyChange.ars ?? 0);
-  const usdMoneyChange = Number(data?.lastDayMoneyChange.usd ?? 0);
-  const arsPercentageChange = data?.lastDayChange.ars ?? 0;
-  const usdPercentageChange = data?.lastDayChange.usd ?? 0;
+  const arsBalance = data?.balance.ars ?? '0';
+  const usdBalance = data?.balance.usd ?? '0';
+  const arsMoneyChange = Number(data?.netChange24h.ars ?? 0);
+  const usdMoneyChange = Number(data?.netChange24h.usd ?? 0);
+  const arsPercentageChange = data?.percentChange24h.ars ?? 0;
+  const usdPercentageChange = data?.percentChange24h.usd ?? 0;
 
   return (
     <>
