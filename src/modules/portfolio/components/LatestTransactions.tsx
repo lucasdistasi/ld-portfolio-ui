@@ -53,21 +53,21 @@ export function LatestTransactions() {
         <CardTitle className="text-foreground text-base font-semibold">Latest Transactions</CardTitle>
       </CardHeader>
       <CardContent className="p-0">
-        <Table className="[&_td:first-child]:pl-6 [&_td:last-child]:pr-6 [&_th:first-child]:pl-6 [&_th:last-child]:pr-6">
-          <TableHeader>
-            <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="text-muted-foreground">Date</TableHead>
-              <TableHead className="text-muted-foreground">Asset</TableHead>
-              <TableHead className="text-muted-foreground">Category</TableHead>
-              <TableHead className="text-muted-foreground">Type</TableHead>
-              <TableHead className="text-muted-foreground text-right">Quantity</TableHead>
-              <TableHead className="text-muted-foreground text-right">Price</TableHead>
-              <TableHead className="text-muted-foreground text-right">Total</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading &&
-              Array.from({ length: 6 }).map((_, i) => (
+        {isLoading ? (
+          <Table className="[&_td:first-child]:pl-6 [&_td:last-child]:pr-6 [&_th:first-child]:pl-6 [&_th:last-child]:pr-6">
+            <TableHeader>
+              <TableRow className="border-border hover:bg-transparent">
+                <TableHead className="text-muted-foreground">Date</TableHead>
+                <TableHead className="text-muted-foreground">Asset</TableHead>
+                <TableHead className="text-muted-foreground">Category</TableHead>
+                <TableHead className="text-muted-foreground">Type</TableHead>
+                <TableHead className="text-muted-foreground text-right">Quantity</TableHead>
+                <TableHead className="text-muted-foreground text-right">Price</TableHead>
+                <TableHead className="text-muted-foreground text-right">Total</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {Array.from({ length: 6 }).map((_, i) => (
                 // eslint-disable-next-line react-x/no-array-index-key
                 <TableRow key={`skeleton-${i}`} className="border-border">
                   <TableCell className="text-muted-foreground text-sm">
@@ -93,18 +93,27 @@ export function LatestTransactions() {
                   </TableCell>
                 </TableRow>
               ))}
-
-            {!isLoading && latestTransactions.length === 0 && (
-              <TableRow className="border-border">
-                <TableCell colSpan={7} className="text-muted-foreground py-6 text-center">
-                  No transactions found
-                </TableCell>
+            </TableBody>
+          </Table>
+        ) : latestTransactions.length === 0 ? (
+          <div className="flex h-40 items-center justify-center">
+            <p className="text-muted-foreground text-sm">No transactions found</p>
+          </div>
+        ) : (
+          <Table className="[&_td:first-child]:pl-6 [&_td:last-child]:pr-6 [&_th:first-child]:pl-6 [&_th:last-child]:pr-6">
+            <TableHeader>
+              <TableRow className="border-border hover:bg-transparent">
+                <TableHead className="text-muted-foreground">Date</TableHead>
+                <TableHead className="text-muted-foreground">Asset</TableHead>
+                <TableHead className="text-muted-foreground">Category</TableHead>
+                <TableHead className="text-muted-foreground">Type</TableHead>
+                <TableHead className="text-muted-foreground text-right">Quantity</TableHead>
+                <TableHead className="text-muted-foreground text-right">Price</TableHead>
+                <TableHead className="text-muted-foreground text-right">Total</TableHead>
               </TableRow>
-            )}
-
-            {!isLoading &&
-              latestTransactions.length > 0 &&
-              latestTransactions.map((transaction) => (
+            </TableHeader>
+            <TableBody>
+              {latestTransactions.map((transaction) => (
                 <TableRow
                   key={`${transaction.date}-${transaction.asset}-${transaction.transactionType}`}
                   className="border-border hover:bg-accent/50"
@@ -142,8 +151,9 @@ export function LatestTransactions() {
                   </TableCell>
                 </TableRow>
               ))}
-          </TableBody>
-        </Table>
+            </TableBody>
+          </Table>
+        )}
       </CardContent>
     </Card>
   );
