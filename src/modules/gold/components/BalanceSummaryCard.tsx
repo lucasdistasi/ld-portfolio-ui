@@ -7,8 +7,8 @@ export const BalanceSummaryCard = () => {
   const { data, isLoading, error } = useGetTotalBalance();
 
   const balanceValue = data ? Number(data.balance) : 0;
-  const netChangeValue = data ? Number(data.netChange) : 0;
-  const percentageChangeValue = data?.percentageChange ?? 0;
+  const netChangeValue = data ? Number(data.netChange24h) : 0;
+  const percentageChangeValue = data?.percentChange24h ?? 0;
 
   return (
     <Card className="bg-card border-border text-card-foreground">

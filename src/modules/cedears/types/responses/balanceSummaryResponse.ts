@@ -1,20 +1,15 @@
 export interface BalanceSummaryResponse {
-  totalBalance: TotalBalance;
-  lastDayChange: LastDayPercentageChange;
-  lastDayMoneyChange: LastDayMoneyChange;
+  balance: Balance;
+  netChange24h: Balance;
+  percentChange24h: PercentageChange;
 }
 
-interface TotalBalance {
+interface Balance {
   ars: string;
   usd: string;
 }
 
-interface LastDayPercentageChange {
+interface PercentageChange {
   ars: number;
   usd: number;
-}
-
-interface LastDayMoneyChange {
-  ars: string;
-  usd: string;
 }

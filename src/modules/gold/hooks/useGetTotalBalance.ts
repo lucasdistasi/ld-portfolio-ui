@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { getTotalBalance } from '../api/getTotalBalance.ts';
-import type { DateBalanceResponse } from '../types/responses/dateBalanceResponse.ts';
+import type { TotalBalanceResponse } from '../types/responses/totalBalanceResponse.ts';
 
 export function useGetTotalBalance() {
-  return useQuery<DateBalanceResponse>({
+  return useQuery<TotalBalanceResponse>({
     queryKey: ['getTotalBalance'],
     queryFn: () => getTotalBalance(),
     staleTime: 60_000,
