@@ -77,22 +77,37 @@ export function AllocationChart() {
     );
   }
 
+  if (data.gold === 0 && data.cedears === 0 && data.crypto === 0) {
+    return (
+      <Card className="bg-card border-border text-card-foreground flex flex-col">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+            Portfolio Allocation
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex h-72 items-center justify-center">
+          <span className="text-muted-foreground text-sm">No assets found</span>
+        </CardContent>
+      </Card>
+    );
+  }
+
   const chartData = [
     {
       name: 'Crypto',
-      value: data.data.crypto,
+      value: data.crypto,
       color: COLOR_BY_ASSET.Crypto,
       fill: COLOR_BY_ASSET.Crypto,
     },
     {
       name: 'Cedears',
-      value: data.data.cedears,
+      value: data.cedears,
       color: COLOR_BY_ASSET.Cedears,
       fill: COLOR_BY_ASSET.Cedears,
     },
     {
       name: 'Gold',
-      value: data.data.gold,
+      value: data.gold,
       color: COLOR_BY_ASSET.Gold,
       fill: COLOR_BY_ASSET.Gold,
     },
