@@ -7,6 +7,7 @@ import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { useGetDatesBalance } from '@/modules/portfolio/hooks/useGetDatesBalance.ts';
 import { formatDate } from '@/shared/utils/utils.ts';
+import { getTrend } from '@/shared/hooks/useTrend';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton.tsx';
 import { RANGE_LABELS, RANGE_TO_DATE_RANGE, type RangeKey, RANGES } from '@/shared/types/date-range.ts';
 
@@ -46,17 +47,15 @@ export function DatesBalanceChart() {
     return () => window.removeEventListener('resize', handler);
   }, []);
 
-  const { data: response, isLoading } = useGetDatesBalance(RANGE_TO_DATE_RANGE[range]);
-  const balances = response?.data.balances ?? [];
+  const { data: response, isLoading, error } = useGetDatesBalance(RANGE_TO_DATE_RANGE[range]);
+  const balances = response?.balances ?? [];
   const chartData = balances.map((d) => ({
     label: formatDate(d.date),
     balance: parseFloat(d.balance),
   }));
-  const absoluteChange = response?.data.absoluteChange ?? 0;
-  const percentChange = response?.data.percentChange ?? 0;
-  const positive = absoluteChange >= 0;
-  const TrendIcon = positive ? TrendingUp : TrendingDown;
-  const trendColor = positive ? 'text-emerald-400' : 'text-red-400';
+  const absoluteChange = response?.absoluteChange ?? '0';
+  const percentChange = response?.percentChange ?? 0;
+  const { trend, trendColor } = getTrend(percentChange);
 
   return (
     <Card className="bg-card border-border text-card-foreground">
@@ -65,20 +64,21 @@ export function DatesBalanceChart() {
           <CardTitle className="text-foreground text-base font-semibold">{RANGE_LABELS[range]}</CardTitle>
           {isLoading ? (
             <Skeleton className="h-5 w-24" />
-          ) : (
+          ) : trend != null ? (
             <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
-              <TrendIcon className="h-4 w-4" />
-              {positive ? '+' : ''}$
-              {Math.abs(absoluteChange).toLocaleString('en-US', {
+              {trend === 'up' && <TrendingUp className="h-4 w-4" />}
+              {trend === 'down' && <TrendingDown className="h-4 w-4" />}
+              {trend === 'up' ? '+' : ''}$
+              {Math.abs(Number(absoluteChange)).toLocaleString('en-US', {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}
               <span className="text-xs opacity-75">
-                ({positive ? '+' : ''}
+                ({trend === 'up' ? '+' : ''}
                 {percentChange.toFixed(2)}%)
               </span>
             </span>
-          )}
+          ) : null}
         </div>
 
         {/* Mobile: combobox */}
@@ -120,6 +120,16 @@ export function DatesBalanceChart() {
       <CardContent className="pt-2">
         {isLoading ? (
           <Skeleton className="h-96 w-full" />
+        ) : error ? (
+          <div className="flex h-96 items-center justify-center">
+            <p className="text-sm text-red-400">Error retrieving data</p>
+          </div>
+        ) : !response || response.balances.length === 0 ? (
+          <div className="flex h-96 items-center justify-center">
+            <p className="text-muted-foreground text-sm">
+              Not enough data for this time range. Try selecting a different range.
+            </p>
+          </div>
         ) : (
           <ChartContainer config={chartConfig} className="h-96 w-full">
             <AreaChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
