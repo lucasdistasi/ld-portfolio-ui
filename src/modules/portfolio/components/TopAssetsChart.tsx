@@ -79,7 +79,22 @@ export function TopAssetsChart() {
     );
   }
 
-  const chartData = data.data.map((asset, i) => ({
+  if (data.length === 0) {
+    return (
+      <Card className="bg-card border-border text-card-foreground flex flex-col">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+            Top Assets Allocation
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex h-72 items-center justify-center">
+          <span className="text-muted-foreground text-sm">No assets found</span>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const chartData = data.map((asset, i) => ({
     ticker: asset.ticker,
     value: asset.allocation,
     fill: COLORS[i % COLORS.length],
