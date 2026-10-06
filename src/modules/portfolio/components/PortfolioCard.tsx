@@ -1,13 +1,8 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
-import { TrendingDown, TrendingUp } from 'lucide-react';
+import { TrendBadge } from '@/shared/components/TrendBadge';
 import type { PortfolioCardProps } from '@/modules/portfolio/types/PortfolioCardProps.ts';
 
 export function PortfolioCard({ title, balance, percentChange24h, netChange24h }: PortfolioCardProps) {
-  const isPositive = percentChange24h >= 0;
-  const TrendIcon = isPositive ? TrendingUp : TrendingDown;
-  const trendColor = isPositive ? 'text-emerald-400' : 'text-red-400';
-  const sign = isPositive ? '+' : '';
-
   return (
     <Card className="bg-card border-border text-card-foreground">
       <CardHeader className="pb-2">
@@ -28,22 +23,12 @@ export function PortfolioCard({ title, balance, percentChange24h, netChange24h }
         <div className="flex items-center justify-between">
           <div>
             <p className="text-muted-foreground text-xs">% Change 24h</p>
-            <p className={`text-sm font-medium ${trendColor}`}>
-              {sign}
-              {percentChange24h.toFixed(2)}%
-            </p>
+            <TrendBadge value={percentChange24h} suffix="%" />
           </div>
           <div className="text-right">
             <p className="text-muted-foreground text-xs">Net Change 24h</p>
-            <p className={`text-sm font-medium ${trendColor}`}>
-              {sign}$
-              {Math.abs(netChange24h).toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
-            </p>
+            <TrendBadge value={netChange24h} prefix="$" />
           </div>
-          <TrendIcon className={`h-6 w-6 ${trendColor}`} />
         </div>
       </CardContent>
     </Card>
