@@ -6,7 +6,7 @@ export interface DatesBalanceResponse {
 interface HistoricalBalanceResponse {
   balances: DateBalance[];
   percentChange: number;
-  absoluteChange: number;
+  absoluteChange: string;
 }
 
 interface DateBalance {
