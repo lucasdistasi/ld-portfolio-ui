@@ -5,6 +5,6 @@ export interface TopAssetsByBalanceResponse {
 
 interface Assets {
   ticker: string;
-  balance: number;
+  balance: string;
   allocation: number;
 }
