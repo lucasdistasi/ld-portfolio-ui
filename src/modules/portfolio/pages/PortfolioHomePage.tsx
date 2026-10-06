@@ -7,7 +7,16 @@ import { LatestTransactions } from '@/modules/portfolio/components/LatestTransac
 import { useGetFearAndGreedIndexes } from '@/modules/portfolio/hooks/useGetFearAndGreedIndexes.ts';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { useGetTotalBalancesSummary } from '@/modules/portfolio/hooks/useGetTotalBalancesSummary.ts';
+import type { PortfolioCardProps } from '@/modules/portfolio/types/PortfolioCardProps.ts';
+import type { TotalBalancesResponse } from '@/modules/portfolio/types/responses/totalBalancesSummaryResponse.ts';
 import { StockTicker } from '@/modules/portfolio/components/StockTicker.tsx';
+
+const toCardProps = (asset: TotalBalancesResponse['data']['all'] | undefined, title: string): PortfolioCardProps => ({
+  title,
+  balance: Number(asset?.balance ?? 0),
+  percentChange24h: asset?.percentChange24h ?? 0,
+  netChange24h: Number(asset?.netChange24h ?? 0),
+});
 
 const MOCK_STOCKS = [
   { symbol: 'AAPL1', price: 1000000.16, percentageChange: 10000.42 },
@@ -32,36 +41,11 @@ const PortfolioHomePage = () => {
   const { data: fgData, isLoading: isLoadingFGData } = useGetFearAndGreedIndexes();
   const { data: totalBalancesData, isLoading: isLoadingTotalBalancesData } = useGetTotalBalancesSummary();
 
-  const cryptoData = fgData?.data.crypto ?? {
+  const cryptoData = fgData?.crypto ?? {
     value: 0,
     description: 'Unknown',
   };
-  const stocksData = fgData?.data.stock ?? { value: 0, description: 'Unknown' };
-
-  const totalBalance = totalBalancesData?.data.all ?? {
-    title: 'Total',
-    balance: 0,
-    percentChange24h: 0,
-    netChange24h: 0,
-  };
-  const cryptoBalance = totalBalancesData?.data.crypto ?? {
-    title: 'Crypto',
-    balance: 0,
-    percentChange24h: 0,
-    netChange24h: 0,
-  };
-  const cedearsBalance = totalBalancesData?.data.cedears ?? {
-    title: 'Cedears',
-    balance: 0,
-    percentChange24h: 0,
-    netChange24h: 0,
-  };
-  const goldBalance = totalBalancesData?.data.gold ?? {
-    title: 'Gold',
-    balance: 0,
-    percentChange24h: 0,
-    netChange24h: 0,
-  };
+  const stocksData = fgData?.stock ?? { value: 0, description: 'Unknown' };
 
   return (
     <>
@@ -97,10 +81,10 @@ const PortfolioHomePage = () => {
           </>
         ) : (
           <>
-            <PortfolioCard key={'Total'} title="Total" {...totalBalance} />
-            <PortfolioCard key={'Crypto'} title="Crypto" {...cryptoBalance} />
-            <PortfolioCard key={'Cedears'} title="Cedears" {...cedearsBalance} />
-            <PortfolioCard key={'Gold'} title="Gold" {...goldBalance} />
+            <PortfolioCard key="Total" {...toCardProps(totalBalancesData?.all, 'Total')} />
+            <PortfolioCard key="Crypto" {...toCardProps(totalBalancesData?.crypto, 'Crypto')} />
+            <PortfolioCard key="Cedears" {...toCardProps(totalBalancesData?.cedears, 'Cedears')} />
+            <PortfolioCard key="Gold" {...toCardProps(totalBalancesData?.gold, 'Gold')} />
           </>
         )}
       </div>
