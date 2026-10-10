@@ -40,25 +40,26 @@ pnpm run dev
 
 ## 📜 Available scripts
 
-| Script               | Description                                                                |
-| :------------------- | :------------------------------------------------------------------------- |
-| `pnpm dev`           | Start the development server                                               |
-| `pnpm dev:mock`      | Start with local API fixtures (no backend services needed)                 |
-| `pnpm build`         | Type-check and build for production                                        |
-| `pnpm preview`       | Preview the production build                                               |
-| `pnpm lint`          | Run ESLint                                                                 |
-| `pnpm lint:fix`      | Auto-fix ESLint issues                                                     |
-| `pnpm check`         | Run ESLint and check formatting with Prettier                              |
-| `pnpm format`        | Format files with Prettier                                                 |
-| `pnpm fix`           | Auto-fix lint and formatting issues                                        |
-| `pnpm test`          | Run tests once with Vitest                                                 |
-| `pnpm test:watch`    | Run Vitest in watch mode                                                   |
-| `pnpm test:coverage` | Run tests with coverage (currently requires missing `@vitest/coverage-v8`) |
+| Script               | Description                                                   |
+| :------------------- | :------------------------------------------------------------ |
+| `pnpm dev`           | Start the development server                                  |
+| `pnpm dev:mock`      | Start with local API fixtures (no backend services needed)    |
+| `pnpm build`         | Type-check and build for production                           |
+| `pnpm preview`       | Preview the production build                                  |
+| `pnpm lint`          | Run ESLint                                                    |
+| `pnpm lint:fix`      | Auto-fix ESLint issues                                        |
+| `pnpm check`         | Run ESLint and check formatting with Prettier                 |
+| `pnpm format`        | Format files with Prettier                                    |
+| `pnpm fix`           | Auto-fix lint and formatting issues                           |
+| `pnpm test`          | Run tests once with Vitest                                    |
+| `pnpm test:watch`    | Run Vitest in watch mode                                      |
+| `pnpm test:coverage` | Generate text, HTML (`coverage/index.html`), and LCOV reports |
 
 ## 🎭 Mock API demo
 
 Run `pnpm run dev:mock` to start the app with Mock Service Worker (MSW). Existing GET requests are served from typed
-fixtures under `src/modules/mocks`; the regular `pnpm run dev` command continues to call the configured backend services.
+fixtures under `src/modules/mocks`; the regular `pnpm run dev` command continues to call the configured backend
+services.
 Unmocked requests to API origins return `501` in mock mode instead of reaching a backend. POST requests are not mocked.
 
 ## ⚙️ GitHub Workflows
