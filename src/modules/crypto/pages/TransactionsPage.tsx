@@ -9,6 +9,11 @@ import type {
   TransactionSortField as SortField,
   SortDir,
 } from '@/modules/crypto/types/transaction';
+import {
+  filterAndSortTransactions,
+  type TransactionFilters,
+  type TransactionSort,
+} from '@/modules/crypto/utils/filterAndSortTransactions';
 
 // ── mock data ────────────────────────────────────────────────────────────────
 const ALL_TRANSACTIONS: Transaction[] = [
@@ -196,6 +201,17 @@ const ALL_TRANSACTIONS: Transaction[] = [
 
 const PAGE_SIZE = 10;
 
+const EMPTY_FILTERS: TransactionFilters = {
+  ticker: '',
+  name: '',
+  type: 'ALL',
+  amountMin: '',
+  amountMax: '',
+  exchange: '',
+  dateFrom: '',
+  dateTo: '',
+};
+
 // ── helpers ──────────────────────────────────────────────────────────────────
 function fmt(value: number) {
   return value.toLocaleString('en-US', {
@@ -211,7 +227,7 @@ export const TransactionsPage = () => {
   // sort (applied on button click)
   const [sortField, setSortField] = useState<SortField>('date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
-  const [applied, setApplied] = useState<{ field: SortField; dir: SortDir }>({
+  const [applied, setApplied] = useState<TransactionSort>({
     field: 'date',
     dir: 'desc',
   });
@@ -227,27 +243,7 @@ export const TransactionsPage = () => {
   const [dateTo, setDateTo] = useState('');
 
   // applied filter snapshot
-  const [appliedFilters, setAppliedFilters] = useState({
-    ticker: '',
-    name: '',
-    type: 'ALL' as TransactionType | 'ALL',
-    amountMin: '',
-    amountMax: '',
-    exchange: '',
-    dateFrom: '',
-    dateTo: '',
-  });
-
-  const EMPTY_FILTERS = {
-    ticker: '',
-    name: '',
-    type: 'ALL' as TransactionType | 'ALL',
-    amountMin: '',
-    amountMax: '',
-    exchange: '',
-    dateFrom: '',
-    dateTo: '',
-  };
+  const [appliedFilters, setAppliedFilters] = useState<TransactionFilters>(EMPTY_FILTERS);
 
   const handleApply = () => {
     setApplied({ field: sortField, dir: sortDir });
@@ -280,39 +276,7 @@ export const TransactionsPage = () => {
     setVisible(PAGE_SIZE);
   };
 
-  // derive displayed rows
-  const rows = [...ALL_TRANSACTIONS]
-    .filter((t) => {
-      const f = appliedFilters;
-      if (f.ticker && !t.ticker.toLowerCase().includes(f.ticker.toLowerCase())) return false;
-      if (f.name && !t.name.toLowerCase().includes(f.name.toLowerCase())) return false;
-      if (f.type !== 'ALL' && t.type !== f.type) return false;
-      if (f.amountMin && t.netAmount < parseFloat(f.amountMin)) return false;
-      if (f.amountMax && t.netAmount > parseFloat(f.amountMax)) return false;
-      if (f.exchange && !t.exchange.toLowerCase().includes(f.exchange.toLowerCase())) return false;
-      if (f.dateFrom && t.date < f.dateFrom) return false;
-
-      return !(f.dateTo && t.date > f.dateTo);
-    })
-    .sort((a, b) => {
-      const dir = applied.dir === 'asc' ? 1 : -1;
-      switch (applied.field) {
-        case 'ticker':
-          return a.ticker.localeCompare(b.ticker) * dir;
-        case 'name':
-          return a.name.localeCompare(b.name) * dir;
-        case 'type':
-          return a.type.localeCompare(b.type) * dir;
-        case 'exchange':
-          return a.exchange.localeCompare(b.exchange) * dir;
-        case 'date':
-          return a.date.localeCompare(b.date) * dir;
-        case 'netAmount':
-          return (a.netAmount - b.netAmount) * dir;
-        default:
-          return 0;
-      }
-    });
+  const rows = filterAndSortTransactions(ALL_TRANSACTIONS, appliedFilters, applied);
 
   const shown = rows.slice(0, visible);
   const hasMore = visible < rows.length;

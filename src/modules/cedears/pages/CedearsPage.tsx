@@ -81,7 +81,7 @@ const CedearsPage = () => {
             subtotal: Number(data.subtotal),
             taxes: Object.fromEntries((data.taxes ?? []).map((t) => [t.name, Number(t.amount)])),
             brokerId: data.brokerId,
-            date: `${data.date}:00`,
+            date: data.date,
           });
         }}
       />

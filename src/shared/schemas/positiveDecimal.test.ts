@@ -61,6 +61,10 @@ describe('positiveDecimal', () => {
     expect(schema.safeParse('abc').success).toBe(false);
   });
 
+  it.each(['', ' ', '+1', '-0.5', '1.', '1.000', '1e3', '1,000'])('rejects malformed decimal input %j', (value) => {
+    expect(schema.safeParse(value).success).toBe(false);
+  });
+
   it('retains the configured label in the shape error message', () => {
     const labeled = positiveDecimal(8, 'Grams');
     const result = labeled.safeParse('1.999');
@@ -98,6 +102,14 @@ describe('positiveInteger', () => {
 
   it('rejects non-numeric input', () => {
     expect(schema.safeParse('abc').success).toBe(false);
+  });
+
+  it.each(['', ' ', '+1', '1.0', '1e3', '1,000'])('rejects malformed integer input %j', (value) => {
+    expect(schema.safeParse(value).success).toBe(false);
+  });
+
+  it('rejects an integer string too large to represent as a finite number', () => {
+    expect(schema.safeParse('9'.repeat(400)).success).toBe(false);
   });
 
   it('retains the configured label in the shape error message', () => {

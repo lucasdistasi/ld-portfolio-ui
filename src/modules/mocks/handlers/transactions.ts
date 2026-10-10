@@ -2,15 +2,11 @@ import { http, HttpResponse } from 'msw/http';
 import type { CedearTransactionResponse } from '@/modules/transactions/types/responses/cedearTransactionResponse.ts';
 import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse.ts';
 import { env } from '@/shared/config/env.ts';
+import { isDateInRange } from '@/shared/utils/isDateInRange.ts';
 import { createPageResponse } from '../data/utils.ts';
 import { cedearTransactions, goldTransactions, latestTransactions } from '../data/transactions.ts';
 
 const api = env.api.transactionServiceApiBaseUrl;
-
-function isInDateRange(date: string, fromDate: string | null, toDate: string | null): boolean {
-  const dateOnly = date.slice(0, 10);
-  return (!fromDate || dateOnly >= fromDate) && (!toDate || dateOnly <= toDate);
-}
 
 function sortRows<T>(rows: T[], sortBy: string | null, sortOrder: string | null, values: Record<string, keyof T>) {
   const field = sortBy ? values[sortBy] : undefined;
@@ -52,7 +48,7 @@ export const transactionHandlers = [
         (!transactionCurrency || transaction.currency === transactionCurrency) &&
         (minPrice === undefined || !Number.isFinite(minPrice) || price >= minPrice) &&
         (maxPrice === undefined || !Number.isFinite(maxPrice) || price <= maxPrice) &&
-        isInDateRange(transaction.date, fromDate, toDate)
+        isDateInRange(transaction.date, fromDate, toDate)
       );
     });
 
@@ -90,7 +86,7 @@ export const transactionHandlers = [
         (!splitAdjusted || transaction.splitAdjusted === (splitAdjusted === 'true')) &&
         (minQuantity === undefined || !Number.isFinite(minQuantity) || transaction.quantity >= minQuantity) &&
         (maxQuantity === undefined || !Number.isFinite(maxQuantity) || transaction.quantity <= maxQuantity) &&
-        isInDateRange(transaction.date, fromDate, toDate),
+        isDateInRange(transaction.date, fromDate, toDate),
     );
 
     const sorted = sortRows<CedearTransactionResponse>(

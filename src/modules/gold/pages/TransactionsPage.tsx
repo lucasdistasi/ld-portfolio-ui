@@ -1,4 +1,4 @@
-import { type ChangeEvent, useMemo, useState } from 'react';
+import { type ChangeEvent, useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
@@ -16,6 +16,7 @@ import { usePostGoldItem } from '../hooks/usePostGoldItem';
 import type { PageResponse } from '@/shared/types/pageResponse';
 import { AddTransactionDialog } from '../components/AddTransactionDialog.tsx';
 import { ItemDetailDialog } from '../components/ItemDetailDialog';
+import { getRangeFilterErrors } from '@/shared/utils/getRangeFilterErrors';
 
 type SortField = 'date' | 'arsPrice' | 'usdPrice';
 type SortDir = 'asc' | 'desc';
@@ -47,16 +48,7 @@ export const TransactionsPage = () => {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
-  const validationErrors = useMemo(() => {
-    const errors: { price?: string; date?: string } = {};
-    if (priceMin && priceMax && Number(priceMin) > Number(priceMax)) {
-      errors.price = 'Min price must be less than or equal to max price';
-    }
-    if (dateFrom && dateTo && dateFrom > dateTo) {
-      errors.date = 'From date must be on or before to date';
-    }
-    return errors;
-  }, [priceMin, priceMax, dateFrom, dateTo]);
+  const validationErrors = getRangeFilterErrors(priceMin, priceMax, dateFrom, dateTo, 'price');
 
   const [pageSize, setPageSize] = useState(10);
 
@@ -216,7 +208,7 @@ export const TransactionsPage = () => {
               className="bg-background border-border w-36"
             />
             <div className="h-5">
-              {validationErrors.price && <span className="text-xs text-red-400">{validationErrors.price}</span>}
+              {validationErrors.value && <span className="text-xs text-red-400">{validationErrors.value}</span>}
             </div>
           </div>
         </div>

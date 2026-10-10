@@ -1,4 +1,4 @@
-import { type ChangeEvent, useMemo, useState } from 'react';
+import { type ChangeEvent, useState } from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
@@ -14,6 +14,7 @@ import { usePostTransaction } from '@/modules/cedears/hooks/usePostTransaction';
 import { AddTransactionDialog } from '@/modules/cedears/components/AddTransactionDialog';
 import type { CedearSortBy, GetCedearTransactionsParams } from '@/modules/transactions/api/getCedearTransactions';
 import { useQueryClient } from '@tanstack/react-query';
+import { getRangeFilterErrors } from '@/shared/utils/getRangeFilterErrors';
 
 type SortField = CedearSortBy;
 type SortDir = 'asc' | 'desc';
@@ -55,19 +56,7 @@ export const TransactionsPage = () => {
   const [dateTo, setDateTo] = useState('');
   const [splitAdjusted, setSplitAdjusted] = useState(false);
 
-  const validationErrors = useMemo(() => {
-    const errors: { qty?: string; date?: string } = {};
-
-    if (qtyMin && qtyMax && Number(qtyMin) > Number(qtyMax)) {
-      errors.qty = 'Min quantity must be less than or equal to max quantity';
-    }
-
-    if (dateFrom && dateTo && dateFrom > dateTo) {
-      errors.date = 'From date must be on or before to date';
-    }
-
-    return errors;
-  }, [qtyMin, qtyMax, dateFrom, dateTo]);
+  const validationErrors = getRangeFilterErrors(qtyMin, qtyMax, dateFrom, dateTo, 'quantity');
 
   const [pageSize, setPageSize] = useState(10);
   const [appliedFilters, setAppliedFilters] = useState<GetCedearTransactionsParams>({
@@ -218,7 +207,7 @@ export const TransactionsPage = () => {
               className="bg-background border-border w-28"
             />
             <div className="h-5">
-              {validationErrors.qty && <span className="text-xs text-red-400">{validationErrors.qty}</span>}
+              {validationErrors.value && <span className="text-xs text-red-400">{validationErrors.value}</span>}
             </div>
           </div>
 
