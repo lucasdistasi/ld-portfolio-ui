@@ -1,14 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Card } from '@/shared/shadcn/components/ui/card';
-
-interface StockTickerAsset {
-  symbol: string;
-  price: number;
-  percentageChange: number;
-}
+import type { StockTickerQuote } from '@/modules/portfolio/types/responses/stockTickerResponse.ts';
 
 interface StockTickerProps {
-  assets: StockTickerAsset[];
+  assets: StockTickerQuote[];
 }
 
 interface TickerLayout {
@@ -16,15 +11,19 @@ interface TickerLayout {
   duration: number;
 }
 
-function StockTickerItem({ asset }: { asset: StockTickerAsset }) {
-  const isPositive = asset.percentageChange >= 0;
+function StockTickerItem({ asset }: { asset: StockTickerQuote }) {
+  const isZero = asset.percentageChange === 0;
+  const isPositive = asset.percentageChange > 0;
   return (
     <div className="stock-ticker-item">
       <div>
         <p className="stock-ticker-symbol">{asset.symbol}</p>
         <p className="stock-ticker-price">${asset.price.toFixed(2)}</p>
       </div>
-      <p className="stock-ticker-change" style={{ color: isPositive ? '#10b981' : '#ef4444' }}>
+      <p
+        className="stock-ticker-change"
+        style={{ color: isZero ? 'var(--muted-foreground)' : isPositive ? '#10b981' : '#ef4444' }}
+      >
         {isPositive ? '+' : ''}
         {asset.percentageChange.toFixed(2)}%
       </p>
