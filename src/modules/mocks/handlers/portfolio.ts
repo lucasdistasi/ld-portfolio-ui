@@ -18,11 +18,12 @@ export const portfolioHandlers = [
   http.get(`${api}/v1/portfolio/top-assets`, () => HttpResponse.json(topAssetsByBalance)),
   http.get(`${api}/v1/portfolio/stock-ticker`, () => HttpResponse.json(MOCK_STOCKS)),
   http.get(`${api}/v1/portfolio/balances/history`, ({ request }) => {
-    const dates = getHistoryDates(new URL(request.url).searchParams.get('dateRange'));
+    const dateRange = new URL(request.url).searchParams.get('dateRange');
+    const dates = getHistoryDates(dateRange);
     const currentBalance = Number(totalBalancesSummary.data.all.balance);
     const balances = dates.map((date, index) => ({
       date,
-      balance: getBalanceAtPoint(currentBalance, index, dates.length).toFixed(2),
+      balance: getBalanceAtPoint(currentBalance, index, dates.length, dateRange).toFixed(2),
     }));
     const startingBalance = Number(balances[0]?.balance ?? currentBalance);
 

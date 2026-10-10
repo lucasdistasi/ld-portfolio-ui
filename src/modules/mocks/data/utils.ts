@@ -22,10 +22,29 @@ export function getHistoryDates(dateRange: string | null): string[] {
   });
 }
 
-export function getBalanceAtPoint(currentBalance: number, index: number, count: number): number {
+export function getBalanceAtPoint(
+  currentBalance: number,
+  index: number,
+  count: number,
+  dateRange: string | null,
+): number {
   if (count <= 1 || index === count - 1) return currentBalance;
 
   const progress = index / (count - 1);
+  const longRangeProfiles: Record<string, { cycles: number; amplitude: number }> = {
+    SIX_MONTHS: { cycles: 3, amplitude: 0.045 },
+    ONE_YEAR: { cycles: 4, amplitude: 0.06 },
+    ALL: { cycles: 6, amplitude: 0.075 },
+  };
+  const profile = dateRange ? longRangeProfiles[dateRange] : undefined;
+
+  if (profile) {
+    const mainWave = Math.sin(progress * Math.PI * 2 * profile.cycles);
+    const secondaryWave = Math.sin(progress * Math.PI * 4 * profile.cycles + 0.5) * Math.sin(progress * Math.PI);
+    const variation = (mainWave * 0.75 + secondaryWave * 0.25) * profile.amplitude;
+    return currentBalance * (0.84 + progress * 0.16 + variation);
+  }
+
   const gentleVariation = Math.sin(index * 1.7) * 0.006;
   return currentBalance * (0.84 + progress * 0.16 + gentleVariation);
 }

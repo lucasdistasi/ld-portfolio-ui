@@ -3,6 +3,7 @@ import type { GoldTransactionResponse } from '@/modules/transactions/types/respo
 import type { LatestTransactionsResponse } from '@/modules/transactions/types/responses/latestTransactionsResponse.ts';
 import { cedearInsights } from './cedears.ts';
 import { goldItems } from './gold.ts';
+import { marketSnapshot } from './marketSnapshot.ts';
 
 const feeBreakdown = {
   iva: '0.00',
@@ -292,7 +293,44 @@ export const goldTransactions: GoldTransactionResponse[] = goldTransactionSeeds.
 const itemById = new Map(goldItems.map((item) => [item.id, item]));
 const cedearByTicker = new Map(cedearInsights.map((item) => [item.ticker, item]));
 
+const cryptoLatestTransactions: LatestTransactionsResponse[] = [
+  {
+    asset: 'CRYPTO',
+    ticker: 'BTC',
+    name: 'Bitcoin',
+    quantity: '0.015',
+    transactionType: 'BUY',
+    platform: 'Binance',
+    unitPrice: marketSnapshot.crypto.BTC.priceUsd.toFixed(2),
+    totalPrice: (0.015 * marketSnapshot.crypto.BTC.priceUsd).toFixed(2),
+    date: '2026-10-09T21:30:00Z',
+  },
+  {
+    asset: 'CRYPTO',
+    ticker: 'ETH',
+    name: 'Ethereum',
+    quantity: '0.4',
+    transactionType: 'BUY',
+    platform: 'Coinbase',
+    unitPrice: marketSnapshot.crypto.ETH.priceUsd.toFixed(2),
+    totalPrice: (0.4 * marketSnapshot.crypto.ETH.priceUsd).toFixed(2),
+    date: '2026-10-09T20:15:00Z',
+  },
+  {
+    asset: 'CRYPTO',
+    ticker: 'BTC',
+    name: 'Bitcoin',
+    quantity: '0.004',
+    transactionType: 'SELL',
+    platform: 'Kraken',
+    unitPrice: marketSnapshot.crypto.BTC.priceUsd.toFixed(2),
+    totalPrice: (0.004 * marketSnapshot.crypto.BTC.priceUsd).toFixed(2),
+    date: '2026-10-09T19:10:00Z',
+  },
+];
+
 export const latestTransactions: LatestTransactionsResponse[] = [
+  ...cryptoLatestTransactions,
   ...cedearTransactions.map((transaction) => {
     const cedear = cedearByTicker.get(transaction.ticker)!;
     return {

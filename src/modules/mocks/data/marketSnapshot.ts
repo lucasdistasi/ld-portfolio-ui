@@ -8,6 +8,10 @@ export const marketSnapshot = {
     netChangeUsd: 56.6,
     percentageChange: 1.37,
   },
+  crypto: {
+    BTC: { priceUsd: 81768.06, percentageChange: 0.09 },
+    ETH: { priceUsd: 2479.37, percentageChange: 0.26 },
+  },
   cedears: {
     arsUsdRate: 1614.89,
     AAPL: {
