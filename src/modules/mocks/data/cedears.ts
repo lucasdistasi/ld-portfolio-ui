@@ -1,0 +1,203 @@
+import type { CedearsInsightsResponse } from '@/modules/cedears/types/responses/cedearsInsightsResponse.ts';
+import type { BrokerResponse } from '@/modules/cedears/types/responses/brokerResponse.ts';
+import type { BrokerBalanceResponse } from '@/modules/cedears/types/responses/brokerBalanceResponse.ts';
+import type { BalanceSummaryResponse } from '@/modules/cedears/types/responses/balanceSummaryResponse.ts';
+import type { CedearTopGainerResponse } from '@/modules/cedears/types/responses/gainerResponse.ts';
+import type { HistoricalBalanceResponse } from '@/modules/cedears/types/responses/historicalBalanceResponse.ts';
+import type { TopCedearResponse } from '@/modules/cedears/types/responses/topCedearResponse.ts';
+import { marketSnapshot } from './marketSnapshot.ts';
+
+const positions = [
+  {
+    ticker: 'AAPL',
+    quantity: 100,
+    arsPrice: marketSnapshot.cedears.AAPL.certificateArs,
+    usdPrice: marketSnapshot.cedears.AAPL.underlyingUsd / marketSnapshot.cedears.AAPL.ratio,
+    ratio: marketSnapshot.cedears.AAPL.ratio,
+    arsChange: marketSnapshot.cedears.AAPL.changeArs,
+    usdChange: marketSnapshot.cedears.AAPL.changeUsd,
+  },
+  {
+    ticker: 'NVDA',
+    quantity: 500,
+    arsPrice: marketSnapshot.cedears.NVDA.certificateArs,
+    usdPrice: marketSnapshot.cedears.NVDA.underlyingUsd / marketSnapshot.cedears.NVDA.ratio,
+    ratio: marketSnapshot.cedears.NVDA.ratio,
+    arsChange: marketSnapshot.cedears.NVDA.changeArs,
+    usdChange: marketSnapshot.cedears.NVDA.changeUsd,
+  },
+];
+
+const positionBalances = positions.map((position) => ({
+  ...position,
+  arsBalance: position.arsPrice * position.quantity,
+  usdBalance: position.usdPrice * position.quantity,
+}));
+
+export const mockCedearArsBalance = positionBalances.reduce((sum, position) => sum + position.arsBalance, 0);
+export const mockCedearUsdBalance = positionBalances.reduce((sum, position) => sum + position.usdBalance, 0);
+
+export const cedearInsights: CedearsInsightsResponse[] = positionBalances.map((position) => ({
+  ticker: position.ticker,
+  quantity: position.quantity,
+  percentage: Number(((position.usdBalance / mockCedearUsdBalance) * 100).toFixed(2)),
+  balance: {
+    ars: position.arsBalance.toFixed(2),
+    usd: position.usdBalance.toFixed(2),
+  },
+  currentPrice: {
+    ars: position.arsPrice.toFixed(2),
+    usd: position.usdPrice.toFixed(4),
+  },
+  lastDayPercentageChange: {
+    ars: position.arsChange,
+    usd: position.usdChange,
+  },
+  ratio: position.ratio,
+}));
+
+export const brokers: BrokerResponse[] = [
+  {
+    id: '1',
+    name: 'Balanz',
+  },
+  {
+    id: '2',
+    name: 'Bull Market',
+  },
+  {
+    id: '3',
+    name: 'IOL',
+  },
+  {
+    id: '4',
+    name: 'PPI',
+  },
+];
+
+export const balanceSummary = {
+  balance: {
+    ars: mockCedearArsBalance.toFixed(2),
+    usd: mockCedearUsdBalance.toFixed(2),
+  },
+  netChange24h: {
+    ars: positionBalances.reduce((sum, item) => sum + item.arsBalance * (item.arsChange / 100), 0).toFixed(2),
+    usd: positionBalances.reduce((sum, item) => sum + item.usdBalance * (item.usdChange / 100), 0).toFixed(2),
+  },
+  percentChange24h: {
+    ars: Number(
+      (
+        positionBalances.reduce((sum, item) => sum + item.arsBalance * item.arsChange, 0) / mockCedearArsBalance
+      ).toFixed(2),
+    ),
+    usd: Number(
+      (
+        positionBalances.reduce((sum, item) => sum + item.usdBalance * item.usdChange, 0) / mockCedearUsdBalance
+      ).toFixed(2),
+    ),
+  },
+} satisfies BalanceSummaryResponse;
+
+export const topCedearsByCurrency: Record<'ARS' | 'USD', TopCedearResponse[]> = {
+  ARS: positionBalances
+    .map((position) => ({
+      ticker: position.ticker,
+      balance: position.arsBalance.toFixed(2),
+      percentage: Number(((position.arsBalance / mockCedearArsBalance) * 100).toFixed(2)),
+    }))
+    .sort((a, b) => Number(b.balance) - Number(a.balance)),
+  USD: positionBalances
+    .map((position) => ({
+      ticker: position.ticker,
+      balance: position.usdBalance.toFixed(2),
+      percentage: Number(((position.usdBalance / mockCedearUsdBalance) * 100).toFixed(2)),
+    }))
+    .sort((a, b) => Number(b.balance) - Number(a.balance)),
+};
+
+export const brokerDistributionByCurrency: Record<'ARS' | 'USD', BrokerBalanceResponse[]> = {
+  ARS: [
+    {
+      name: 'Balanz',
+      balance: (mockCedearArsBalance * 0.55).toFixed(2),
+      percentage: 55,
+    },
+    {
+      name: 'IOL',
+      balance: (mockCedearArsBalance * 0.3).toFixed(2),
+      percentage: 30,
+    },
+    {
+      name: 'PPI',
+      balance: (mockCedearArsBalance * 0.15).toFixed(2),
+      percentage: 15,
+    },
+  ],
+  USD: [
+    {
+      name: 'Balanz',
+      balance: (mockCedearUsdBalance * 0.55).toFixed(2),
+      percentage: 55,
+    },
+    {
+      name: 'IOL',
+      balance: (mockCedearUsdBalance * 0.3).toFixed(2),
+      percentage: 30,
+    },
+    {
+      name: 'PPI',
+      balance: (mockCedearUsdBalance * 0.15).toFixed(2),
+      percentage: 15,
+    },
+  ],
+};
+
+export const topGainer = {
+  arsGainer: {
+    ticker: 'NVDA',
+    price: marketSnapshot.cedears.NVDA.certificateArs.toFixed(2),
+    percentageLastDayChange: marketSnapshot.cedears.NVDA.changeArs.toFixed(2),
+    netLastDayChange: (
+      (marketSnapshot.cedears.NVDA.certificateArs * marketSnapshot.cedears.NVDA.changeArs) /
+      100
+    ).toFixed(2),
+  },
+  usdGainer: {
+    ticker: 'NVDA',
+    price: (marketSnapshot.cedears.NVDA.underlyingUsd / marketSnapshot.cedears.NVDA.ratio).toFixed(4),
+    percentageLastDayChange: marketSnapshot.cedears.NVDA.changeUsd.toFixed(2),
+    netLastDayChange: (
+      ((marketSnapshot.cedears.NVDA.underlyingUsd / marketSnapshot.cedears.NVDA.ratio) *
+        marketSnapshot.cedears.NVDA.changeUsd) /
+      100
+    ).toFixed(4),
+  },
+} satisfies CedearTopGainerResponse;
+
+export function createCedearBalanceHistory(dates: string[]): HistoricalBalanceResponse {
+  return {
+    balances: dates.map((date, index) => {
+      const currentPoint = index === dates.length - 1;
+      const progress = dates.length <= 1 ? 1 : index / (dates.length - 1);
+      const usd = currentPoint
+        ? mockCedearUsdBalance
+        : mockCedearUsdBalance * (0.86 + progress * 0.14 + Math.sin(index * 1.4) * 0.004);
+
+      return {
+        date,
+        balance: {
+          ars: (usd * marketSnapshot.cedears.arsUsdRate).toFixed(2),
+          usd: usd.toFixed(2),
+        },
+      };
+    }),
+    change: {
+      arsChange: 16.28,
+      usdChange: 16.28,
+    },
+    priceDifference: {
+      arsDifference: (mockCedearArsBalance - mockCedearArsBalance / 1.1628).toFixed(2),
+      usdDifference: (mockCedearUsdBalance - mockCedearUsdBalance / 1.1628).toFixed(2),
+    },
+  };
+}

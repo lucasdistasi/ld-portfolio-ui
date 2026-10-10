@@ -10,6 +10,7 @@ import { useGetTotalBalancesSummary } from '@/modules/portfolio/hooks/useGetTota
 import type { PortfolioCardProps } from '@/modules/portfolio/types/PortfolioCardProps.ts';
 import type { TotalBalancesResponse } from '@/modules/portfolio/types/responses/totalBalancesSummaryResponse.ts';
 import { StockTicker } from '@/modules/portfolio/components/StockTicker.tsx';
+import { MOCK_STOCKS } from '@/modules/mocks/data/marketSnapshot.ts';
 
 const toCardProps = (asset: TotalBalancesResponse['data']['all'] | undefined, title: string): PortfolioCardProps => ({
   title,
@@ -17,25 +18,6 @@ const toCardProps = (asset: TotalBalancesResponse['data']['all'] | undefined, ti
   percentChange24h: asset?.percentChange24h ?? 0,
   netChange24h: Number(asset?.netChange24h ?? 0),
 });
-
-const MOCK_STOCKS = [
-  { symbol: 'AAPL1', price: 1000000.16, percentageChange: 10000.42 },
-  { symbol: 'MSFT1', price: 509.9, percentageChange: 0.68 },
-  { symbol: 'NVDA1', price: 176.24, percentageChange: -1.15 },
-  { symbol: 'AMZN1', price: 228.12, percentageChange: 2.31 },
-  { symbol: 'AAPL2', price: 227.16, percentageChange: 1.42 },
-  { symbol: 'MSFT2', price: 509.9, percentageChange: 0.68 },
-  { symbol: 'NVDA2', price: 176.24, percentageChange: -1.15 },
-  { symbol: 'AMZN2', price: 228.12, percentageChange: 2.31 },
-  { symbol: 'AAPL3', price: 227.16, percentageChange: 1.42 },
-  { symbol: 'MSFT3', price: 509.9, percentageChange: 0.68 },
-  { symbol: 'NVDA3', price: 176.24, percentageChange: -1.15 },
-  { symbol: 'AMZN3', price: 228.12, percentageChange: 2.31 },
-  { symbol: 'AAPL4', price: 227.16, percentageChange: 1.42 },
-  { symbol: 'MSFT4', price: 509.9, percentageChange: 0.68 },
-  { symbol: 'NVDA4', price: 176.24, percentageChange: -1.15 },
-  { symbol: 'AMZN4', price: 228.12, percentageChange: 2.31 },
-];
 
 const PortfolioHomePage = () => {
   const { data: fgData, isLoading: isLoadingFGData } = useGetFearAndGreedIndexes();
