@@ -30,13 +30,13 @@ export function DataTablePagination({
   const isLastPage = page >= totalPages - 1;
 
   return (
-    <div className="border-border flex items-center justify-between border-t px-6 py-3">
+    <nav aria-label="Table pagination" className="border-border flex items-center justify-between border-t px-6 py-3">
       <div className="flex items-center gap-4">
         <p className="text-muted-foreground text-sm">
           Showing {currentCount} of {totalElements} results
         </p>
         <Select value={String(pageSize)} onValueChange={onPageSizeChange}>
-          <SelectTrigger className="h-8 w-20">
+          <SelectTrigger aria-label="Results per page" className="h-8 w-20">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -53,6 +53,7 @@ export function DataTablePagination({
           size="sm"
           variant="ghost"
           className="text-muted-foreground h-8 w-8 p-0"
+          aria-label="Jump back 10 pages"
           disabled={isFirstPage}
           onClick={() => onPageChange(Math.max(0, page - 10))}
         >
@@ -62,6 +63,7 @@ export function DataTablePagination({
           size="sm"
           variant="ghost"
           className="text-muted-foreground h-8 w-8 p-0"
+          aria-label="Previous page"
           disabled={isFirstPage}
           onClick={() => onPageChange(page - 1)}
         >
@@ -82,6 +84,8 @@ export function DataTablePagination({
               key={pageNum}
               size="sm"
               variant={pageNum === page ? 'default' : 'ghost'}
+              aria-label={`Page ${pageNum + 1}`}
+              aria-current={pageNum === page ? 'page' : undefined}
               className={`h-8 min-w-8 p-0 ${
                 pageNum === page
                   ? 'bg-blue-600 text-white hover:bg-blue-700'
@@ -98,6 +102,7 @@ export function DataTablePagination({
           size="sm"
           variant="ghost"
           className="text-muted-foreground h-8 w-8 p-0"
+          aria-label="Next page"
           disabled={isLastPage}
           onClick={() => onPageChange(page + 1)}
         >
@@ -107,12 +112,13 @@ export function DataTablePagination({
           size="sm"
           variant="ghost"
           className="text-muted-foreground h-8 w-8 p-0"
+          aria-label="Jump forward 10 pages"
           disabled={isLastPage}
           onClick={() => onPageChange(Math.min(totalPages - 1, page + 10))}
         >
           <ChevronsRight className="h-4 w-4" />
         </Button>
       </div>
-    </div>
+    </nav>
   );
 }
