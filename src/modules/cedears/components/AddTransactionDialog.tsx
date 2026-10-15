@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useForm, useFieldArray, Controller } from 'react-hook-form';
+import { useForm, useFieldArray, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, Plus, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/shared/shadcn/components/ui/dialog';
@@ -40,6 +40,9 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
       date: '',
     },
   });
+
+  const selectedBrokerId = useWatch({ control, name: 'brokerId' });
+  const selectedTransactionType = useWatch({ control, name: 'type' });
 
   const { fields, append, remove } = useFieldArray({ control, name: 'taxes' });
 
@@ -84,36 +87,34 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
 
         <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
           <div className="flex flex-col gap-y-4 px-6 py-4">
-            <div className="grid grid-cols-2 gap-x-4 gap-y-4">
-              <div className="flex flex-col gap-1">
-                <p className="text-muted-foreground text-xs">Ticker</p>
-                <Input
-                  placeholder="e.g. SPY"
-                  autoComplete="off"
-                  maxLength={12}
-                  {...register('ticker')}
-                  className={`bg-background border-border ${
-                    errors.ticker ? 'border-red-500 focus-visible:ring-red-500' : ''
-                  }`}
-                />
-                {errors.ticker && <p className="mt-1 text-xs text-red-400">{errors.ticker.message}</p>}
-              </div>
+            <div className="flex flex-col gap-1">
+              <p className="text-muted-foreground text-xs">Broker</p>
+              <Controller
+                name="brokerId"
+                control={control}
+                render={({ field }) => (
+                  <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                    <SelectTrigger
+                      className={`bg-background border-border w-full ${
+                        errors.brokerId ? 'border-red-500 focus-visible:ring-red-500' : ''
+                      }`}
+                    >
+                      <SelectValue placeholder={brokers ? 'Select a broker' : 'Loading...'} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {brokers?.map((b) => (
+                        <SelectItem key={b.id} value={b.id}>
+                          {b.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.brokerId && <p className="mt-1 text-xs text-red-400">{errors.brokerId.message}</p>}
+            </div>
 
-              <div className="flex flex-col gap-1">
-                <p className="text-muted-foreground text-xs">Quantity</p>
-                <Input
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="0"
-                  autoComplete="off"
-                  {...register('quantity')}
-                  className={`bg-background border-border ${
-                    errors.quantity ? 'border-red-500 focus-visible:ring-red-500' : ''
-                  }`}
-                />
-                {errors.quantity && <p className="mt-1 text-xs text-red-400">{errors.quantity.message}</p>}
-              </div>
-
+            {selectedBrokerId && (
               <div className="flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">Transaction type</p>
                 <Controller
@@ -137,123 +138,133 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                 />
                 {errors.type && <p className="mt-1 text-xs text-red-400">{errors.type.message}</p>}
               </div>
+            )}
 
-              <div className="flex flex-col gap-1">
-                <p className="text-muted-foreground text-xs">Subtotal</p>
-                <Input
-                  type="text"
-                  inputMode="decimal"
-                  placeholder="0.00"
-                  autoComplete="off"
-                  {...register('subtotal')}
-                  className={`bg-background border-border ${
-                    errors.subtotal ? 'border-red-500 focus-visible:ring-red-500' : ''
-                  }`}
-                />
-                {errors.subtotal && <p className="mt-1 text-xs text-red-400">{errors.subtotal.message}</p>}
-              </div>
-            </div>
+            {selectedBrokerId && selectedTransactionType && (
+              <>
+                <div className="border-border border-t" />
 
-            <div className="border-border border-t" />
-
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
-                <p className="text-muted-foreground text-xs font-medium">Taxes</p>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  className="h-6 gap-1 text-xs text-blue-400"
-                  disabled={fields.length >= 10}
-                  onClick={() => append({ name: '', amount: '' })}
-                >
-                  <Plus className="h-3 w-3" />
-                  Add tax
-                </Button>
-              </div>
-              {fields.map((field, index) => (
-                <div key={field.id} className="flex items-start gap-2">
-                  <div className="flex flex-1 flex-col gap-1">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+                  <div className="flex flex-col gap-1">
+                    <p className="text-muted-foreground text-xs">Ticker</p>
                     <Input
-                      placeholder="Name"
+                      placeholder="e.g. SPY"
                       autoComplete="off"
-                      {...register(`taxes.${index}.name`)}
-                      className={`bg-background border-border h-8 text-xs ${
-                        errors.taxes?.[index]?.name ? 'border-red-500 focus-visible:ring-red-500' : ''
+                      maxLength={12}
+                      {...register('ticker')}
+                      className={`bg-background border-border ${
+                        errors.ticker ? 'border-red-500 focus-visible:ring-red-500' : ''
                       }`}
                     />
+                    {errors.ticker && <p className="mt-1 text-xs text-red-400">{errors.ticker.message}</p>}
                   </div>
-                  <div className="flex flex-1 flex-col gap-1">
+
+                  <div className="flex flex-col gap-1">
+                    <p className="text-muted-foreground text-xs">Quantity</p>
+                    <Input
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="0"
+                      autoComplete="off"
+                      {...register('quantity')}
+                      className={`bg-background border-border ${
+                        errors.quantity ? 'border-red-500 focus-visible:ring-red-500' : ''
+                      }`}
+                    />
+                    {errors.quantity && <p className="mt-1 text-xs text-red-400">{errors.quantity.message}</p>}
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <p className="text-muted-foreground text-xs">Subtotal</p>
                     <Input
                       type="text"
                       inputMode="decimal"
                       placeholder="0.00"
                       autoComplete="off"
-                      {...register(`taxes.${index}.amount`)}
-                      className={`bg-background border-border h-8 text-xs ${
-                        errors.taxes?.[index]?.amount ? 'border-red-500 focus-visible:ring-red-500' : ''
+                      {...register('subtotal')}
+                      className={`bg-background border-border ${
+                        errors.subtotal ? 'border-red-500 focus-visible:ring-red-500' : ''
                       }`}
                     />
+                    {errors.subtotal && <p className="mt-1 text-xs text-red-400">{errors.subtotal.message}</p>}
                   </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    className="mt-0.5 h-8 w-8 shrink-0 p-0 text-red-400 hover:text-red-300"
-                    onClick={() => remove(index)}
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
                 </div>
-              ))}
-              {errors.taxes && !Array.isArray(errors.taxes) && (
-                <p className="text-xs text-red-400">{errors.taxes.message}</p>
-              )}
-            </div>
 
-            <div className="border-border border-t" />
+                <div className="border-border border-t" />
 
-            <div className="grid grid-cols-2 gap-x-4 gap-y-4">
-              <div className="flex flex-col gap-1">
-                <p className="text-muted-foreground text-xs">Date</p>
-                <Input
-                  type="datetime-local"
-                  autoComplete="off"
-                  {...register('date')}
-                  className={`bg-background border-border ${
-                    errors.date ? 'border-red-500 focus-visible:ring-red-500' : ''
-                  }`}
-                />
-                {errors.date && <p className="mt-1 text-xs text-red-400">{errors.date.message}</p>}
-              </div>
-
-              <div className="flex flex-col gap-1">
-                <p className="text-muted-foreground text-xs">Broker</p>
-                <Controller
-                  name="brokerId"
-                  control={control}
-                  render={({ field }) => (
-                    <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                      <SelectTrigger
-                        className={`bg-background border-border w-full ${
-                          errors.brokerId ? 'border-red-500 focus-visible:ring-red-500' : ''
-                        }`}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <p className="text-muted-foreground text-xs font-medium">Taxes</p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-6 gap-1 text-xs text-blue-400"
+                      disabled={fields.length >= 10}
+                      onClick={() => append({ name: '', amount: '' })}
+                    >
+                      <Plus className="h-3 w-3" />
+                      Add tax
+                    </Button>
+                  </div>
+                  {fields.map((field, index) => (
+                    <div key={field.id} className="flex items-start gap-2">
+                      <div className="flex flex-1 flex-col gap-1">
+                        <Input
+                          placeholder="Name"
+                          autoComplete="off"
+                          {...register(`taxes.${index}.name`)}
+                          className={`bg-background border-border h-8 text-xs ${
+                            errors.taxes?.[index]?.name ? 'border-red-500 focus-visible:ring-red-500' : ''
+                          }`}
+                        />
+                      </div>
+                      <div className="flex flex-1 flex-col gap-1">
+                        <Input
+                          type="text"
+                          inputMode="decimal"
+                          placeholder="0.00"
+                          autoComplete="off"
+                          {...register(`taxes.${index}.amount`)}
+                          className={`bg-background border-border h-8 text-xs ${
+                            errors.taxes?.[index]?.amount ? 'border-red-500 focus-visible:ring-red-500' : ''
+                          }`}
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="mt-0.5 h-8 w-8 shrink-0 p-0 text-red-400 hover:text-red-300"
+                        onClick={() => remove(index)}
                       >
-                        <SelectValue placeholder={brokers ? 'Select a broker' : 'Loading...'} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {brokers?.map((b) => (
-                          <SelectItem key={b.id} value={b.id}>
-                            {b.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  {errors.taxes && !Array.isArray(errors.taxes) && (
+                    <p className="text-xs text-red-400">{errors.taxes.message}</p>
                   )}
-                />
-                {errors.brokerId && <p className="mt-1 text-xs text-red-400">{errors.brokerId.message}</p>}
-              </div>
-            </div>
+                </div>
+
+                <div className="border-border border-t" />
+
+                <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+                  <div className="flex flex-col gap-1">
+                    <p className="text-muted-foreground text-xs">Date</p>
+                    <Input
+                      type="datetime-local"
+                      autoComplete="off"
+                      {...register('date')}
+                      className={`bg-background border-border ${
+                        errors.date ? 'border-red-500 focus-visible:ring-red-500' : ''
+                      }`}
+                    />
+                    {errors.date && <p className="mt-1 text-xs text-red-400">{errors.date.message}</p>}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           <DialogFooter className="gap-2">
@@ -269,7 +280,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
             <Button
               type="submit"
               className="bg-blue-600 text-white hover:bg-blue-700"
-              disabled={isSubmitting || !brokersReady}
+              disabled={isSubmitting || !brokersReady || !selectedBrokerId || !selectedTransactionType}
             >
               {isSubmitting ? 'Adding...' : 'Add Transaction'}
             </Button>
