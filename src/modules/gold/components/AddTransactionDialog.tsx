@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/shared/shadcn/components/ui/dialog';
 import { Button } from '@/shared/shadcn/components/ui/button';
@@ -44,6 +44,8 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
     },
   });
 
+  const selectedSupplierId = useWatch({ control, name: 'supplierId' });
+
   useEffect(() => {
     if (open) {
       reset();
@@ -86,7 +88,36 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
 
         <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
           <div className="flex flex-col gap-y-4 px-6 py-4">
-            <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+            <div className="flex flex-col gap-1">
+              <p className="text-muted-foreground text-xs">Supplier</p>
+              <Controller
+                name="supplierId"
+                control={control}
+                render={({ field }) => (
+                  <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                    <SelectTrigger
+                      className={`bg-background border-border w-full ${
+                        errors.supplierId ? 'border-red-500 focus-visible:ring-red-500' : ''
+                      }`}
+                    >
+                      <SelectValue placeholder={suppliers ? 'Select a supplier' : 'Loading...'} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {suppliers?.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>
+                          {s.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+              {errors.supplierId && <p className="mt-1 text-xs text-red-400">{errors.supplierId.message}</p>}
+            </div>
+
+            <div className="border-border border-t" />
+
+            <div className={selectedSupplierId ? 'grid grid-cols-2 gap-x-4 gap-y-4' : 'hidden'}>
               <div className="flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">Grams</p>
                 <Input
@@ -168,9 +199,9 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
               </div>
             </div>
 
-            <div className="border-border border-t" />
+            <div className={selectedSupplierId ? 'border-border border-t' : 'hidden'} />
 
-            <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+            <div className={selectedSupplierId ? 'grid grid-cols-2 gap-x-4 gap-y-4' : 'hidden'}>
               <div className="flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">ARS Price</p>
                 <Input
@@ -244,33 +275,6 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                 {errors.date && <p className="mt-1 text-xs text-red-400">{errors.date.message}</p>}
               </div>
             </div>
-
-            <div className="flex flex-col gap-1">
-              <p className="text-muted-foreground text-xs">Supplier</p>
-              <Controller
-                name="supplierId"
-                control={control}
-                render={({ field }) => (
-                  <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                    <SelectTrigger
-                      className={`bg-background border-border w-full ${
-                        errors.supplierId ? 'border-red-500 focus-visible:ring-red-500' : ''
-                      }`}
-                    >
-                      <SelectValue placeholder={suppliers ? 'Select a supplier' : 'Loading...'} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {suppliers?.map((s) => (
-                        <SelectItem key={s.id} value={s.id}>
-                          {s.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.supplierId && <p className="mt-1 text-xs text-red-400">{errors.supplierId.message}</p>}
-            </div>
           </div>
 
           <DialogFooter className="gap-2">
@@ -286,7 +290,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
             <Button
               type="submit"
               className="bg-blue-600 text-white hover:bg-blue-700"
-              disabled={isSubmitting || !suppliersReady}
+              disabled={isSubmitting || !suppliersReady || !selectedSupplierId}
             >
               {isSubmitting ? 'Adding...' : 'Add Item'}
             </Button>
