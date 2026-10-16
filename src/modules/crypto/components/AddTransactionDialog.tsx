@@ -58,6 +58,11 @@ export function AddTransactionDialog({ open, onClose }: Props) {
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
   const isBuy = form.transactionType === 'buy';
+  const showTransactionFields = Boolean(
+    form.exchange && (form.transactionType === 'buy' || form.transactionType === 'sell'),
+  );
+  const cryptoSectionTitle = isBuy ? 'Crypto Bought' : 'Crypto Sold';
+  const stablecoinSectionTitle = isBuy ? 'Stablecoin Paid' : 'Stablecoin Received';
   const quantityInfo = isBuy ? 'Crypto quantity received' : 'Crypto quantity sold';
   const totalAmountInfo = isBuy ? 'Stablecoin amount paid' : 'Stablecoin amount obtained';
 
@@ -80,20 +85,20 @@ export function AddTransactionDialog({ open, onClose }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && handleClose()}>
-      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[90dvh] max-w-lg flex-col overflow-hidden">
+        <DialogHeader className="shrink-0">
           <DialogTitle>Add Transaction</DialogTitle>
         </DialogHeader>
 
         {/* ── Banner error ──────────────────────────────────────── */}
         {bannerError && (
-          <div className="mx-6 mt-4 flex items-start gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+          <div className="mx-6 mt-4 flex shrink-0 items-start gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{bannerError}</span>
           </div>
         )}
 
-        <div className="space-y-6 px-6 py-4">
+        <div className="dialog-scrollbar min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-6 py-4">
           <div className="space-y-3">
             <GroupLabel>Exchange</GroupLabel>
             <Select value={form.exchange} onValueChange={set('exchange')}>
@@ -132,11 +137,11 @@ export function AddTransactionDialog({ open, onClose }: Props) {
             </div>
           )}
 
-          {form.exchange && (form.transactionType === 'buy' || form.transactionType === 'sell') && (
+          {showTransactionFields && (
             <>
               {/* ── Group 1: Crypto IDs ───────────────────────────── */}
               <div className="space-y-3">
-                <GroupLabel>Crypto</GroupLabel>
+                <GroupLabel>{cryptoSectionTitle}</GroupLabel>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <FieldLabel>CoinGecko ID</FieldLabel>
@@ -195,7 +200,7 @@ export function AddTransactionDialog({ open, onClose }: Props) {
 
               {/* ── Stablecoin and total amount ────────────────────── */}
               <div className="space-y-3">
-                <GroupLabel>Stablecoin</GroupLabel>
+                <GroupLabel>{stablecoinSectionTitle}</GroupLabel>
                 <div>
                   <div className="mb-1 flex items-center gap-1">
                     <p className="text-muted-foreground text-xs">Total Amount</p>
@@ -272,16 +277,19 @@ export function AddTransactionDialog({ open, onClose }: Props) {
               </div>
             </>
           )}
+          <DialogFooter className="gap-2 p-0">
+            <Button variant="ghost" className="text-muted-foreground hover:bg-accent" onClick={handleClose}>
+              Cancel
+            </Button>
+            <Button
+              className="bg-blue-600 text-white hover:bg-blue-700"
+              onClick={handleSubmit}
+              disabled={!showTransactionFields}
+            >
+              Add Transaction
+            </Button>
+          </DialogFooter>
         </div>
-
-        <DialogFooter className="gap-2">
-          <Button variant="ghost" className="text-muted-foreground hover:bg-accent" onClick={handleClose}>
-            Cancel
-          </Button>
-          <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={handleSubmit}>
-            Add Transaction
-          </Button>
-        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

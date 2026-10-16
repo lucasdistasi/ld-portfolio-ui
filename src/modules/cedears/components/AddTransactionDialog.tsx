@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useForm, useFieldArray, useWatch, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, Plus, X } from 'lucide-react';
+import { AlertTriangle, Info, Plus, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/shared/shadcn/components/ui/dialog';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
@@ -69,15 +69,17 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !isSubmitting && handleClose()}>
-      <DialogContent className="max-h-[85vh] max-w-lg overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[85dvh] max-w-lg flex-col overflow-hidden">
+        <DialogHeader className="shrink-0">
           <DialogTitle>Add Cedear Transaction</DialogTitle>
         </DialogHeader>
 
         {error?.problem ? (
-          <DialogError problem={error.problem} />
+          <div className="shrink-0">
+            <DialogError problem={error.problem} />
+          </div>
         ) : error ? (
-          <div className="mx-6 mt-6 mb-2 rounded-md border border-red-500/30 bg-red-500/5 p-3">
+          <div className="mx-6 mt-6 mb-2 shrink-0 rounded-md border border-red-500/30 bg-red-500/5 p-3">
             <div className="flex items-start gap-2">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
               <p className="text-sm text-red-400">{error.message}</p>
@@ -85,8 +87,8 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
           </div>
         ) : null}
 
-        <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
-          <div className="flex flex-col gap-y-4 px-6 py-4">
+        <form className="flex min-h-0 flex-1 flex-col" onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
+          <div className="dialog-scrollbar flex min-h-0 flex-1 flex-col gap-y-4 overflow-y-auto overscroll-contain px-6 py-4">
             <div className="flex flex-col gap-1">
               <p className="text-muted-foreground text-xs">Broker</p>
               <Controller
@@ -142,8 +144,6 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
 
             {selectedBrokerId && selectedTransactionType && (
               <>
-                <div className="border-border border-t" />
-
                 <div className="grid grid-cols-2 gap-x-4 gap-y-4">
                   <div className="flex flex-col gap-1">
                     <p className="text-muted-foreground text-xs">Ticker</p>
@@ -175,7 +175,17 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <p className="text-muted-foreground text-xs">Subtotal</p>
+                    <div className="flex items-center gap-1">
+                      <p className="text-muted-foreground text-xs">Subtotal</p>
+                      <span
+                        className="text-muted-foreground inline-flex"
+                        aria-label="Transaction amount before taxes and fees"
+                        role="img"
+                        title="Transaction amount before taxes and fees"
+                      >
+                        <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    </div>
                     <Input
                       type="text"
                       inputMode="decimal"
@@ -265,26 +275,25 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                 </div>
               </>
             )}
+            <DialogFooter className="gap-2 p-0">
+              <Button
+                type="button"
+                variant="ghost"
+                className="text-muted-foreground hover:bg-accent"
+                onClick={handleClose}
+                disabled={isSubmitting}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="bg-blue-600 text-white hover:bg-blue-700"
+                disabled={isSubmitting || !brokersReady || !selectedBrokerId || !selectedTransactionType}
+              >
+                {isSubmitting ? 'Adding...' : 'Add Transaction'}
+              </Button>
+            </DialogFooter>
           </div>
-
-          <DialogFooter className="gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              className="text-muted-foreground hover:bg-accent"
-              onClick={handleClose}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              className="bg-blue-600 text-white hover:bg-blue-700"
-              disabled={isSubmitting || !brokersReady || !selectedBrokerId || !selectedTransactionType}
-            >
-              {isSubmitting ? 'Adding...' : 'Add Transaction'}
-            </Button>
-          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
