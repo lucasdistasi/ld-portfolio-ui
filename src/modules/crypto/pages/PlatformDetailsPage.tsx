@@ -90,7 +90,7 @@ export const PlatformDetailsPage = () => {
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">{platformName}</h1>
         <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
-          + Add Crypto Transaction
+          Add Crypto Transaction
         </Button>
       </div>
 

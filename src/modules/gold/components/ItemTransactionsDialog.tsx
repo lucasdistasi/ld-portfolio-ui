@@ -20,12 +20,12 @@ export function ItemTransactionsDialog({ item, onClose }: Props) {
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[85dvh] max-w-lg flex-col overflow-hidden">
+        <DialogHeader className="shrink-0">
           <DialogTitle>Item Details</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6 px-6 py-4">
+        <div className="dialog-scrollbar min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-6 py-4">
           {item && (
             <section>
               <ItemDetailGrid response={item} />
@@ -69,7 +69,7 @@ export function ItemTransactionsDialog({ item, onClose }: Props) {
           </section>
         </div>
 
-        <DialogFooter className="gap-2">
+        <DialogFooter className="shrink-0 gap-2">
           <Button variant="ghost" className="text-muted-foreground hover:bg-accent" onClick={onClose}>
             Close
           </Button>
