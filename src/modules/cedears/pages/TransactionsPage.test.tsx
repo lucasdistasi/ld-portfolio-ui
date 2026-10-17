@@ -1,15 +1,18 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse, delay } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { PageResponse } from '@/shared/types/pageResponse';
 import type { CedearTransactionResponse } from '@/modules/transactions/types/responses/cedearTransactionResponse';
 import { env } from '@/shared/config/env';
+import type { BrokerResponse } from '@/modules/cedears/types/responses/brokerResponse';
 import { server } from '@/test/server';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { TransactionsPage } from './TransactionsPage';
 
 const TRANSACTIONS_URL = `${env.api.transactionServiceApiBaseUrl}/v1/cedear-transactions`;
+const CEDEARS_TRANSACTIONS_URL = `${env.api.cedearsBalanceTrackerApiBaseUrl}/v1/transactions`;
+const BROKERS_URL = `${env.api.cedearsBalanceTrackerApiBaseUrl}/v1/brokers`;
 
 function transaction(overrides: Partial<CedearTransactionResponse> = {}): CedearTransactionResponse {
   return {
@@ -208,5 +211,100 @@ describe('Cedears TransactionsPage', () => {
 
     await waitFor(() => expect(screen.getByText('Error (503)')).toBeInTheDocument());
     expect(screen.getByText('The transaction service is temporarily unavailable.')).toBeInTheDocument();
+  });
+
+  it('submits a transaction, closes the dialog, and refreshes the transaction list', async () => {
+    const user = userEvent.setup();
+    const requests: URL[] = [];
+    let getCount = 0;
+    let submittedTransaction: unknown;
+
+    server.use(
+      http.get(TRANSACTIONS_URL, ({ request }) => {
+        requests.push(new URL(request.url));
+        getCount += 1;
+        const content = getCount === 1 ? [transaction()] : [transaction({ id: 'transaction-2', ticker: 'AAPL' })];
+        return HttpResponse.json(pageResponse(content, 0, 10));
+      }),
+      http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' } satisfies BrokerResponse])),
+      http.post(CEDEARS_TRANSACTIONS_URL, async ({ request }) => {
+        submittedTransaction = await request.json();
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderWithQueryClient(<TransactionsPage />);
+    expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Add Cedear Transaction' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Cedear Transaction' });
+
+    await selectOptionWithKeyboard(user, 'Broker', 'IOL');
+    await selectOptionWithKeyboard(user, 'Transaction type', 'BUY');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Ticker' }), 'AAPL');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Quantity' }), '3');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Subtotal' }), '1250.50');
+    await user.click(within(dialog).getByRole('button', { name: 'Add tax' }));
+    await user.type(within(dialog).getByRole('textbox', { name: 'Tax 1 name' }), 'Commission');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Tax 1 amount' }), '2.50');
+    fireEvent.change(within(dialog).getByLabelText('Date'), {
+      target: { value: '2026-01-15T12:00' },
+    });
+    await user.click(within(dialog).getByRole('button', { name: 'Add Transaction' }));
+
+    await waitFor(() =>
+      expect(submittedTransaction).toEqual({
+        ticker: 'AAPL',
+        quantity: 3,
+        type: 'BUY',
+        subtotal: 1250.5,
+        taxes: { Commission: 2.5 },
+        brokerId: 'broker-1',
+        date: '2026-01-15T12:00',
+      }),
+    );
+    expect(await screen.findByRole('cell', { name: 'AAPL' })).toBeInTheDocument();
+    expect(requests.length).toBeGreaterThan(1);
+    expect(screen.queryByRole('dialog', { name: 'Add Cedear Transaction' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the transaction dialog open and displays API validation errors', async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.get(TRANSACTIONS_URL, () => HttpResponse.json(pageResponse([transaction()], 0, 10))),
+      http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' } satisfies BrokerResponse])),
+      http.post(CEDEARS_TRANSACTIONS_URL, () =>
+        HttpResponse.json(
+          {
+            title: 'Invalid transaction',
+            status: 422,
+            detail: 'The transaction could not be saved.',
+            instance: '/v1/transactions',
+            errors: ['Ticker is not supported.'],
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+
+    renderWithQueryClient(<TransactionsPage />);
+    expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Add Cedear Transaction' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Add Cedear Transaction' });
+    await selectOptionWithKeyboard(user, 'Broker', 'IOL');
+    await selectOptionWithKeyboard(user, 'Transaction type', 'BUY');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Ticker' }), 'INVALID');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Quantity' }), '1');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Subtotal' }), '10');
+    fireEvent.change(within(dialog).getByLabelText('Date'), {
+      target: { value: '2026-01-15T12:00' },
+    });
+    await user.click(within(dialog).getByRole('button', { name: 'Add Transaction' }));
+
+    expect(await within(dialog).findByText('Invalid transaction (422)')).toBeInTheDocument();
+    expect(within(dialog).getByText('Ticker is not supported.')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Add Cedear Transaction' })).toBeInTheDocument();
   });
 });

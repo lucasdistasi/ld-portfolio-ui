@@ -68,6 +68,7 @@ export function AddBrokerDialog({ open, onClose, onAdd }: Props) {
           <div className="px-6 py-4">
             <p className="text-muted-foreground mb-1 text-xs">Broker Name</p>
             <Input
+              aria-label="Broker Name"
               placeholder="e.g. Balanz"
               autoComplete="off"
               maxLength={32}

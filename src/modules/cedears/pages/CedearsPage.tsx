@@ -94,6 +94,7 @@ const CedearsPage = () => {
             <div className="flex flex-col gap-1">
               <span className="text-muted-foreground text-xs">Search</span>
               <Input
+                aria-label="Search CEDEARs by ticker"
                 placeholder="Ticker..."
                 value={search}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
@@ -103,7 +104,7 @@ const CedearsPage = () => {
             <div className="flex flex-col gap-1">
               <span className="text-muted-foreground text-xs">Currency</span>
               <Select value={currency} onValueChange={(v) => setCurrency(v as CedearsCurrency)}>
-                <SelectTrigger className="bg-card border-border w-24">
+                <SelectTrigger aria-label="Currency" className="bg-card border-border w-24">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

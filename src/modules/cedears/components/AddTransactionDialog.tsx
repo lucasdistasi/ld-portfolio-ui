@@ -97,6 +97,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                 render={({ field }) => (
                   <Select value={field.value ?? ''} onValueChange={field.onChange}>
                     <SelectTrigger
+                      aria-label="Broker"
                       className={`bg-background border-border w-full ${
                         errors.brokerId ? 'border-red-500 focus-visible:ring-red-500' : ''
                       }`}
@@ -125,6 +126,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                   render={({ field }) => (
                     <Select value={field.value ?? ''} onValueChange={field.onChange}>
                       <SelectTrigger
+                        aria-label="Transaction type"
                         className={`bg-background border-border w-full ${
                           errors.type ? 'border-red-500 focus-visible:ring-red-500' : ''
                         }`}
@@ -148,6 +150,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                   <div className="flex flex-col gap-1">
                     <p className="text-muted-foreground text-xs">Ticker</p>
                     <Input
+                      aria-label="Ticker"
                       placeholder="e.g. SPY"
                       autoComplete="off"
                       maxLength={12}
@@ -162,6 +165,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                   <div className="flex flex-col gap-1">
                     <p className="text-muted-foreground text-xs">Quantity</p>
                     <Input
+                      aria-label="Quantity"
                       type="text"
                       inputMode="numeric"
                       placeholder="0"
@@ -187,6 +191,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                       </span>
                     </div>
                     <Input
+                      aria-label="Subtotal"
                       type="text"
                       inputMode="decimal"
                       placeholder="0.00"
@@ -221,6 +226,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                     <div key={field.id} className="flex items-start gap-2">
                       <div className="flex flex-1 flex-col gap-1">
                         <Input
+                          aria-label={`Tax ${index + 1} name`}
                           placeholder="Name"
                           autoComplete="off"
                           {...register(`taxes.${index}.name`)}
@@ -231,6 +237,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                       </div>
                       <div className="flex flex-1 flex-col gap-1">
                         <Input
+                          aria-label={`Tax ${index + 1} amount`}
                           type="text"
                           inputMode="decimal"
                           placeholder="0.00"
@@ -263,6 +270,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                   <div className="flex flex-col gap-1">
                     <p className="text-muted-foreground text-xs">Date</p>
                     <Input
+                      aria-label="Date"
                       type="datetime-local"
                       autoComplete="off"
                       {...register('date')}

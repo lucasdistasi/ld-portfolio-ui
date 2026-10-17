@@ -1,0 +1,98 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { env } from '@/shared/config/env';
+import { renderWithQueryClient } from '@/test/renderWithQueryClient';
+import { server } from '@/test/server';
+import { InsightsPage } from './InsightsPage';
+
+const CEDEARS_API_URL = env.api.cedearsBalanceTrackerApiBaseUrl;
+
+describe('Cedears InsightsPage', () => {
+  it('renders insight data and requests a new balance-history range when selected', async () => {
+    const user = userEvent.setup();
+    const historyRequests: URL[] = [];
+    const topCedearCurrencies: string[] = [];
+    const brokerCurrencies: string[] = [];
+
+    server.use(
+      http.get(`${CEDEARS_API_URL}/v1/insights/balance`, () =>
+        HttpResponse.json({
+          balance: { ars: '1000000.00', usd: '2500.50' },
+          netChange24h: { ars: '1234.56', usd: '12.34' },
+          percentChange24h: { ars: 1.2, usd: -0.5 },
+        }),
+      ),
+      http.get(`${CEDEARS_API_URL}/v1/insights/gainer`, () =>
+        HttpResponse.json({
+          arsGainer: {
+            ticker: 'ARS-GAINER',
+            price: '1500',
+            percentageLastDayChange: '2.2',
+            netLastDayChange: '32.1',
+          },
+          usdGainer: {
+            ticker: 'USD-GAINER',
+            price: '99.95',
+            percentageLastDayChange: '1.5',
+            netLastDayChange: '1.5',
+          },
+        }),
+      ),
+      http.get(`${CEDEARS_API_URL}/v1/insights/balances/history`, ({ request }) => {
+        historyRequests.push(new URL(request.url));
+        return HttpResponse.json({
+          balances: [
+            { date: '2026-10-10', balance: { ars: '1000000.00', usd: '2500.00' } },
+            { date: '2026-10-17', balance: { ars: '1010000.00', usd: '2510.00' } },
+          ],
+          change: { arsChange: 1.0, usdChange: 0.4 },
+          priceDifference: { arsDifference: '10000.00', usdDifference: '10.00' },
+        });
+      }),
+      http.get(`${CEDEARS_API_URL}/v1/insights/top-cedears`, ({ request }) => {
+        const currency = new URL(request.url).searchParams.get('currency') ?? '';
+        topCedearCurrencies.push(currency);
+        return HttpResponse.json([
+          {
+            ticker: currency === 'USD' ? 'USD-CEDEAR' : 'ARS-CEDEAR',
+            balance: currency === 'USD' ? '2000.00' : '100000.00',
+            percentage: 65,
+          },
+        ]);
+      }),
+      http.get(`${CEDEARS_API_URL}/v1/insights/brokers`, ({ request }) => {
+        const currency = new URL(request.url).searchParams.get('currency') ?? '';
+        brokerCurrencies.push(currency);
+        return HttpResponse.json([
+          {
+            name: currency === 'USD' ? 'USD-BROKER' : 'ARS-BROKER',
+            balance: currency === 'USD' ? '1500.00' : '75000.00',
+            percentage: 75,
+          },
+        ]);
+      }),
+    );
+
+    renderWithQueryClient(<InsightsPage />);
+
+    expect(await screen.findByText('$1.000.000,00')).toBeInTheDocument();
+    expect(screen.getByText('$2,500.50')).toBeInTheDocument();
+    expect(await screen.findByText('ARS-GAINER')).toBeInTheDocument();
+    expect(screen.getByText('USD-GAINER')).toBeInTheDocument();
+    expect(screen.getByText('ARS-CEDEAR')).toBeInTheDocument();
+    expect(screen.getByText('ARS-BROKER')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(topCedearCurrencies).toEqual(expect.arrayContaining(['ARS', 'USD']));
+      expect(brokerCurrencies).toEqual(expect.arrayContaining(['ARS', 'USD']));
+    });
+
+    await user.click(screen.getAllByRole('button', { name: '1M' })[0]);
+    await waitFor(() => {
+      expect(historyRequests.some((url) => url.searchParams.get('dateRange') === 'ONE_MONTH')).toBe(true);
+    });
+    expect(historyRequests[0]?.searchParams.get('dateRange')).toBe('ONE_WEEK');
+    expect(historyRequests.some((url) => url.searchParams.get('dateRange') === 'ONE_WEEK')).toBe(true);
+  });
+});
