@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AddTransactionDialog } from '@/modules/crypto/components/AddTransactionDialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
@@ -222,6 +223,7 @@ function fmt(value: number) {
 
 // ── component ────────────────────────────────────────────────────────────────
 export const TransactionsPage = () => {
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
 
   // sort (applied on button click)
@@ -283,10 +285,14 @@ export const TransactionsPage = () => {
 
   return (
     <>
+      <AddTransactionDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
+
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Transactions</h1>
-        <Button className="bg-blue-600 text-white hover:bg-blue-700">+ Add Transaction</Button>
+        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
+          Add Transaction
+        </Button>
       </div>
 
       {/* Filters */}

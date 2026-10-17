@@ -1,11 +1,12 @@
 import { http, HttpResponse } from 'msw/http';
 import { env } from '@/shared/config/env.ts';
 import { cedearHandlers } from './cedears.ts';
+import { cryptoHandlers } from './crypto.ts';
 import { goldHandlers } from './gold.ts';
 import { portfolioHandlers } from './portfolio.ts';
 import { transactionHandlers } from './transactions.ts';
 
-const handlers = [...portfolioHandlers, ...cedearHandlers, ...goldHandlers, ...transactionHandlers];
+const handlers = [...portfolioHandlers, ...cedearHandlers, ...cryptoHandlers, ...goldHandlers, ...transactionHandlers];
 const apiOrigins = new Set(Object.values(env.api).map((baseUrl) => new URL(baseUrl).origin));
 
 export const mockApiHandlers = [
