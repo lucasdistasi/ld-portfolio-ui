@@ -11,6 +11,7 @@ function requireEnv(name: string): string {
 export const env = {
   api: {
     portfolioBalanceTrackerApiBaseUrl: requireEnv('VITE_API_PORTFOLIO_BALANCE_TRACKER_BASE_URL'),
+    cryptoBalanceTrackerApiBaseUrl: requireEnv('VITE_API_CRYPTO_BALANCE_TRACKER_BASE_URL'),
     transactionServiceApiBaseUrl: requireEnv('VITE_API_TRANSACTION_SERVICE_BASE_URL'),
     aurumBalanceTrackerApiBaseUrl: requireEnv('VITE_API_AURUM_BALANCE_TRACKER_BASE_URL'),
     goldServiceApiBaseUrl: requireEnv('VITE_API_GOLD_SERVICE_BASE_URL'),
