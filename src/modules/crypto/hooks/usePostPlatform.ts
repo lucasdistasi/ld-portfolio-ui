@@ -1,6 +1,13 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { postPlatform } from '../api/postPlatform.ts';
 
 export function usePostPlatform() {
-  return useMutation({ mutationFn: postPlatform });
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: postPlatform,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['getPlatforms'] });
+    },
+  });
 }
