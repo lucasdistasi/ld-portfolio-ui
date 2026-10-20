@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { BrokerResponse } from '@/modules/cedears/types/responses/brokerResponse';
@@ -30,7 +31,11 @@ describe('Cedears BrokersPage', () => {
       }),
     );
 
-    renderWithQueryClient(<BrokersPage />);
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BrokersPage />
+      </MemoryRouter>,
+    );
     expect(await screen.findByRole('cell', { name: 'IOL' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Add Broker' }));
@@ -63,7 +68,11 @@ describe('Cedears BrokersPage', () => {
       ),
     );
 
-    renderWithQueryClient(<BrokersPage />);
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BrokersPage />
+      </MemoryRouter>,
+    );
     expect(await screen.findByRole('cell', { name: 'IOL' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Add Broker' }));
 
