@@ -1,4 +1,5 @@
 import type { CedearsInsightsResponse } from '@/modules/cedears/types/responses/cedearsInsightsResponse.ts';
+import type { CedearDetailsResponse } from '@/modules/cedears/types/responses/cedearDetailsResponse.ts';
 import type { BrokerResponse } from '@/modules/cedears/types/responses/brokerResponse.ts';
 import type { BrokerBalanceResponse } from '@/modules/cedears/types/responses/brokerBalanceResponse.ts';
 import type { BalanceSummaryResponse } from '@/modules/cedears/types/responses/balanceSummaryResponse.ts';
@@ -10,6 +11,7 @@ import { marketSnapshot } from './marketSnapshot.ts';
 const positions = [
   {
     ticker: 'AAPL',
+    name: 'Apple',
     quantity: 100,
     arsPrice: marketSnapshot.cedears.AAPL.certificateArs,
     usdPrice: marketSnapshot.cedears.AAPL.underlyingUsd / marketSnapshot.cedears.AAPL.ratio,
@@ -19,6 +21,7 @@ const positions = [
   },
   {
     ticker: 'NVDA',
+    name: 'NVIDIA',
     quantity: 500,
     arsPrice: marketSnapshot.cedears.NVDA.certificateArs,
     usdPrice: marketSnapshot.cedears.NVDA.underlyingUsd / marketSnapshot.cedears.NVDA.ratio,
@@ -54,6 +57,37 @@ export const cedearInsights: CedearsInsightsResponse[] = positionBalances.map((p
     usd: position.usdChange,
   },
   ratio: position.ratio,
+}));
+
+export const cedearDetails: CedearDetailsResponse[] = positionBalances.map((cedear) => ({
+  cedearInfo: {
+    ticker: cedear.ticker,
+    name: cedear.name,
+    ratio: cedear.ratio,
+    price: {
+      ars: cedear.arsPrice.toFixed(2),
+      usd: cedear.usdPrice.toFixed(4),
+    },
+    lastDayChange: {
+      ars: cedear.arsChange,
+      usd: cedear.usdChange,
+    },
+  },
+  balance: {
+    ars: cedear.arsBalance.toFixed(2),
+    usd: cedear.usdBalance.toFixed(2),
+  },
+  brokers: [
+    {
+      name: 'Balanz',
+      quantity: cedear.quantity,
+      balance: {
+        ars: cedear.arsBalance.toFixed(2),
+        usd: cedear.usdBalance.toFixed(2),
+      },
+      percentage: 100,
+    },
+  ],
 }));
 
 export const brokers: BrokerResponse[] = [

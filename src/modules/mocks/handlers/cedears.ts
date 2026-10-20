@@ -4,6 +4,7 @@ import {
   balanceSummary,
   brokerDistributionByCurrency,
   brokers,
+  cedearDetails,
   cedearInsights,
   createCedearBalanceHistory,
   topCedearsByCurrency,
@@ -14,6 +15,21 @@ import { getHistoryDates } from '../data/utils.ts';
 const api = env.api.cedearsBalanceTrackerApiBaseUrl;
 
 export const cedearHandlers = [
+  http.get(`${api}/cedears/:ticker`, ({ params }) => {
+    const ticker = String(params.ticker);
+    const detail = cedearDetails.find((cedear) => cedear.cedearInfo.ticker.toUpperCase() === ticker.toUpperCase());
+
+    return detail
+      ? HttpResponse.json(detail)
+      : HttpResponse.json(
+          {
+            title: 'CEDEAR not found',
+            status: 404,
+            detail: `No portfolio data found for ${ticker}.`,
+          },
+          { status: 404 },
+        );
+  }),
   http.get(`${api}/v1/brokers`, () => HttpResponse.json(brokers)),
   http.get(`${api}/v1/insights/balance`, () => HttpResponse.json(balanceSummary)),
   http.get(`${api}/v1/insights/cedears`, () => HttpResponse.json(cedearInsights)),
