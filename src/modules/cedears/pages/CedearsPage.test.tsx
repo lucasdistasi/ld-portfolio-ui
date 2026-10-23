@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { http, HttpResponse } from 'msw';
@@ -9,6 +9,8 @@ import { server } from '@/test/server';
 import CedearsPage from './CedearsPage';
 
 const CEDEARS_INSIGHTS_URL = `${env.api.cedearsBalanceTrackerApiBaseUrl}/v1/insights/cedears`;
+const BROKERS_URL = `${env.api.cedearsBalanceTrackerApiBaseUrl}/v1/brokers`;
+const TRANSACTIONS_URL = `${env.api.cedearsBalanceTrackerApiBaseUrl}/v1/transactions`;
 
 function cedear(ticker: string) {
   return {
@@ -108,5 +110,60 @@ describe('CedearsPage', () => {
     await waitFor(() => expect(screen.getByText('Error (503)')).toBeInTheDocument());
     expect(screen.getByText('The CEDEAR service is temporarily unavailable.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('submits a transaction from the dashboard and refreshes its CEDEAR list', async () => {
+    const user = userEvent.setup();
+    const insightRequests: URL[] = [];
+    let transactionPayload: unknown;
+    let transactionSubmitted = false;
+
+    server.use(
+      http.get(CEDEARS_INSIGHTS_URL, ({ request }) => {
+        insightRequests.push(new URL(request.url));
+        return HttpResponse.json([cedear(transactionSubmitted ? 'AAPL' : 'SPY')]);
+      }),
+      http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' }])),
+      http.post(TRANSACTIONS_URL, async ({ request }) => {
+        transactionPayload = await request.json();
+        transactionSubmitted = true;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <CedearsPage />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Add Cedear Transaction' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Add Cedear Transaction' });
+    await selectOptionWithKeyboard(user, 'Broker', 'IOL');
+    await selectOptionWithKeyboard(user, 'Transaction type', 'BUY');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Ticker' }), 'AAPL');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Quantity' }), '4');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Subtotal' }), '100.25');
+    fireEvent.change(within(dialog).getByLabelText('Date'), {
+      target: { value: '2026-01-15T12:00' },
+    });
+    await user.click(within(dialog).getByRole('button', { name: 'Add Transaction' }));
+
+    await waitFor(() =>
+      expect(transactionPayload).toEqual({
+        ticker: 'AAPL',
+        quantity: 4,
+        type: 'BUY',
+        subtotal: 100.25,
+        taxes: {},
+        brokerId: 'broker-1',
+        date: '2026-01-15T12:00',
+      }),
+    );
+    expect(await screen.findByRole('cell', { name: 'AAPL' })).toBeInTheDocument();
+    expect(insightRequests.length).toBeGreaterThan(1);
+    expect(screen.queryByRole('dialog', { name: 'Add Cedear Transaction' })).not.toBeInTheDocument();
   });
 });
