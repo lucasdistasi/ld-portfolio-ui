@@ -1,9 +1,9 @@
 import { aurumBalanceTrackerApi } from './client.ts';
-import type { SupplierResponse } from '../types/responses/suppliersResponse.ts';
+import type { VaultResponse } from '../types/responses/vaultResponse.ts';
 import { ApiError } from '@/shared/errors/ApiError.ts';
 
-export const getSuppliers = async (): Promise<SupplierResponse[]> => {
-  const response = await aurumBalanceTrackerApi.get<SupplierResponse[]>('/v1/suppliers');
+export const getVaults = async (): Promise<VaultResponse[]> => {
+  const response = await aurumBalanceTrackerApi.get<VaultResponse[]>('/v1/vaults');
 
   if (response.status === 204 || !response.data) {
     return [];

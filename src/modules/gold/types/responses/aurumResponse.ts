@@ -1,4 +1,4 @@
-import type { SupplierResponse } from './suppliersResponse.ts';
+import type { VaultResponse } from './vaultResponse.ts';
 
 export interface AurumResponse {
   id: string;
@@ -7,5 +7,6 @@ export interface AurumResponse {
   karat: number;
   type: string;
   description: string;
-  supplier: SupplierResponse;
+  supplier: string;
+  vault: VaultResponse;
 }

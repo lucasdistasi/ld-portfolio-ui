@@ -29,9 +29,13 @@ export function ItemDetailGrid({ response }: Props) {
           ${Number(response.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
         </p>
       </div>
-      <div className="col-span-2 flex flex-col gap-1">
+      <div className="flex flex-col gap-1">
+        <p className="text-muted-foreground text-xs">Vault</p>
+        <p className="text-sm font-semibold">{response.vault.name}</p>
+      </div>
+      <div className="flex flex-col gap-1">
         <p className="text-muted-foreground text-xs">Supplier</p>
-        <p className="text-sm font-semibold">{response.supplier.name}</p>
+        <p className="text-sm font-semibold">{response.supplier}</p>
       </div>
     </div>
   );
