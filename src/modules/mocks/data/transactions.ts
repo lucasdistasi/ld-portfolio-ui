@@ -351,7 +351,7 @@ export const latestTransactions: LatestTransactionsResponse[] = [
       name: item.description,
       quantity: item.grams,
       transactionType: transaction.transactionType,
-      platform: item.supplier.name,
+      platform: item.supplier,
       unitPrice: (transaction.usdPrice / Number(item.grams)).toFixed(2),
       totalPrice: transaction.usdPrice.toFixed(2),
       date: transaction.date,

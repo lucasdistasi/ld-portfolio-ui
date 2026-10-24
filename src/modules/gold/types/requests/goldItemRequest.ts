@@ -8,5 +8,6 @@ export interface GoldTransactionRequest {
   date: string;
   description: string;
   type: 'BAR' | 'COIN';
-  supplierId: string;
+  vaultId: string;
+  supplier: string;
 }
