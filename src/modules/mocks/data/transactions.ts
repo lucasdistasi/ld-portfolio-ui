@@ -3,6 +3,7 @@ import type { GoldTransactionResponse } from '@/modules/transactions/types/respo
 import type { LatestTransactionsResponse } from '@/modules/transactions/types/responses/latestTransactionsResponse.ts';
 import { cedearInsights } from './cedears.ts';
 import { goldItems } from './gold.ts';
+import { goldTransactionSeeds } from './goldTransactionSeeds.ts';
 import { marketSnapshot } from './marketSnapshot.ts';
 
 const feeBreakdown = {
@@ -180,105 +181,6 @@ export const cedearTransactions: CedearTransactionResponse[] = [
     originalTransactionDetails: null,
   },
 ];
-
-const goldTransactionSeeds = [
-  {
-    itemId: 'gold-001',
-    arsPrice: 2_178_000,
-    usdPrice: 1_348.54,
-    currency: 'USD',
-    type: 'BUY',
-    date: '2026-10-09',
-  },
-  {
-    itemId: 'gold-006',
-    arsPrice: 6_210_000,
-    usdPrice: 3_847.37,
-    currency: 'USD',
-    type: 'BUY',
-    date: '2026-10-08',
-  },
-  {
-    itemId: 'gold-002',
-    arsPrice: 4_280_000,
-    usdPrice: 2_650.2,
-    currency: 'ARS',
-    type: 'BUY',
-    date: '2026-10-06',
-  },
-  {
-    itemId: 'gold-007',
-    arsPrice: 3_130_000,
-    usdPrice: 1_938.4,
-    currency: 'USD',
-    type: 'BUY',
-    date: '2026-10-02',
-  },
-  {
-    itemId: 'gold-003',
-    arsPrice: 10_725_000,
-    usdPrice: 6_642.5,
-    currency: 'USD',
-    type: 'BUY',
-    date: '2026-09-25',
-  },
-  {
-    itemId: 'gold-009',
-    arsPrice: 1_720_000,
-    usdPrice: 1_065,
-    currency: 'ARS',
-    type: 'BUY',
-    date: '2026-09-18',
-  },
-  {
-    itemId: 'gold-004',
-    arsPrice: 1_080_000,
-    usdPrice: 668.2,
-    currency: 'USD',
-    type: 'BUY',
-    date: '2026-09-11',
-  },
-  {
-    itemId: 'gold-008',
-    arsPrice: 1_570_000,
-    usdPrice: 971.5,
-    currency: 'USD',
-    type: 'BUY',
-    date: '2026-09-04',
-  },
-  {
-    itemId: 'gold-005',
-    arsPrice: 435_000,
-    usdPrice: 269.3,
-    currency: 'ARS',
-    type: 'BUY',
-    date: '2026-08-28',
-  },
-  {
-    itemId: 'gold-010',
-    arsPrice: 635_000,
-    usdPrice: 393,
-    currency: 'USD',
-    type: 'BUY',
-    date: '2026-08-14',
-  },
-  {
-    itemId: 'gold-011',
-    arsPrice: 205_000,
-    usdPrice: 127,
-    currency: 'ARS',
-    type: 'BUY',
-    date: '2026-08-07',
-  },
-  {
-    itemId: 'gold-012',
-    arsPrice: 2_200_000,
-    usdPrice: 1_362,
-    currency: 'USD',
-    type: 'BUY',
-    date: '2026-07-31',
-  },
-] as const;
 
 export const goldTransactions: GoldTransactionResponse[] = goldTransactionSeeds.map((transaction, index) => ({
   id: `gold-tx-${String(index + 1).padStart(3, '0')}`,

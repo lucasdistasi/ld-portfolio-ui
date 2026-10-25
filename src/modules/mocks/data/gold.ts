@@ -4,7 +4,8 @@ import type { BalanceByTypeResponse } from '@/modules/gold/types/responses/balan
 import type { HistoricalBalanceResponse } from '@/modules/gold/types/responses/historicalBalanceResponse.ts';
 import type { TotalBalanceResponse } from '@/modules/gold/types/responses/totalBalanceResponse.ts';
 import type { TroyOuncePriceResponse } from '@/modules/gold/types/responses/troyOuncePriceResponse.ts';
-import { MARKET_DATA_CACHED_AT, marketSnapshot } from './marketSnapshot.ts';
+import { goldTransactionSeeds } from './goldTransactionSeeds.ts';
+import { marketSnapshot } from './marketSnapshot.ts';
 
 export const goldVaults: VaultResponse[] = [
   {
@@ -138,17 +139,31 @@ const itemSeeds = [
 
 const vaultById = new Map(goldVaults.map((vault) => [vault.id, vault]));
 const goldPricePerGram = marketSnapshot.gold.pricePerTroyOunceUsd / 31.1035;
+const transactionByItemId = new Map(goldTransactionSeeds.map((transaction) => [transaction.itemId, transaction]));
+const itemsWithoutUnrealizedPnl = new Set(['gold-010', 'gold-011', 'gold-012']);
 
-export const goldItems: AurumResponse[] = itemSeeds.map((item) => ({
-  id: item.id,
-  price: (item.grams * goldPricePerGram * (item.karat / 24)).toFixed(2),
-  grams: item.grams.toFixed(2),
-  karat: item.karat,
-  type: item.type,
-  description: item.description,
-  supplier: item.supplier,
-  vault: vaultById.get(item.vaultId)!,
-}));
+export const goldItems: AurumResponse[] = itemSeeds.map((item) => {
+  const currentPrice = Number((item.grams * goldPricePerGram * (item.karat / 24)).toFixed(2));
+  const transaction = transactionByItemId.get(item.id)!;
+  const netUnrealizedPnl = currentPrice - transaction.usdPrice;
+
+  return {
+    id: item.id,
+    price: currentPrice.toFixed(2),
+    grams: item.grams.toFixed(2),
+    karat: item.karat,
+    type: item.type,
+    description: item.description,
+    supplier: item.supplier,
+    vault: vaultById.get(item.vaultId)!,
+    unrealizedPnl: itemsWithoutUnrealizedPnl.has(item.id)
+      ? null
+      : {
+          netUnrealizedPnl: netUnrealizedPnl.toFixed(2),
+          percentageUnrealizedPnl: ((netUnrealizedPnl / transaction.usdPrice) * 100).toFixed(4),
+        },
+  };
+});
 
 export const mockGoldBalance = goldItems.reduce((sum, item) => sum + Number(item.price), 0);
 const barsBalance = goldItems.filter((item) => item.type === 'BAR').reduce((sum, item) => sum + Number(item.price), 0);
@@ -190,5 +205,3 @@ export function createGoldBalanceHistory(dates: string[]): HistoricalBalanceResp
     absoluteChange: (mockGoldBalance - mockGoldBalance / 1.1905).toFixed(2),
   };
 }
-
-export const goldDataCachedAt = MARKET_DATA_CACHED_AT;
