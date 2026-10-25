@@ -151,6 +151,108 @@ describe('Cedears TransactionsPage', () => {
     expect(requests).toHaveLength(1);
   });
 
+  it('clears the applied filters and returns to the default first-page results', async () => {
+    const user = userEvent.setup();
+    const requestedUrls: URL[] = [];
+    const qqqTransactions = Array.from({ length: 21 }, (_, index) =>
+      transaction({
+        id: `qqq-${index + 1}`,
+        ticker: `QQQ${index + 1}`,
+        transactionType: 'SELL',
+        quantity: index + 1,
+      }),
+    );
+
+    server.use(
+      http.get(TRANSACTIONS_URL, ({ request }) => {
+        const url = new URL(request.url);
+        requestedUrls.push(url);
+        const page = Number(url.searchParams.get('page') ?? 0);
+        const size = Number(url.searchParams.get('size') ?? 10);
+
+        if (url.searchParams.get('ticker') === 'QQQ') {
+          return HttpResponse.json(
+            pageResponse(qqqTransactions.slice(page * size, (page + 1) * size), page, size, qqqTransactions.length),
+          );
+        }
+
+        return HttpResponse.json(pageResponse([transaction()], page, size));
+      }),
+    );
+
+    renderWithQueryClient(<TransactionsPage />);
+    expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
+
+    await user.type(screen.getByRole('textbox', { name: 'Ticker' }), 'QQQ');
+    await user.type(screen.getByRole('textbox', { name: 'Broker' }), 'IOL');
+    await user.type(screen.getByRole('spinbutton', { name: 'Qty ≥' }), '2');
+    await user.type(screen.getByRole('spinbutton', { name: 'Qty ≤' }), '8');
+    fireEvent.change(screen.getByLabelText('Date from'), { target: { value: '2026-01-01' } });
+    fireEvent.change(screen.getByLabelText('Date to'), { target: { value: '2026-01-31' } });
+    await selectOptionWithKeyboard(user, 'Type', 'Sell');
+    await selectOptionWithKeyboard(user, 'Sort by', 'Quantity');
+    await selectOptionWithKeyboard(user, 'Direction', 'Ascending');
+    await user.click(screen.getByRole('checkbox', { name: 'Split adjusted' }));
+    await user.click(screen.getByRole('button', { name: 'Apply' }));
+
+    expect(await screen.findByRole('cell', { name: 'QQQ1' })).toBeInTheDocument();
+    const appliedRequest = requestedUrls.at(-1);
+    expect(appliedRequest?.searchParams.get('ticker')).toBe('QQQ');
+    expect(appliedRequest?.searchParams.get('broker')).toBe('IOL');
+    expect(appliedRequest?.searchParams.get('minQuantity')).toBe('2');
+    expect(appliedRequest?.searchParams.get('maxQuantity')).toBe('8');
+    expect(appliedRequest?.searchParams.get('transactionType')).toBe('SELL');
+    expect(appliedRequest?.searchParams.get('sortBy')).toBe('QUANTITY');
+    expect(appliedRequest?.searchParams.get('sortOrder')).toBe('ASC');
+    expect(appliedRequest?.searchParams.get('splitAdjusted')).toBe('true');
+
+    await user.click(screen.getByRole('button', { name: 'Page 2' }));
+    expect(await screen.findByRole('cell', { name: 'QQQ11' })).toBeInTheDocument();
+    expect(requestedUrls.at(-1)?.searchParams.get('page')).toBe('1');
+
+    await selectOptionWithKeyboard(user, 'Results per page', '15');
+    expect(await screen.findByRole('cell', { name: 'QQQ15' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Page 2' }));
+    expect(await screen.findByRole('cell', { name: 'QQQ16' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+
+    expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
+    expect(screen.queryByRole('cell', { name: 'QQQ11' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Ticker' })).toHaveValue('');
+    expect(screen.getByRole('textbox', { name: 'Broker' })).toHaveValue('');
+    expect(screen.getByRole('spinbutton', { name: 'Qty ≥' })).toHaveValue(null);
+    expect(screen.getByRole('spinbutton', { name: 'Qty ≤' })).toHaveValue(null);
+    expect(screen.getByLabelText('Date from')).toHaveValue('');
+    expect(screen.getByLabelText('Date to')).toHaveValue('');
+    expect(screen.getByRole('checkbox', { name: 'Split adjusted' })).not.toBeChecked();
+    expect(screen.getByRole('combobox', { name: 'Type' })).toHaveTextContent('All');
+    expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveTextContent('Date');
+    expect(screen.getByRole('combobox', { name: 'Direction' })).toHaveTextContent('Descending');
+
+    await waitFor(() => {
+      expect(requestedUrls.at(-1)?.searchParams.get('page')).toBe('0');
+      expect(requestedUrls.at(-1)?.searchParams.get('size')).toBe('15');
+    });
+    const clearedRequest = requestedUrls.at(-1);
+    expect(clearedRequest?.searchParams.get('page')).toBe('0');
+    expect(clearedRequest?.searchParams.get('size')).toBe('15');
+    for (const parameter of [
+      'ticker',
+      'broker',
+      'minQuantity',
+      'maxQuantity',
+      'fromDate',
+      'toDate',
+      'transactionType',
+      'sortBy',
+      'sortOrder',
+      'splitAdjusted',
+    ]) {
+      expect(clearedRequest?.searchParams.has(parameter)).toBe(false);
+    }
+  });
+
   it('changes pages and resets to the first page when the page size changes', async () => {
     const user = userEvent.setup();
     const allTransactions = Array.from({ length: 21 }, (_, index) =>

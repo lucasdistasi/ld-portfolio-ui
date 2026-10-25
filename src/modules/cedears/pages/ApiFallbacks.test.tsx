@@ -1,0 +1,168 @@
+import '@testing-library/jest-dom/vitest';
+import type { ReactElement } from 'react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { MemoryRouter } from 'react-router-dom';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { getBrokers } from '@/modules/cedears/api/getBrokers';
+import { getCedearsInsights } from '@/modules/cedears/api/getCedearsInsights';
+import { BalanceCardsComponent } from '@/modules/cedears/components/BalanceCardsComponent';
+import { BrokersPage } from '@/modules/cedears/pages/BrokersPage';
+import CedearsPage from '@/modules/cedears/pages/CedearsPage';
+import { InsightsPage } from '@/modules/cedears/pages/InsightsPage';
+import { env } from '@/shared/config/env';
+
+const CEDEARS_API_URL = env.api.cedearsBalanceTrackerApiBaseUrl;
+const BROKERS_URL = `${CEDEARS_API_URL}/v1/brokers`;
+const server = setupServer();
+
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+afterEach(() => {
+  server.resetHandlers();
+  cleanup();
+});
+afterAll(() => server.close());
+
+function renderWithQueryClient(ui: ReactElement) {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, gcTime: 0 },
+    },
+  });
+
+  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+}
+
+function noContentResponse() {
+  return new HttpResponse(null, { status: 204 });
+}
+
+function serviceUnavailable(instance: string) {
+  return HttpResponse.json(
+    {
+      title: 'Service unavailable',
+      status: 503,
+      detail: `The CEDEAR service is unavailable (${instance}).`,
+      instance,
+      errors: [],
+    },
+    { status: 503 },
+  );
+}
+
+describe('Cedears API fallback behavior', () => {
+  it('shows the empty brokers state when the brokers endpoint returns 204', async () => {
+    server.use(http.get(BROKERS_URL, noContentResponse));
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BrokersPage />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('No brokers found')).toBeInTheDocument();
+  });
+
+  it('shows a useful error when the brokers endpoint fails', async () => {
+    server.use(http.get(BROKERS_URL, () => serviceUnavailable('/v1/brokers')));
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BrokersPage />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Error (503)')).toBeInTheDocument();
+    expect(screen.getByText('The CEDEAR service is unavailable (/v1/brokers).')).toBeInTheDocument();
+  });
+
+  it('rejects a malformed brokers response instead of treating it as a list', async () => {
+    server.use(http.get(BROKERS_URL, () => HttpResponse.json({ brokers: [] })));
+
+    await expect(getBrokers()).rejects.toThrow('Unexpected response format');
+  });
+
+  it('shows the empty CEDEAR state when the insights endpoint returns 204', async () => {
+    server.use(http.get(`${CEDEARS_API_URL}/v1/insights/cedears`, noContentResponse));
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <CedearsPage />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('No cedears found')).toBeInTheDocument();
+  });
+
+  it('rejects a malformed CEDEAR insights response instead of treating it as an array', async () => {
+    server.use(http.get(`${CEDEARS_API_URL}/v1/insights/cedears`, () => HttpResponse.json({ items: [] })));
+
+    await expect(getCedearsInsights('ARS')).rejects.toThrow('Unexpected response format');
+  });
+
+  it.each([404, 500])('shows balance-card errors when the summary endpoint returns %s', async (status) => {
+    server.use(
+      http.get(`${CEDEARS_API_URL}/v1/insights/balance`, () =>
+        HttpResponse.json(
+          {
+            title: status === 404 ? 'Balance not found' : 'Service unavailable',
+            status,
+            detail: 'The balance summary could not be loaded.',
+            instance: '/v1/insights/balance',
+            errors: [],
+          },
+          { status },
+        ),
+      ),
+    );
+
+    renderWithQueryClient(<BalanceCardsComponent />);
+
+    await waitFor(() => expect(screen.getAllByText('Error retrieving data')).toHaveLength(2));
+  });
+
+  it('shows no-data fallbacks when insight endpoints return 204', async () => {
+    server.use(
+      http.get(`${CEDEARS_API_URL}/v1/insights/balance`, () =>
+        HttpResponse.json({
+          balance: { ars: '0', usd: '0' },
+          netChange24h: { ars: '0', usd: '0' },
+          percentChange24h: { ars: 0, usd: 0 },
+        }),
+      ),
+      http.get(`${CEDEARS_API_URL}/v1/insights/gainer`, noContentResponse),
+      http.get(`${CEDEARS_API_URL}/v1/insights/balances/history`, noContentResponse),
+      http.get(`${CEDEARS_API_URL}/v1/insights/top-cedears`, noContentResponse),
+      http.get(`${CEDEARS_API_URL}/v1/insights/brokers`, noContentResponse),
+    );
+
+    renderWithQueryClient(<InsightsPage />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Not enough data')).toHaveLength(2);
+      expect(screen.getAllByText('Not enough data for this time range. Try selecting a different range.')).toHaveLength(
+        2,
+      );
+    });
+    expect(screen.queryByText('Error retrieving data')).not.toBeInTheDocument();
+  });
+
+  it('shows section-level error fallbacks when Insights APIs fail', async () => {
+    server.use(
+      http.get(`${CEDEARS_API_URL}/v1/insights/balance`, () => serviceUnavailable('/v1/insights/balance')),
+      http.get(`${CEDEARS_API_URL}/v1/insights/gainer`, () => serviceUnavailable('/v1/insights/gainer')),
+      http.get(`${CEDEARS_API_URL}/v1/insights/balances/history`, () =>
+        serviceUnavailable('/v1/insights/balances/history'),
+      ),
+      http.get(`${CEDEARS_API_URL}/v1/insights/top-cedears`, () => serviceUnavailable('/v1/insights/top-cedears')),
+      http.get(`${CEDEARS_API_URL}/v1/insights/brokers`, () => serviceUnavailable('/v1/insights/brokers')),
+    );
+
+    renderWithQueryClient(<InsightsPage />);
+
+    await waitFor(() => expect(screen.getAllByText('Error retrieving data')).toHaveLength(8));
+    expect(screen.getByRole('heading', { name: 'CEDEARS Portfolio' })).toBeInTheDocument();
+  });
+});
