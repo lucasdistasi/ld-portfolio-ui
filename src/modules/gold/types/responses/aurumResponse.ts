@@ -1,6 +1,6 @@
 import type { VaultResponse } from './vaultResponse.ts';
 
-export interface AurumResponse {
+export interface GoldItemResponse {
   id: string;
   price: string;
   grams: string;
@@ -9,4 +9,13 @@ export interface AurumResponse {
   description: string;
   supplier: string;
   vault: VaultResponse;
+}
+
+export interface UnrealizedPnlResponse {
+  netUnrealizedPnl: string;
+  percentageUnrealizedPnl: string;
+}
+
+export interface AurumResponse extends GoldItemResponse {
+  unrealizedPnl: UnrealizedPnlResponse | null;
 }

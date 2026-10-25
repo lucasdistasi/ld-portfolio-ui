@@ -6,6 +6,7 @@ import { ApiError } from '@/shared/errors/ApiError';
 import { useGetGoldItem } from '../hooks/useGetGoldItem';
 import { ItemDetailGrid } from './ItemDetailGrid';
 import { TransactionCard } from './TransactionCard';
+import { UnrealizedPnlSection } from './UnrealizedPnlSection';
 import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse';
 
 interface Props {
@@ -32,6 +33,10 @@ export function ItemDetailDialog({ itemId, transaction, onClose }: Props) {
               <TransactionCard transaction={transaction} />
             </section>
           )}
+
+          <hr className="border-border" />
+
+          {data && <UnrealizedPnlSection value={data.unrealizedPnl} />}
 
           <hr className="border-border" />
 
