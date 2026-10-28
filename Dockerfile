@@ -22,7 +22,7 @@ COPY . .
 RUN pnpm build
 
 # 2. production stage (nginx, non-root)
-FROM nginxinc/nginx-unprivileged:1.30-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 # SPA routing fix
