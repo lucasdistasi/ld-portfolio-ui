@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
@@ -14,16 +13,34 @@ import { AddTransactionDialog } from '@/modules/cedears/components/AddTransactio
 import type { TransactionForm } from '@/modules/cedears/schemas/transaction.schema';
 import type { CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
 
-const formatPrice = (val: string, locale: string) =>
-  val ? `$${Number(val).toLocaleString(locale, { minimumFractionDigits: 2 })}` : '-';
+const amountColumnClass = 'min-w-[9rem] text-center';
+const percentageColumnClass = 'min-w-[5.5rem] text-center';
 
-const formatBalance = (val: string, locale: string) =>
-  val ? `$${Number(val).toLocaleString(locale, { minimumFractionDigits: 2 })}` : '-';
+const formatPrice = (val: string | null | undefined, locale: string) =>
+  val != null && val.trim() !== '' ? `$${Number(val).toLocaleString(locale, { minimumFractionDigits: 2 })}` : '-';
+
+const formatBalance = (val: string | null | undefined, locale: string) =>
+  val != null && val.trim() !== '' ? `$${Number(val).toLocaleString(locale, { minimumFractionDigits: 2 })}` : '-';
 
 const changeColor = (val: number) =>
   val > 0 ? 'text-emerald-400' : val < 0 ? 'text-red-400' : 'text-muted-foreground';
 
 const changeSign = (val: number) => (val > 0 ? '+' : '');
+
+const formatPercentage = (val: string | null | undefined, locale: string) => {
+  if (val == null || val.trim() === '') return '-';
+
+  const percentage = Number(val);
+  return Number.isFinite(percentage)
+    ? `${changeSign(percentage)}${percentage.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`
+    : '-';
+};
+
+const formatPnlColor = (val: string | null | undefined) => {
+  if (val == null || val.trim() === '' || !Number.isFinite(Number(val))) return 'text-muted-foreground';
+
+  return changeColor(Number(val));
+};
 
 const CedearsPage = () => {
   useDocumentTitle('CEDEARs');
@@ -33,6 +50,8 @@ const CedearsPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const { mutateAsync } = usePostTransaction();
   const { data, isLoading, isFetching, error } = useGetCedearsInsights(currency);
+  const currencyKey = currency === 'ARS' ? 'ars' : 'usd';
+  const locale = currency === 'ARS' ? 'es-AR' : 'en-US';
 
   if (isLoading) {
     return (
@@ -102,15 +121,24 @@ const CedearsPage = () => {
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-muted-foreground text-xs">Currency</span>
-              <Select value={currency} onValueChange={(v) => setCurrency(v as CedearsCurrency)}>
-                <SelectTrigger className="bg-card border-border w-24">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ARS">ARS</SelectItem>
-                  <SelectItem value="USD">USD</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="flex gap-1">
+                {(['ARS', 'USD'] as const).map((value) => (
+                  <Button
+                    key={value}
+                    size="sm"
+                    variant={currency === value ? 'default' : 'ghost'}
+                    className={
+                      currency === value
+                        ? `${value === 'ARS' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white`
+                        : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                    }
+                    aria-pressed={currency === value}
+                    onClick={() => setCurrency(value)}
+                  >
+                    {value}
+                  </Button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -124,29 +152,26 @@ const CedearsPage = () => {
                   <TableHead className="text-muted-foreground pl-6">Ticker</TableHead>
                   <TableHead className="text-muted-foreground text-center">% Alloc</TableHead>
                   <TableHead className="text-muted-foreground text-center">Qty</TableHead>
-                  <TableHead className="bg-blue-500/5 text-center">
-                    <span className="font-semibold text-blue-400">ARS</span>{' '}
+                  <TableHead className={amountColumnClass}>
                     <span className="text-muted-foreground">Balance</span>
                   </TableHead>
-                  <TableHead className="bg-emerald-500/5 text-center">
-                    <span className="font-semibold text-emerald-400">USD</span>{' '}
-                    <span className="text-muted-foreground">Balance</span>
-                  </TableHead>
-                  <TableHead className="bg-blue-500/5 text-center">
-                    <span className="font-semibold text-blue-400">ARS</span>{' '}
+                  <TableHead className={amountColumnClass}>
                     <span className="text-muted-foreground">Price</span>
                   </TableHead>
-                  <TableHead className="bg-emerald-500/5 text-center">
-                    <span className="font-semibold text-emerald-400">USD</span>{' '}
-                    <span className="text-muted-foreground">Price</span>
-                  </TableHead>
-                  <TableHead className="bg-blue-500/5 text-center">
-                    <span className="font-semibold text-blue-400">ARS</span>{' '}
+                  <TableHead className={percentageColumnClass}>
                     <span className="text-muted-foreground">24h</span>
                   </TableHead>
-                  <TableHead className="bg-emerald-500/5 text-center">
-                    <span className="font-semibold text-emerald-400">USD</span>{' '}
-                    <span className="text-muted-foreground">24h</span>
+                  <TableHead className={amountColumnClass}>
+                    <span className="text-muted-foreground">Avg Buy</span>
+                  </TableHead>
+                  <TableHead className={amountColumnClass}>
+                    <span className="text-muted-foreground">Avg Sell</span>
+                  </TableHead>
+                  <TableHead className={amountColumnClass}>
+                    <span className="text-muted-foreground">Realized PnL</span>
+                  </TableHead>
+                  <TableHead className={amountColumnClass}>
+                    <span className="text-muted-foreground">Unrealized PnL</span>
                   </TableHead>
                   <TableHead className="text-muted-foreground text-center">Ratio</TableHead>
                   <TableHead className="text-muted-foreground pr-6 text-center" />
@@ -155,18 +180,16 @@ const CedearsPage = () => {
               <TableBody>
                 {filtered.length === 0 ? (
                   <TableRow className="border-border hover:bg-transparent">
-                    <TableCell colSpan={12} className="text-muted-foreground py-12 text-center">
+                    <TableCell colSpan={13} className="text-muted-foreground py-12 text-center">
                       No cedears match your search
                     </TableCell>
                   </TableRow>
                 ) : (
                   filtered.map((cedear, index) => {
-                    const arsPrice = cedear.currentPrice.ars;
-                    const usdPrice = cedear.currentPrice.usd;
-                    const arsBalance = cedear.balance.ars;
-                    const usdBalance = cedear.balance.usd;
-                    const arsChange = cedear.lastDayPercentageChange.ars;
-                    const usdChange = cedear.lastDayPercentageChange.usd;
+                    const averageBuyPrice = cedear.historicalSummary?.averageBuySellPrice?.averageBuyPrice;
+                    const averageSellPrice = cedear.historicalSummary?.averageBuySellPrice?.averageSellPrice;
+                    const historicalPnl = cedear.historicalSummary?.historicalPnl?.[currencyKey];
+                    const dailyChange = cedear.lastDayPercentageChange[currencyKey];
 
                     return (
                       <TableRow key={cedear.ticker} className="border-border hover:bg-accent/50">
@@ -176,21 +199,41 @@ const CedearsPage = () => {
                           {cedear.percentage.toFixed(1)}%
                         </TableCell>
                         <TableCell className="text-muted-foreground text-center">{cedear.quantity}</TableCell>
-                        <TableCell className="bg-blue-500/5 text-center font-semibold">
-                          {formatBalance(arsBalance, 'es-AR')}
+                        <TableCell className={`${amountColumnClass} font-semibold`}>
+                          {formatBalance(cedear.balance[currencyKey], locale)}
                         </TableCell>
-                        <TableCell className="bg-emerald-500/5 text-center font-semibold">
-                          {formatBalance(usdBalance, 'en-US')}
+                        <TableCell className={amountColumnClass}>
+                          {formatPrice(cedear.currentPrice[currencyKey], locale)}
                         </TableCell>
-                        <TableCell className="bg-blue-500/5 text-center">{formatPrice(arsPrice, 'es-AR')}</TableCell>
-                        <TableCell className="bg-emerald-500/5 text-center">{formatPrice(usdPrice, 'en-US')}</TableCell>
-                        <TableCell className={`text-center font-medium ${changeColor(arsChange)} bg-blue-500/5`}>
-                          {changeSign(arsChange)}
-                          {arsChange.toFixed(2)}%
+                        <TableCell className={`${percentageColumnClass} font-medium ${changeColor(dailyChange)}`}>
+                          {changeSign(dailyChange)}
+                          {dailyChange.toFixed(2)}%
                         </TableCell>
-                        <TableCell className={`text-center font-medium ${changeColor(usdChange)} bg-emerald-500/5`}>
-                          {changeSign(usdChange)}
-                          {usdChange.toFixed(2)}%
+                        <TableCell className={amountColumnClass}>
+                          {formatPrice(averageBuyPrice?.[currencyKey], locale)}
+                        </TableCell>
+                        <TableCell className={amountColumnClass}>
+                          {formatPrice(averageSellPrice?.[currencyKey], locale)}
+                        </TableCell>
+                        <TableCell className={amountColumnClass}>
+                          <div className="flex flex-col items-center">
+                            <span className={`font-medium ${formatPnlColor(historicalPnl?.realizedNet)}`}>
+                              {formatPrice(historicalPnl?.realizedNet, locale)}
+                            </span>
+                            <span className="text-muted-foreground text-xs">
+                              {formatPercentage(historicalPnl?.realizedPct, locale)}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className={amountColumnClass}>
+                          <div className="flex flex-col items-center">
+                            <span className={`font-medium ${formatPnlColor(historicalPnl?.unrealizedNet)}`}>
+                              {formatPrice(historicalPnl?.unrealizedNet, locale)}
+                            </span>
+                            <span className="text-muted-foreground text-xs">
+                              {formatPercentage(historicalPnl?.unrealizedPct, locale)}
+                            </span>
+                          </div>
                         </TableCell>
                         <TableCell className="text-muted-foreground text-center">
                           {cedear.ratio != null ? `${cedear.ratio}:1` : '-'}
