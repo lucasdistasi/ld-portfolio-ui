@@ -52,7 +52,7 @@ describe('CedearsPage', () => {
     );
 
     expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
-    await selectOptionWithKeyboard(user, 'Currency', 'USD');
+    await user.click(screen.getByRole('button', { name: 'USD' }));
 
     expect(await screen.findByRole('cell', { name: 'QQQ' })).toBeInTheDocument();
     expect(screen.queryByRole('cell', { name: 'SPY' })).not.toBeInTheDocument();
