@@ -4,7 +4,7 @@ import {
   createGoldBalanceHistory,
   goldBalanceByType,
   goldItems,
-  goldSuppliers,
+  goldVaults,
   totalGoldBalance,
   troyOuncePrice,
 } from '../data/gold.ts';
@@ -31,7 +31,13 @@ export const goldHandlers = [
           },
         );
   }),
-  http.get(`${aurumApi}/v1/suppliers`, () => HttpResponse.json(goldSuppliers)),
+  http.get(`${aurumApi}/v1/vaults`, () => HttpResponse.json(goldVaults)),
+  http.post(`${aurumApi}/v1/vaults`, async ({ request }) => {
+    const { name } = (await request.json()) as { name: string };
+    const vault = { id: crypto.randomUUID(), name: name.trim().toUpperCase() };
+    goldVaults.push(vault);
+    return HttpResponse.json(vault, { status: 201 });
+  }),
   http.get(`${aurumApi}/v1/total-balance`, () => HttpResponse.json(totalGoldBalance)),
   http.get(`${aurumApi}/v1/insights/balance-by-type`, () => HttpResponse.json(goldBalanceByType)),
   http.get(`${aurumApi}/v1/balances/history`, ({ request }) => {

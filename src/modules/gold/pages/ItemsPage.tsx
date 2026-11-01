@@ -11,6 +11,7 @@ import { useGetGoldItems } from '../hooks/useGetGoldItems';
 import { usePostGoldItem } from '../hooks/usePostGoldItem';
 import { AddTransactionDialog } from '../components/AddTransactionDialog.tsx';
 import { ItemTransactionsDialog } from '../components/ItemTransactionsDialog';
+import { UnrealizedPnlValue } from '../components/UnrealizedPnlValue';
 import type { AurumResponse } from '../types/responses/aurumResponse';
 
 export const ItemsPage = () => {
@@ -75,6 +76,8 @@ export const ItemsPage = () => {
                 <TableHead className="text-muted-foreground w-20 text-center">Karat</TableHead>
                 <TableHead className="text-muted-foreground w-24 text-right">Grams</TableHead>
                 <TableHead className="text-muted-foreground w-32 text-right">Price</TableHead>
+                <TableHead className="text-muted-foreground w-[140px] text-right">Unrealized PnL</TableHead>
+                <TableHead className="text-muted-foreground w-[140px] text-center">Vault</TableHead>
                 <TableHead className="text-muted-foreground w-[140px] pr-6 text-center">Supplier</TableHead>
                 <TableHead className="text-muted-foreground w-24 pr-6 text-right">Actions</TableHead>
               </TableRow>
@@ -89,8 +92,14 @@ export const ItemsPage = () => {
                   <TableCell className="text-right font-semibold">
                     ${Number(item.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
                   </TableCell>
+                  <TableCell className="text-right">
+                    <UnrealizedPnlValue value={item.unrealizedPnl} />
+                  </TableCell>
+                  <TableCell className="text-muted-foreground max-w-[140px] truncate text-center">
+                    {item.vault.name}
+                  </TableCell>
                   <TableCell className="text-muted-foreground max-w-[140px] truncate pr-6 text-center">
-                    {item.supplier.name}
+                    {item.supplier}
                   </TableCell>
                   <TableCell className="pr-6 text-right">
                     <Button

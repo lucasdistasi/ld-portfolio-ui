@@ -1,27 +1,28 @@
 import type { AurumResponse } from '@/modules/gold/types/responses/aurumResponse.ts';
-import type { SupplierResponse } from '@/modules/gold/types/responses/suppliersResponse.ts';
+import type { VaultResponse } from '@/modules/gold/types/responses/vaultResponse.ts';
 import type { BalanceByTypeResponse } from '@/modules/gold/types/responses/balanceByTypeResponse.ts';
 import type { HistoricalBalanceResponse } from '@/modules/gold/types/responses/historicalBalanceResponse.ts';
 import type { TotalBalanceResponse } from '@/modules/gold/types/responses/totalBalanceResponse.ts';
 import type { TroyOuncePriceResponse } from '@/modules/gold/types/responses/troyOuncePriceResponse.ts';
-import { MARKET_DATA_CACHED_AT, marketSnapshot } from './marketSnapshot.ts';
+import { goldTransactionSeeds } from './goldTransactionSeeds.ts';
+import { marketSnapshot } from './marketSnapshot.ts';
 
-export const goldSuppliers: SupplierResponse[] = [
+export const goldVaults: VaultResponse[] = [
   {
-    id: 'supplier-1',
-    name: 'Casa de Moneda',
+    id: '00000000-0000-4000-8000-000000000001',
+    name: 'HOME SAFE',
   },
   {
-    id: 'supplier-2',
-    name: 'Banco Ciudad',
+    id: '00000000-0000-4000-8000-000000000002',
+    name: 'BANK VAULT',
   },
   {
-    id: 'supplier-3',
-    name: 'Buenos Aires Bullion',
+    id: '00000000-0000-4000-8000-000000000003',
+    name: 'SAFE DEPOSIT BOX',
   },
   {
-    id: 'supplier-4',
-    name: 'Metales del Plata',
+    id: '00000000-0000-4000-8000-000000000004',
+    name: 'FAMILY VAULT',
   },
 ];
 
@@ -32,7 +33,8 @@ const itemSeeds = [
     karat: 24,
     type: 'BAR',
     description: 'Gold bar — 10 g',
-    supplierId: 'supplier-1',
+    vaultId: '00000000-0000-4000-8000-000000000001',
+    supplier: 'Casa de Moneda',
   },
   {
     id: 'gold-002',
@@ -40,7 +42,8 @@ const itemSeeds = [
     karat: 24,
     type: 'BAR',
     description: 'Gold bar — 20 g',
-    supplierId: 'supplier-1',
+    vaultId: '00000000-0000-4000-8000-000000000001',
+    supplier: 'Casa de Moneda',
   },
   {
     id: 'gold-003',
@@ -48,7 +51,8 @@ const itemSeeds = [
     karat: 24,
     type: 'BAR',
     description: 'Gold bar — 50 g',
-    supplierId: 'supplier-2',
+    vaultId: '00000000-0000-4000-8000-000000000002',
+    supplier: 'Banco Ciudad',
   },
   {
     id: 'gold-004',
@@ -56,7 +60,8 @@ const itemSeeds = [
     karat: 24,
     type: 'BAR',
     description: 'Gold bar — 5 g',
-    supplierId: 'supplier-1',
+    vaultId: '00000000-0000-4000-8000-000000000001',
+    supplier: 'Casa de Moneda',
   },
   {
     id: 'gold-005',
@@ -64,7 +69,8 @@ const itemSeeds = [
     karat: 24,
     type: 'BAR',
     description: 'Gold bar — 2 g',
-    supplierId: 'supplier-3',
+    vaultId: '00000000-0000-4000-8000-000000000003',
+    supplier: 'Buenos Aires Bullion',
   },
   {
     id: 'gold-006',
@@ -72,7 +78,8 @@ const itemSeeds = [
     karat: 22,
     type: 'COIN',
     description: '1 oz gold coin',
-    supplierId: 'supplier-2',
+    vaultId: '00000000-0000-4000-8000-000000000002',
+    supplier: 'Banco Ciudad',
   },
   {
     id: 'gold-007',
@@ -80,7 +87,8 @@ const itemSeeds = [
     karat: 22,
     type: 'COIN',
     description: '1/2 oz gold coin',
-    supplierId: 'supplier-2',
+    vaultId: '00000000-0000-4000-8000-000000000002',
+    supplier: 'Banco Ciudad',
   },
   {
     id: 'gold-008',
@@ -88,7 +96,8 @@ const itemSeeds = [
     karat: 22,
     type: 'COIN',
     description: '1/4 oz gold coin',
-    supplierId: 'supplier-2',
+    vaultId: '00000000-0000-4000-8000-000000000002',
+    supplier: 'Banco Ciudad',
   },
   {
     id: 'gold-009',
@@ -96,7 +105,8 @@ const itemSeeds = [
     karat: 22,
     type: 'COIN',
     description: 'Sovereign gold coin',
-    supplierId: 'supplier-3',
+    vaultId: '00000000-0000-4000-8000-000000000003',
+    supplier: 'Buenos Aires Bullion',
   },
   {
     id: 'gold-010',
@@ -104,7 +114,8 @@ const itemSeeds = [
     karat: 22,
     type: 'COIN',
     description: '1/10 oz gold coin',
-    supplierId: 'supplier-4',
+    vaultId: '00000000-0000-4000-8000-000000000004',
+    supplier: 'Metales del Plata',
   },
   {
     id: 'gold-011',
@@ -112,7 +123,8 @@ const itemSeeds = [
     karat: 22,
     type: 'COIN',
     description: 'Fractional gold coin',
-    supplierId: 'supplier-4',
+    vaultId: '00000000-0000-4000-8000-000000000004',
+    supplier: 'Metales del Plata',
   },
   {
     id: 'gold-012',
@@ -120,22 +132,38 @@ const itemSeeds = [
     karat: 24,
     type: 'COIN',
     description: '10 g bullion coin',
-    supplierId: 'supplier-3',
+    vaultId: '00000000-0000-4000-8000-000000000003',
+    supplier: 'Buenos Aires Bullion',
   },
 ] as const;
 
-const supplierById = new Map(goldSuppliers.map((supplier) => [supplier.id, supplier]));
+const vaultById = new Map(goldVaults.map((vault) => [vault.id, vault]));
 const goldPricePerGram = marketSnapshot.gold.pricePerTroyOunceUsd / 31.1035;
+const transactionByItemId = new Map(goldTransactionSeeds.map((transaction) => [transaction.itemId, transaction]));
+const itemsWithoutUnrealizedPnl = new Set(['gold-010', 'gold-011', 'gold-012']);
 
-export const goldItems: AurumResponse[] = itemSeeds.map((item) => ({
-  id: item.id,
-  price: (item.grams * goldPricePerGram * (item.karat / 24)).toFixed(2),
-  grams: item.grams.toFixed(2),
-  karat: item.karat,
-  type: item.type,
-  description: item.description,
-  supplier: supplierById.get(item.supplierId)!,
-}));
+export const goldItems: AurumResponse[] = itemSeeds.map((item) => {
+  const currentPrice = Number((item.grams * goldPricePerGram * (item.karat / 24)).toFixed(2));
+  const transaction = transactionByItemId.get(item.id)!;
+  const netUnrealizedPnl = currentPrice - transaction.usdPrice;
+
+  return {
+    id: item.id,
+    price: currentPrice.toFixed(2),
+    grams: item.grams.toFixed(2),
+    karat: item.karat,
+    type: item.type,
+    description: item.description,
+    supplier: item.supplier,
+    vault: vaultById.get(item.vaultId)!,
+    unrealizedPnl: itemsWithoutUnrealizedPnl.has(item.id)
+      ? null
+      : {
+          netUnrealizedPnl: netUnrealizedPnl.toFixed(2),
+          percentageUnrealizedPnl: ((netUnrealizedPnl / transaction.usdPrice) * 100).toFixed(4),
+        },
+  };
+});
 
 export const mockGoldBalance = goldItems.reduce((sum, item) => sum + Number(item.price), 0);
 const barsBalance = goldItems.filter((item) => item.type === 'BAR').reduce((sum, item) => sum + Number(item.price), 0);
@@ -177,5 +205,3 @@ export function createGoldBalanceHistory(dates: string[]): HistoricalBalanceResp
     absoluteChange: (mockGoldBalance - mockGoldBalance / 1.1905).toFixed(2),
   };
 }
-
-export const goldDataCachedAt = MARKET_DATA_CACHED_AT;

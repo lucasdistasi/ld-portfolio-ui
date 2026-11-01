@@ -29,6 +29,16 @@ const positions = [
     arsChange: marketSnapshot.cedears.NVDA.changeArs,
     usdChange: marketSnapshot.cedears.NVDA.changeUsd,
   },
+  {
+    ticker: 'SPY',
+    name: 'SPDR S&P 500 ETF Trust',
+    quantity: 1657,
+    arsPrice: 100_000_000 / 1657,
+    usdPrice: 64_516.12 / 1657,
+    ratio: 20,
+    arsChange: 0.6,
+    usdChange: 0.6,
+  },
 ];
 
 const positionBalances = positions.map((position) => ({
@@ -57,6 +67,32 @@ export const cedearInsights: CedearsInsightsResponse[] = positionBalances.map((p
     usd: position.usdChange,
   },
   ratio: position.ratio,
+  historicalSummary: {
+    averageBuySellPrice: {
+      averageBuyPrice: {
+        ars: (position.arsPrice * 0.9).toFixed(2),
+        usd: (position.usdPrice * 0.9).toFixed(4),
+      },
+      averageSellPrice: {
+        ars: (position.arsPrice * 1.05).toFixed(2),
+        usd: (position.usdPrice * 1.05).toFixed(4),
+      },
+    },
+    historicalPnl: {
+      ars: {
+        realizedNet: (position.arsBalance * 0.04).toFixed(2),
+        realizedPct: '8.50',
+        unrealizedNet: (position.arsBalance * 0.1).toFixed(2),
+        unrealizedPct: '11.11',
+      },
+      usd: {
+        realizedNet: (position.usdBalance * 0.04).toFixed(2),
+        realizedPct: '8.50',
+        unrealizedNet: (position.usdBalance * 0.1).toFixed(2),
+        unrealizedPct: '11.11',
+      },
+    },
+  },
 }));
 
 export const cedearDetails: CedearDetailsResponse[] = positionBalances.map((cedear) => ({

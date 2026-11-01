@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AlertTriangle } from 'lucide-react';
 import { DialogError } from '@/shared/components/DialogError';
 import { ApiError } from '@/shared/errors/ApiError';
-import { useGetSuppliers } from '../hooks/useGetSuppliers';
+import { useGetVaults } from '../hooks/useGetVaults';
 import { addItemSchema, type AddItemForm } from '../schemas/item.schema';
 
 interface Props {
@@ -19,8 +19,8 @@ interface Props {
 
 export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
   const [error, setError] = useState<ApiError | null>(null);
-  const { data: suppliers, isLoading: suppliersLoading, error: suppliersError } = useGetSuppliers(open);
-  const suppliersReady = !suppliersLoading && !suppliersError && suppliers && suppliers.length > 0;
+  const { data: vaults, isLoading: vaultsLoading, error: vaultsError } = useGetVaults(open);
+  const vaultsReady = !vaultsLoading && !vaultsError && vaults && vaults.length > 0;
 
   const {
     register,
@@ -40,11 +40,12 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
       date: '',
       description: '',
       type: undefined,
-      supplierId: '',
+      vaultId: '',
+      supplier: '',
     },
   });
 
-  const selectedSupplierId = useWatch({ control, name: 'supplierId' });
+  const selectedVaultId = useWatch({ control, name: 'vaultId' });
 
   useEffect(() => {
     if (open) {
@@ -91,33 +92,37 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
         <form className="flex min-h-0 flex-1 flex-col" onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
           <div className="dialog-scrollbar flex min-h-0 flex-1 flex-col gap-y-4 overflow-y-auto overscroll-contain px-6 py-4">
             <div className="flex flex-col gap-1">
-              <p className="text-muted-foreground text-xs">Supplier</p>
+              <p className="text-muted-foreground text-xs">Vault</p>
               <Controller
-                name="supplierId"
+                name="vaultId"
                 control={control}
                 render={({ field }) => (
                   <Select value={field.value ?? ''} onValueChange={field.onChange}>
                     <SelectTrigger
                       className={`bg-background border-border w-full ${
-                        errors.supplierId ? 'border-red-500 focus-visible:ring-red-500' : ''
+                        errors.vaultId ? 'border-red-500 focus-visible:ring-red-500' : ''
                       }`}
                     >
-                      <SelectValue placeholder={suppliers ? 'Select a supplier' : 'Loading...'} />
+                      <SelectValue
+                        placeholder={
+                          vaultsLoading ? 'Loading vaults...' : vaultsError ? 'Vaults unavailable' : 'Select a vault'
+                        }
+                      />
                     </SelectTrigger>
                     <SelectContent>
-                      {suppliers?.map((s) => (
-                        <SelectItem key={s.id} value={s.id}>
-                          {s.name}
+                      {vaults?.map((vault) => (
+                        <SelectItem key={vault.id} value={vault.id}>
+                          {vault.name}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 )}
               />
-              {errors.supplierId && <p className="mt-1 text-xs text-red-400">{errors.supplierId.message}</p>}
+              {errors.vaultId && <p className="mt-1 text-xs text-red-400">{errors.vaultId.message}</p>}
             </div>
 
-            <div className={selectedSupplierId ? 'grid grid-cols-2 gap-x-4 gap-y-4' : 'hidden'}>
+            <div className={selectedVaultId ? 'grid grid-cols-2 gap-x-4 gap-y-4' : 'hidden'}>
               <div className="flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">Grams</p>
                 <Input
@@ -197,11 +202,25 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                 />
                 {errors.type && <p className="mt-1 text-xs text-red-400">{errors.type.message}</p>}
               </div>
+
+              <div className="col-span-2 flex flex-col gap-1">
+                <p className="text-muted-foreground text-xs">Supplier</p>
+                <Input
+                  placeholder="e.g. Casa de Moneda"
+                  autoComplete="off"
+                  maxLength={64}
+                  {...register('supplier')}
+                  className={`bg-background border-border ${
+                    errors.supplier ? 'border-red-500 focus-visible:ring-red-500' : ''
+                  }`}
+                />
+                {errors.supplier && <p className="mt-1 text-xs text-red-400">{errors.supplier.message}</p>}
+              </div>
             </div>
 
-            <div className={selectedSupplierId ? 'border-border border-t' : 'hidden'} />
+            <div className={selectedVaultId ? 'border-border border-t' : 'hidden'} />
 
-            <div className={selectedSupplierId ? 'grid grid-cols-2 gap-x-4 gap-y-4' : 'hidden'}>
+            <div className={selectedVaultId ? 'grid grid-cols-2 gap-x-4 gap-y-4' : 'hidden'}>
               <div className="flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">ARS Price</p>
                 <Input
@@ -288,7 +307,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
               <Button
                 type="submit"
                 className="bg-blue-600 text-white hover:bg-blue-700"
-                disabled={isSubmitting || !suppliersReady || !selectedSupplierId}
+                disabled={isSubmitting || !vaultsReady || !selectedVaultId}
               >
                 {isSubmitting ? 'Adding...' : 'Add Item'}
               </Button>

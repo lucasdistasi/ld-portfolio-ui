@@ -12,7 +12,8 @@ const validItem: AddItemForm = {
   date: '2026-10-09',
   description: 'Gold bar',
   type: 'BAR',
-  supplierId: 'supplier-1',
+  vaultId: '00000000-0000-4000-8000-000000000001',
+  supplier: 'Casa de Moneda',
 };
 
 function parseWith(overrides: Record<string, unknown> = {}) {
@@ -35,6 +36,15 @@ describe('addItemSchema', () => {
 
   it('accepts a date in yyyy-MM-dd format', () => {
     expect(parseWith({ date: '2026-10-09' }).success).toBe(true);
+  });
+
+  it('trims supplier text before submission', () => {
+    const result = parseWith({ supplier: '  Casa de Moneda  ' });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.supplier).toBe('Casa de Moneda');
+    }
   });
 
   it.each([
@@ -74,8 +84,12 @@ describe('addItemSchema', () => {
     ['missing description', { description: '' }, 'description'],
     ['overlong description', { description: 'D'.repeat(65) }, 'description'],
     ['item type', { type: 'JEWELRY' }, 'type'],
-    ['missing supplier', { supplierId: '' }, 'supplierId'],
-    ['overlong supplier ID', { supplierId: 'S'.repeat(51) }, 'supplierId'],
+    ['missing vault', { vaultId: '' }, 'vaultId'],
+    ['invalid vault ID', { vaultId: 'not-a-uuid' }, 'vaultId'],
+    ['missing supplier', { supplier: '' }, 'supplier'],
+    ['blank supplier', { supplier: '   ' }, 'supplier'],
+    ['overlong supplier', { supplier: 'S'.repeat(65) }, 'supplier'],
+    ['supplier with unsupported characters', { supplier: 'Gold & Silver' }, 'supplier'],
   ])('rejects an invalid %s', (_description, overrides, field) => {
     expectInvalidField(overrides, field);
   });

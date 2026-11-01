@@ -1,5 +1,5 @@
 # 1. build stage
-FROM node:24.22.0-alpine AS builder
+FROM node:26.12.1-alpine AS builder
 WORKDIR /app
 
 ARG VITE_API_PORTFOLIO_BALANCE_TRACKER_BASE_URL
@@ -24,7 +24,7 @@ COPY . .
 RUN pnpm build
 
 # 2. production stage (nginx, non-root)
-FROM nginxinc/nginx-unprivileged:1.30-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 # SPA routing fix

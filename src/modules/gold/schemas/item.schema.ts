@@ -17,7 +17,13 @@ export const addItemSchema = z.object({
     .pipe(z.iso.date({ error: 'Date must be a valid date in yyyy-MM-dd format' })),
   description: z.string().min(1, 'Description is required').max(64, 'Description must be at most 64 characters'),
   type: z.enum(['BAR', 'COIN'], { message: 'Aurum type is required' }),
-  supplierId: z.string().min(1, 'Supplier is required').max(50, 'Supplier ID must be at most 50 characters'),
+  vaultId: z.uuid({ error: 'Vault is required' }),
+  supplier: z
+    .string()
+    .trim()
+    .min(1, 'Supplier is required')
+    .max(64, 'Supplier must be at most 64 characters')
+    .regex(/^[a-zA-Z0-9 ]+$/, 'Only letters, numbers, and spaces are allowed'),
 });
 
 export type AddItemForm = z.input<typeof addItemSchema>;

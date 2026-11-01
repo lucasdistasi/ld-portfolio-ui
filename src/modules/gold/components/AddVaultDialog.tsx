@@ -7,7 +7,7 @@ import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
 import { DialogError } from '@/shared/components/DialogError';
 import { ApiError } from '@/shared/errors/ApiError';
-import { addSupplierSchema, type AddSupplierForm } from '../schemas/supplier.schema';
+import { addVaultSchema, type AddVaultForm } from '../schemas/vault.schema';
 
 interface Props {
   open: boolean;
@@ -15,7 +15,7 @@ interface Props {
   onAdd: (name: string) => Promise<void>;
 }
 
-export function AddSupplierDialog({ open, onClose, onAdd }: Props) {
+export function AddVaultDialog({ open, onClose, onAdd }: Props) {
   const [error, setError] = useState<ApiError | null>(null);
 
   const {
@@ -23,8 +23,8 @@ export function AddSupplierDialog({ open, onClose, onAdd }: Props) {
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<AddSupplierForm>({
-    resolver: zodResolver(addSupplierSchema),
+  } = useForm<AddVaultForm>({
+    resolver: zodResolver(addVaultSchema),
     defaultValues: { name: '' },
   });
 
@@ -34,14 +34,14 @@ export function AddSupplierDialog({ open, onClose, onAdd }: Props) {
     onClose();
   };
 
-  const onSubmit = async (data: AddSupplierForm) => {
+  const onSubmit = async (data: AddVaultForm) => {
     setError(null);
 
     try {
       await onAdd(data.name);
       handleClose();
     } catch (e) {
-      setError(e instanceof ApiError ? e : new ApiError('Failed to add supplier'));
+      setError(e instanceof ApiError ? e : new ApiError('Failed to add vault'));
     }
   };
 
@@ -49,7 +49,7 @@ export function AddSupplierDialog({ open, onClose, onAdd }: Props) {
     <Dialog open={open} onOpenChange={(o) => !o && !isSubmitting && handleClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Supplier</DialogTitle>
+          <DialogTitle>Add Vault</DialogTitle>
         </DialogHeader>
 
         {error &&
@@ -66,10 +66,11 @@ export function AddSupplierDialog({ open, onClose, onAdd }: Props) {
 
         <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
           <div className="px-6 py-4">
-            <p className="text-muted-foreground mb-1 text-xs">Supplier Name</p>
+            <p className="text-muted-foreground mb-1 text-xs">Vault Name</p>
             <Input
-              placeholder="e.g. Galicia"
+              placeholder="e.g. Home Safe"
               autoComplete="off"
+              maxLength={64}
               {...register('name')}
               className={`bg-background border-border ${
                 errors.name ? 'border-red-500 focus-visible:ring-red-500' : ''
@@ -89,7 +90,7 @@ export function AddSupplierDialog({ open, onClose, onAdd }: Props) {
               Cancel
             </Button>
             <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700" disabled={isSubmitting}>
-              {isSubmitting ? 'Adding...' : 'Add Supplier'}
+              {isSubmitting ? 'Adding...' : 'Add Vault'}
             </Button>
           </DialogFooter>
         </form>
