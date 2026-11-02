@@ -1,11 +1,7 @@
-import '@testing-library/jest-dom/vitest';
-import type { ReactElement } from 'react';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { setupServer } from 'msw/node';
 import { MemoryRouter } from 'react-router-dom';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { getBrokers } from '@/modules/cedears/api/getBrokers';
 import { getCedearsInsights } from '@/modules/cedears/api/getCedearsInsights';
 import { BalanceCardsComponent } from '@/modules/cedears/components/BalanceCardsComponent';
@@ -13,27 +9,11 @@ import { BrokersPage } from '@/modules/cedears/pages/BrokersPage';
 import CedearsPage from '@/modules/cedears/pages/CedearsPage';
 import { InsightsPage } from '@/modules/cedears/pages/InsightsPage';
 import { env } from '@/shared/config/env';
+import { renderWithQueryClient } from '@/test/renderWithQueryClient';
+import { server } from '@/test/server';
 
 const CEDEARS_API_URL = env.api.cedearsBalanceTrackerApiBaseUrl;
 const BROKERS_URL = `${CEDEARS_API_URL}/v1/brokers`;
-const server = setupServer();
-
-beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
-afterEach(() => {
-  server.resetHandlers();
-  cleanup();
-});
-afterAll(() => server.close());
-
-function renderWithQueryClient(ui: ReactElement) {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false, gcTime: 0 },
-    },
-  });
-
-  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
-}
 
 function noContentResponse() {
   return new HttpResponse(null, { status: 204 });

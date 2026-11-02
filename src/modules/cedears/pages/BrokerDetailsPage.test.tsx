@@ -13,24 +13,44 @@ import { BrokersPage } from './BrokersPage';
 
 const CEDEARS_API_URL = env.api.cedearsBalanceTrackerApiBaseUrl;
 const BROKERS_URL = `${CEDEARS_API_URL}/v1/brokers`;
-const BROKER_DETAILS_URL = `${CEDEARS_API_URL}/brokers/broker-1`;
+const BROKER_ID = 'broker-1';
+const BROKER_DETAILS_URL = `${CEDEARS_API_URL}/brokers/${BROKER_ID}`;
+const BROKER_DETAILS_ROUTE = `/cedears/brokers/${BROKER_ID}`;
 
 function brokerDetails(overrides: Partial<BrokerDetailsResponse> = {}): BrokerDetailsResponse {
   return {
-    broker: { id: 'broker-1', name: 'Northstar Capital' },
-    balance: { ars: '900000.25', usd: '1800.75' },
+    broker: {
+      id: BROKER_ID,
+      name: 'Northstar Capital',
+    },
+    balance: {
+      ars: '900000.25',
+      usd: '1800.75',
+    },
     cedears: [
       {
         ticker: 'AAPL',
         quantity: 10,
-        balance: { ars: '800000.00', usd: '1000.00' },
-        percentageAllocation: { ars: 80, usd: 60 },
+        balance: {
+          ars: '800000.00',
+          usd: '1000.00',
+        },
+        percentageAllocation: {
+          ars: 80,
+          usd: 60,
+        },
       },
       {
         ticker: 'MSFT',
         quantity: 5,
-        balance: { ars: '100000.25', usd: '800.75' },
-        percentageAllocation: { ars: 20, usd: 40 },
+        balance: {
+          ars: '100000.25',
+          usd: '800.75',
+        },
+        percentageAllocation: {
+          ars: 20,
+          usd: 40,
+        },
       },
     ],
     ...overrides,
@@ -55,7 +75,7 @@ describe('BrokerDetailsPage', () => {
 
     server.use(
       http.get(BROKERS_URL, () =>
-        HttpResponse.json([{ id: 'broker-1', name: 'Northstar Capital' } satisfies BrokerResponse]),
+        HttpResponse.json([{ id: BROKER_ID, name: 'Northstar Capital' } satisfies BrokerResponse]),
       ),
       http.get(`${CEDEARS_API_URL}/brokers/:id`, ({ request }) => {
         detailRequests.push(new URL(request.url));
@@ -70,7 +90,7 @@ describe('BrokerDetailsPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Northstar Capital' })).toBeInTheDocument();
     expect(detailRequests).toHaveLength(1);
-    expect(detailRequests[0]?.pathname).toBe('/brokers/broker-1');
+    expect(detailRequests[0]?.pathname).toBe(`/brokers/${BROKER_ID}`);
     expect(screen.getByText('AR$900,000.25')).toBeInTheDocument();
     expect(screen.getByText('U$D1,800.75')).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'AAPL' })).toBeInTheDocument();
@@ -88,7 +108,7 @@ describe('BrokerDetailsPage', () => {
   it('shows the no-CEDEARs state when the API returns no content', async () => {
     server.use(http.get(BROKER_DETAILS_URL, () => new HttpResponse(null, { status: 204 })));
 
-    renderBrokerRoutes('/cedears/brokers/broker-1');
+    renderBrokerRoutes(BROKER_DETAILS_ROUTE);
 
     expect(await screen.findByText('No CEDEARs found for this broker.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
@@ -105,7 +125,7 @@ describe('BrokerDetailsPage', () => {
       ),
     );
 
-    renderBrokerRoutes('/cedears/brokers/broker-1');
+    renderBrokerRoutes(BROKER_DETAILS_ROUTE);
 
     expect(await screen.findByText('No CEDEAR positions found.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
@@ -119,7 +139,7 @@ describe('BrokerDetailsPage', () => {
             title: 'Service unavailable',
             status: 503,
             detail: 'The broker details service is temporarily unavailable.',
-            instance: '/brokers/broker-1',
+            instance: `/brokers/${BROKER_ID}`,
             errors: [],
           },
           { status: 503 },
@@ -127,7 +147,7 @@ describe('BrokerDetailsPage', () => {
       ),
     );
 
-    renderBrokerRoutes('/cedears/brokers/broker-1');
+    renderBrokerRoutes(BROKER_DETAILS_ROUTE);
 
     expect(await screen.findByText('The broker details service is temporarily unavailable.')).toBeInTheDocument();
     expect(screen.getByText('Error (503)')).toBeInTheDocument();

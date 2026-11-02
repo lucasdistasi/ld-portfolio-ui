@@ -8,6 +8,7 @@ import { env } from '@/shared/config/env';
 import type { BrokerResponse } from '@/modules/cedears/types/responses/brokerResponse';
 import { server } from '@/test/server';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
+import { selectOptionWithKeyboard } from '@/test/selectOptionWithKeyboard';
 import { TransactionsPage } from './TransactionsPage';
 
 const TRANSACTIONS_URL = `${env.api.transactionServiceApiBaseUrl}/v1/cedear-transactions`;
@@ -62,14 +63,6 @@ function registerTransactionsHandler(respond: (url: URL) => PageResponse<CedearT
   );
 
   return requests;
-}
-
-async function selectOptionWithKeyboard(user: ReturnType<typeof userEvent.setup>, label: string, option: string) {
-  const combobox = screen.getByRole('combobox', { name: label });
-  combobox.focus();
-  await user.keyboard('{ArrowDown}');
-  await user.keyboard(option);
-  await user.keyboard('{Enter}');
 }
 
 describe('Cedears TransactionsPage', () => {

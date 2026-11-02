@@ -97,6 +97,23 @@ describe('CedearDetailsPage', () => {
     expect(await screen.findByRole('heading', { name: 'CEDEARs' })).toBeInTheDocument();
   });
 
+  it('loads normalized ticker details from a direct lowercase URL', async () => {
+    const detailRequests: URL[] = [];
+
+    server.use(
+      http.get(`${CEDEARS_API_URL}/cedears/:ticker`, ({ request }) => {
+        detailRequests.push(new URL(request.url));
+        return HttpResponse.json(cedearDetails());
+      }),
+    );
+
+    renderCedearRoutes('/cedears/spy');
+
+    expect(await screen.findByRole('heading', { name: 'SPDR S&P 500 ETF Trust (SPY)' })).toBeInTheDocument();
+    expect(detailRequests).toHaveLength(1);
+    expect(detailRequests[0]?.pathname).toBe('/cedears/SPY');
+  });
+
   it('shows the no-portfolio state when the details endpoint returns 404', async () => {
     const detailRequests: URL[] = [];
 

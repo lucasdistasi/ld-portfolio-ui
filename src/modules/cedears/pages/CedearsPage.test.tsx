@@ -1,10 +1,11 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { http, HttpResponse } from 'msw';
+import { http, HttpResponse, delay } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
+import { selectOptionWithKeyboard } from '@/test/selectOptionWithKeyboard';
 import { server } from '@/test/server';
 import CedearsPage from './CedearsPage';
 
@@ -17,22 +18,42 @@ function cedear(ticker: string) {
     ticker,
     quantity: 2,
     percentage: 50,
-    balance: { ars: '1200.00', usd: '12.00' },
-    currentPrice: { ars: '600.00', usd: '6.00' },
-    lastDayPercentageChange: { ars: 1.25, usd: -0.5 },
+    balance: {
+      ars: '1200.00',
+      usd: '12.00',
+    },
+    currentPrice: {
+      ars: '600.00',
+      usd: '6.00',
+    },
+    lastDayPercentageChange: {
+      ars: 1.25,
+      usd: -0.5,
+    },
     ratio: 20,
   };
 }
 
-async function selectOptionWithKeyboard(user: ReturnType<typeof userEvent.setup>, label: string, option: string) {
-  const combobox = screen.getByRole('combobox', { name: label });
-  combobox.focus();
-  await user.keyboard('{ArrowDown}');
-  await user.keyboard(option);
-  await user.keyboard('{Enter}');
-}
-
 describe('CedearsPage', () => {
+  it('shows a loading skeleton before CEDEAR data arrives', async () => {
+    server.use(
+      http.get(CEDEARS_INSIGHTS_URL, async () => {
+        await delay(50);
+        return HttpResponse.json([cedear('SPY')]);
+      }),
+    );
+
+    const { container } = renderWithQueryClient(
+      <MemoryRouter>
+        <CedearsPage />
+      </MemoryRouter>,
+    );
+
+    expect(container.querySelector('.animate-pulse')).not.toBeNull();
+    expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
+    expect(container.querySelector('.animate-pulse')).toBeNull();
+  });
+
   it('loads the selected currency data and filters rows by ticker', async () => {
     const user = userEvent.setup();
     const requests: URL[] = [];

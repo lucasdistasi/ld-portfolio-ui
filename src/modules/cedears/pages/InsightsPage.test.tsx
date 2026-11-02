@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -88,11 +88,105 @@ describe('Cedears InsightsPage', () => {
       expect(brokerCurrencies).toEqual(expect.arrayContaining(['ARS', 'USD']));
     });
 
-    await user.click(screen.getAllByRole('button', { name: '1M' })[0]);
+    const arsHistoryChart = screen.getByRole('group', { name: 'ARS balance history' });
+    await user.click(within(arsHistoryChart).getByRole('button', { name: '1M' }));
     await waitFor(() => {
       expect(historyRequests.some((url) => url.searchParams.get('dateRange') === 'ONE_MONTH')).toBe(true);
     });
     expect(historyRequests[0]?.searchParams.get('dateRange')).toBe('ONE_WEEK');
     expect(historyRequests.some((url) => url.searchParams.get('dateRange') === 'ONE_WEEK')).toBe(true);
+  });
+
+  it('shows a range-specific history error without affecting the other currency chart', async () => {
+    const user = userEvent.setup();
+    const historyRequests: URL[] = [];
+
+    server.use(
+      http.get(`${CEDEARS_API_URL}/v1/insights/balance`, () =>
+        HttpResponse.json({
+          balance: {
+            ars: '1000000.00',
+            usd: '2500.50',
+          },
+          netChange24h: {
+            ars: '1234.56',
+            usd: '12.34',
+          },
+          percentChange24h: {
+            ars: 1.2,
+            usd: -0.5,
+          },
+        }),
+      ),
+      http.get(`${CEDEARS_API_URL}/v1/insights/gainer`, () =>
+        HttpResponse.json({
+          arsGainer: {
+            ticker: 'ARS-GAINER',
+            price: '1500',
+            percentageLastDayChange: '2.2',
+            netLastDayChange: '32.1',
+          },
+          usdGainer: {
+            ticker: 'USD-GAINER',
+            price: '99.95',
+            percentageLastDayChange: '1.5',
+            netLastDayChange: '1.5',
+          },
+        }),
+      ),
+      http.get(`${CEDEARS_API_URL}/v1/insights/balances/history`, ({ request }) => {
+        const url = new URL(request.url);
+        historyRequests.push(url);
+
+        if (url.searchParams.get('dateRange') === 'ONE_MONTH') {
+          return HttpResponse.json(
+            {
+              title: 'Service unavailable',
+              status: 503,
+              detail: 'Balance history is unavailable for this range.',
+              instance: '/v1/insights/balances/history',
+              errors: [],
+            },
+            { status: 503 },
+          );
+        }
+
+        return HttpResponse.json({
+          balances: [
+            {
+              date: '2026-10-10',
+              balance: {
+                ars: '1000000.00',
+                usd: '2500.00',
+              },
+            },
+          ],
+          change: {
+            arsChange: 1.0,
+            usdChange: 0.4,
+          },
+          priceDifference: {
+            arsDifference: '10000.00',
+            usdDifference: '10.00',
+          },
+        });
+      }),
+      http.get(`${CEDEARS_API_URL}/v1/insights/top-cedears`, () => HttpResponse.json([])),
+      http.get(`${CEDEARS_API_URL}/v1/insights/brokers`, () => HttpResponse.json([])),
+    );
+
+    renderWithQueryClient(<InsightsPage />);
+
+    expect(await screen.findByText('ARS Balance — Last Week')).toBeInTheDocument();
+    expect(screen.getByText('USD Balance — Last Week')).toBeInTheDocument();
+
+    const arsHistoryChart = screen.getByRole('group', { name: 'ARS balance history' });
+    await user.click(within(arsHistoryChart).getByRole('button', { name: '1M' }));
+
+    expect(await screen.findByText('Error retrieving data')).toBeInTheDocument();
+    expect(screen.getAllByText('Error retrieving data')).toHaveLength(1);
+    expect(screen.getByText('ARS Balance — Last Month')).toBeInTheDocument();
+    expect(screen.getByText('USD Balance — Last Week')).toBeInTheDocument();
+    expect(historyRequests.some((url) => url.searchParams.get('dateRange') === 'ONE_MONTH')).toBe(true);
   });
 });
