@@ -58,7 +58,7 @@ describe('Cedears InsightsPage', () => {
           {
             ticker: currency === 'USD' ? 'USD-CEDEAR' : 'ARS-CEDEAR',
             balance: currency === 'USD' ? '2000.00' : '100000.00',
-            percentage: 65,
+            percentage: currency === 'USD' ? 72 : 65,
           },
         ]);
       }),
@@ -69,7 +69,7 @@ describe('Cedears InsightsPage', () => {
           {
             name: currency === 'USD' ? 'USD-BROKER' : 'ARS-BROKER',
             balance: currency === 'USD' ? '1500.00' : '75000.00',
-            percentage: 75,
+            percentage: currency === 'USD' ? 55 : 75,
           },
         ]);
       }),
@@ -79,14 +79,42 @@ describe('Cedears InsightsPage', () => {
 
     expect(await screen.findByText('$1.000.000,00')).toBeInTheDocument();
     expect(screen.getByText('$2,500.50')).toBeInTheDocument();
+    expect(screen.getByText('+$1,234.56')).toBeInTheDocument();
+    expect(screen.getByText('+$12.34')).toBeInTheDocument();
+    expect(screen.getByText('+1.20%')).toBeInTheDocument();
+    expect(screen.getByText('-0.50%')).toBeInTheDocument();
     expect(await screen.findByText('ARS-GAINER')).toBeInTheDocument();
     expect(screen.getByText('USD-GAINER')).toBeInTheDocument();
+    expect(screen.getByText('ARS 1.500')).toBeInTheDocument();
+    expect(screen.getByText('$ 99.95')).toBeInTheDocument();
+    expect(screen.getByText('+$32.10')).toBeInTheDocument();
+    expect(screen.getByText('+$1.50')).toBeInTheDocument();
+    expect(screen.getByText('+2.20%')).toBeInTheDocument();
+    expect(screen.getByText('+1.50%')).toBeInTheDocument();
     expect(screen.getByText('ARS-CEDEAR')).toBeInTheDocument();
     expect(screen.getByText('ARS-BROKER')).toBeInTheDocument();
     await waitFor(() => {
       expect(topCedearCurrencies).toEqual(expect.arrayContaining(['ARS', 'USD']));
       expect(brokerCurrencies).toEqual(expect.arrayContaining(['ARS', 'USD']));
     });
+
+    const cedearsDistribution = screen.getByRole('group', { name: 'CEDEARs distribution' });
+    expect(within(cedearsDistribution).getByText('65.00%')).toBeInTheDocument();
+    expect(within(cedearsDistribution).getByText('$100,000.00')).toBeInTheDocument();
+    await user.click(within(cedearsDistribution).getByRole('button', { name: 'USD' }));
+    expect(within(cedearsDistribution).getByText('USD-CEDEAR')).toBeInTheDocument();
+    expect(within(cedearsDistribution).queryByText('ARS-CEDEAR')).not.toBeInTheDocument();
+    expect(within(cedearsDistribution).getByText('72.00%')).toBeInTheDocument();
+    expect(within(cedearsDistribution).getByText('$2,000.00')).toBeInTheDocument();
+
+    const brokersDistribution = screen.getByRole('group', { name: 'Brokers distribution' });
+    expect(within(brokersDistribution).getByText('75.00%')).toBeInTheDocument();
+    expect(within(brokersDistribution).getByText('$75,000.00')).toBeInTheDocument();
+    await user.click(within(brokersDistribution).getByRole('button', { name: 'USD' }));
+    expect(within(brokersDistribution).getByText('USD-BROKER')).toBeInTheDocument();
+    expect(within(brokersDistribution).queryByText('ARS-BROKER')).not.toBeInTheDocument();
+    expect(within(brokersDistribution).getByText('55.00%')).toBeInTheDocument();
+    expect(within(brokersDistribution).getByText('$1,500.00')).toBeInTheDocument();
 
     const arsHistoryChart = screen.getByRole('group', { name: 'ARS balance history' });
     await user.click(within(arsHistoryChart).getByRole('button', { name: '1M' }));
@@ -95,6 +123,14 @@ describe('Cedears InsightsPage', () => {
     });
     expect(historyRequests[0]?.searchParams.get('dateRange')).toBe('ONE_WEEK');
     expect(historyRequests.some((url) => url.searchParams.get('dateRange') === 'ONE_WEEK')).toBe(true);
+
+    const usdHistoryChart = screen.getByRole('group', { name: 'USD balance history' });
+    await user.click(within(usdHistoryChart).getByRole('button', { name: '3M' }));
+    expect(await within(usdHistoryChart).findByText('USD Balance — Last 3 Months')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(historyRequests.some((url) => url.searchParams.get('dateRange') === 'THREE_MONTHS')).toBe(true);
+    });
+    expect(within(arsHistoryChart).getByText('ARS Balance — Last Month')).toBeInTheDocument();
   });
 
   it('shows a range-specific history error without affecting the other currency chart', async () => {

@@ -19,7 +19,13 @@ interface Props {
 
 export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
   const [error, setError] = useState<ApiError | null>(null);
-  const { data: brokers, isLoading: brokersLoading, error: brokersError } = useGetBrokers(open);
+  const {
+    data: brokers,
+    isLoading: brokersLoading,
+    isFetching: brokersFetching,
+    error: brokersError,
+    refetch: refetchBrokers,
+  } = useGetBrokers(open);
   const brokersReady = !brokersLoading && !brokersError && brokers && brokers.length > 0;
 
   const {
@@ -95,14 +101,24 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                 name="brokerId"
                 control={control}
                 render={({ field }) => (
-                  <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                  <Select value={field.value ?? ''} onValueChange={field.onChange} disabled={!brokersReady}>
                     <SelectTrigger
                       aria-label="Broker"
                       className={`bg-background border-border w-full ${
                         errors.brokerId ? 'border-red-500 focus-visible:ring-red-500' : ''
                       }`}
                     >
-                      <SelectValue placeholder={brokers ? 'Select a broker' : 'Loading...'} />
+                      <SelectValue
+                        placeholder={
+                          brokersLoading
+                            ? 'Loading...'
+                            : brokersError
+                              ? 'Brokers unavailable'
+                              : brokers?.length
+                                ? 'Select a broker'
+                                : 'No brokers available'
+                        }
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       {brokers?.map((b) => (
@@ -114,6 +130,25 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                   </Select>
                 )}
               />
+              {brokersError ? (
+                <div role="alert" className="flex items-center justify-between gap-3 text-xs text-red-400">
+                  <span>Unable to load brokers.</span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-2 text-xs"
+                    disabled={brokersFetching}
+                    onClick={() => void refetchBrokers()}
+                  >
+                    {brokersFetching ? 'Retrying...' : 'Retry brokers'}
+                  </Button>
+                </div>
+              ) : !brokersLoading && brokers?.length === 0 ? (
+                <p className="text-muted-foreground text-xs">
+                  No brokers are available. Add a broker before creating a transaction.
+                </p>
+              ) : null}
               {errors.brokerId && <p className="mt-1 text-xs text-red-400">{errors.brokerId.message}</p>}
             </div>
 
@@ -252,6 +287,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                         type="button"
                         size="sm"
                         variant="ghost"
+                        aria-label={`Remove tax ${index + 1}`}
                         className="mt-0.5 h-8 w-8 shrink-0 p-0 text-red-400 hover:text-red-300"
                         onClick={() => remove(index)}
                       >

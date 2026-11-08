@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -85,8 +85,36 @@ describe('CedearDetailsPage', () => {
     expect(detailRequests[0]?.pathname).toBe('/cedears/SPY');
     expect(screen.getByText('AR$ 1.000.000,00')).toBeInTheDocument();
     expect(screen.getByText('U$D 2,500.00')).toBeInTheDocument();
+    const quantityCard = screen
+      .getByText('Quantity', { selector: '[data-slot="card-title"]' })
+      .closest('[data-slot="card"]');
+    expect(quantityCard).not.toBeNull();
+    expect(within(quantityCard as HTMLElement).getByText('20')).toBeInTheDocument();
+    const ratioCard = screen.getByText('CEDEAR Ratio').closest('[data-slot="card"]');
+    expect(ratioCard).not.toBeNull();
+    expect(within(ratioCard as HTMLElement).getByText('20:1')).toBeInTheDocument();
+    const priceCard = screen.getByText('Price').closest('[data-slot="card"]');
+    expect(priceCard).not.toBeNull();
+    expect(priceCard).toHaveTextContent('AR$ 125.000,00');
+    expect(priceCard).toHaveTextContent('U$D 125.00');
+    const changeCard = screen.getByText('24h Change').closest('[data-slot="card"]');
+    expect(changeCard).not.toBeNull();
+    expect(changeCard).toHaveTextContent('ARS +1.25%');
+    expect(changeCard).toHaveTextContent('USD -0.50%');
     expect(screen.getByRole('cell', { name: 'IOL' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Balanz' })).toBeInTheDocument();
+    const iolRow = screen.getByRole('cell', { name: 'IOL' }).closest('tr');
+    expect(iolRow).not.toBeNull();
+    expect(within(iolRow!).getByText('12')).toBeInTheDocument();
+    expect(within(iolRow!).getByText('AR$ 800.000,00')).toBeInTheDocument();
+    expect(within(iolRow!).getByText('U$D 1,500.00')).toBeInTheDocument();
+    expect(within(iolRow!).getByText('61.0%')).toBeInTheDocument();
+    const balanzRow = screen.getByRole('cell', { name: 'Balanz' }).closest('tr');
+    expect(balanzRow).not.toBeNull();
+    expect(within(balanzRow!).getByText('8')).toBeInTheDocument();
+    expect(within(balanzRow!).getByText('AR$ 200.000,00')).toBeInTheDocument();
+    expect(within(balanzRow!).getByText('U$D 1,000.00')).toBeInTheDocument();
+    expect(within(balanzRow!).getByText('39.0%')).toBeInTheDocument();
     expect(screen.getByText('80.0%')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'USD' }));

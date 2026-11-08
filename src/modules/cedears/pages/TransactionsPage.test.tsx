@@ -110,6 +110,18 @@ describe('Cedears TransactionsPage', () => {
 
     expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
     expect(screen.queryByRole('cell', { name: 'QQQ' })).not.toBeInTheDocument();
+    const transactionRow = screen.getByRole('cell', { name: 'SPY' }).closest('tr');
+    expect(transactionRow).not.toBeNull();
+    expect(within(transactionRow!).getByText(/January 15, 2026/)).toBeInTheDocument();
+    expect(within(transactionRow!).getByText('SELL')).toBeInTheDocument();
+    expect(within(transactionRow!).getByText('5')).toBeInTheDocument();
+    expect(within(transactionRow!).getByText('ARS')).toBeInTheDocument();
+    expect(within(transactionRow!).getByText('5,000.00')).toBeInTheDocument();
+    expect(within(transactionRow!).getByText('USD')).toBeInTheDocument();
+    expect(within(transactionRow!).getByText('50.00')).toBeInTheDocument();
+    expect(within(transactionRow!).getByText('1,000.00')).toBeInTheDocument();
+    expect(within(transactionRow!).getByText('IOL')).toBeInTheDocument();
+    expect(within(transactionRow!).getByText('Yes')).toBeInTheDocument();
 
     const appliedRequest = requests.at(-1);
     expect(appliedRequest).toBeDefined();

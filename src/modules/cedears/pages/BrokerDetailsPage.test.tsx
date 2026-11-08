@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -95,13 +95,26 @@ describe('BrokerDetailsPage', () => {
     expect(screen.getByText('U$D1,800.75')).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'AAPL' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'MSFT' })).toBeInTheDocument();
+    const aaplRow = screen.getByRole('cell', { name: 'AAPL' }).closest('tr');
+    expect(aaplRow).not.toBeNull();
+    expect(within(aaplRow!).getByText('10')).toBeInTheDocument();
+    expect(within(aaplRow!).getByText('U$D1,000.00')).toBeInTheDocument();
+    expect(within(aaplRow!).getByText('AR$800,000.00')).toBeInTheDocument();
+    expect(within(aaplRow!).getByText('80.0%')).toBeInTheDocument();
+    const msftRow = screen.getByRole('cell', { name: 'MSFT' }).closest('tr');
+    expect(msftRow).not.toBeNull();
+    expect(within(msftRow!).getByText('5')).toBeInTheDocument();
+    expect(within(msftRow!).getByText('U$D800.75')).toBeInTheDocument();
+    expect(within(msftRow!).getByText('AR$100,000.25')).toBeInTheDocument();
+    expect(within(msftRow!).getByText('20.0%')).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: '% (ARS)' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '80.0%' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'USD' }));
 
     expect(screen.getByRole('columnheader', { name: '% (USD)' })).toBeInTheDocument();
-    expect(screen.getByRole('cell', { name: '60.0%' })).toBeInTheDocument();
+    expect(within(aaplRow!).getByText('60.0%')).toBeInTheDocument();
+    expect(within(msftRow!).getByText('40.0%')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to Brokers' })).toHaveAttribute('href', '/cedears/brokers');
   });
 

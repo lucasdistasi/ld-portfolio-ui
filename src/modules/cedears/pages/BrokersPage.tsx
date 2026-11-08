@@ -38,7 +38,7 @@ export const BrokersPage = () => {
       />
 
       {isLoading ? (
-        <div className="space-y-4">
+        <div role="status" aria-label="Loading brokers" className="space-y-4">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-48 w-full rounded-lg" />
         </div>

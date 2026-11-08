@@ -31,6 +31,26 @@ function cedear(ticker: string) {
       usd: -0.5,
     },
     ratio: 20,
+    historicalSummary: {
+      averageBuySellPrice: {
+        averageBuyPrice: { ars: '500.00', usd: '5.00' },
+        averageSellPrice: { ars: '700.00', usd: '7.77' },
+      },
+      historicalPnl: {
+        ars: {
+          realizedNet: '100.00',
+          realizedPct: '10.00',
+          unrealizedNet: '50.00',
+          unrealizedPct: '5.00',
+        },
+        usd: {
+          realizedNet: '10.10',
+          realizedPct: '1.50',
+          unrealizedNet: '11.11',
+          unrealizedPct: '2.50',
+        },
+      },
+    },
   };
 }
 
@@ -73,10 +93,32 @@ describe('CedearsPage', () => {
     );
 
     expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
+    const arsRow = screen.getByRole('cell', { name: 'SPY' }).closest('tr');
+    expect(arsRow).not.toBeNull();
+    expect(within(arsRow!).getByText('50.0%')).toBeInTheDocument();
+    expect(within(arsRow!).getByText('2')).toBeInTheDocument();
+    expect(within(arsRow!).getByText('20:1')).toBeInTheDocument();
+    expect(within(arsRow!).getByText('$500,00')).toBeInTheDocument();
+    expect(within(arsRow!).getByText('$700,00')).toBeInTheDocument();
+    expect(within(arsRow!).getByText('$100,00')).toBeInTheDocument();
+    expect(within(arsRow!).getByText('+10,00%')).toBeInTheDocument();
+    expect(within(arsRow!).getByText('$50,00')).toBeInTheDocument();
+    expect(within(arsRow!).getByText('+5,00%')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'USD' }));
 
     expect(await screen.findByRole('cell', { name: 'QQQ' })).toBeInTheDocument();
     expect(screen.queryByRole('cell', { name: 'SPY' })).not.toBeInTheDocument();
+    const usdRow = screen.getByRole('cell', { name: 'QQQ' }).closest('tr');
+    expect(usdRow).not.toBeNull();
+    expect(within(usdRow!).getByText('$12.00')).toBeInTheDocument();
+    expect(within(usdRow!).getByText('$6.00')).toBeInTheDocument();
+    expect(within(usdRow!).getByText('-0.50%')).toBeInTheDocument();
+    expect(within(usdRow!).getByText('$5.00')).toBeInTheDocument();
+    expect(within(usdRow!).getByText('$7.77')).toBeInTheDocument();
+    expect(within(usdRow!).getByText('$10.10')).toBeInTheDocument();
+    expect(within(usdRow!).getByText('+1.50%')).toBeInTheDocument();
+    expect(within(usdRow!).getByText('$11.11')).toBeInTheDocument();
+    expect(within(usdRow!).getByText('+2.50%')).toBeInTheDocument();
     expect(requests.map((url) => url.searchParams.get('currency'))).toContain('ARS');
     expect(requests.map((url) => url.searchParams.get('currency'))).toContain('USD');
 
@@ -104,6 +146,48 @@ describe('CedearsPage', () => {
 
     expect(await screen.findByText('No cedears found')).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+
+  it('renders placeholders when a CEDEAR has no historical summary', async () => {
+    server.use(
+      http.get(CEDEARS_INSIGHTS_URL, () =>
+        HttpResponse.json([
+          {
+            ...cedear('SPY'),
+            historicalSummary: null,
+          },
+        ]),
+      ),
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <CedearsPage />
+      </MemoryRouter>,
+    );
+
+    const row = (await screen.findByRole('cell', { name: 'SPY' })).closest('tr');
+    expect(row).not.toBeNull();
+    expect(within(row!).getAllByText('-')).toHaveLength(6);
+  });
+
+  it('displays negative historical PnL as a loss', async () => {
+    const loss = cedear('SPY');
+    loss.historicalSummary.historicalPnl.ars.realizedNet = '-100.00';
+    loss.historicalSummary.historicalPnl.ars.realizedPct = '-10.00';
+
+    server.use(http.get(CEDEARS_INSIGHTS_URL, () => HttpResponse.json([loss])));
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <CedearsPage />
+      </MemoryRouter>,
+    );
+
+    const row = (await screen.findByRole('cell', { name: 'SPY' })).closest('tr');
+    expect(row).not.toBeNull();
+    expect(within(row!).getByText('$-100,00')).toHaveClass('text-red-400');
+    expect(within(row!).getByText('-10,00%')).toBeInTheDocument();
   });
 
   it('renders the API error state when CEDEAR data cannot be loaded', async () => {

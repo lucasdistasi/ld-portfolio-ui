@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
@@ -126,6 +126,19 @@ describe('Cedears API fallback behavior', () => {
         2,
       );
     });
+
+    const arsGainerCard = screen
+      .getByText('Top Gainer 24h (ARS)', { selector: '[data-slot="card-title"]' })
+      .closest<HTMLElement>('[data-slot="card"]');
+    const usdGainerCard = screen
+      .getByText('Top Gainer 24h (USD)', { selector: '[data-slot="card-title"]' })
+      .closest<HTMLElement>('[data-slot="card"]');
+    expect(arsGainerCard).not.toBeNull();
+    expect(usdGainerCard).not.toBeNull();
+    expect(within(arsGainerCard!).getAllByText('-', { exact: true })).toHaveLength(3);
+    expect(within(usdGainerCard!).getAllByText('-', { exact: true })).toHaveLength(3);
+    expect(arsGainerCard).toHaveTextContent('ARS -');
+    expect(usdGainerCard).toHaveTextContent('$ -');
     expect(screen.queryByText('Error retrieving data')).not.toBeInTheDocument();
   });
 
