@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { PieChart, Pie, Tooltip } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
@@ -27,17 +28,19 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
 interface DistributionChartProps {
   title: string;
   data: DistributionEntry[];
+  headerAction?: ReactNode;
 }
 
-export function DistributionChart({ title, data }: DistributionChartProps) {
+export function DistributionChart({ title, data, headerAction }: DistributionChartProps) {
   const chartConfig = Object.fromEntries(data.map((d) => [d.name, { label: d.name, color: d.color }]));
 
   const enriched = data.map((d) => ({ ...d, fill: d.color }));
 
   return (
     <Card className="bg-card border-border text-card-foreground flex-1">
-      <CardHeader className="pb-2">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">{title}</CardTitle>
+        {headerAction}
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center">
         <ChartContainer config={chartConfig} className="h-72 w-72 shrink-0">

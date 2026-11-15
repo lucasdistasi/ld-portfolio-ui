@@ -1,5 +1,11 @@
 export interface BrokerBalanceResponse {
   name: string;
-  balance: string;
-  percentage: number;
+  balance: {
+    ars: string;
+    usd: string;
+  };
+  percentage: {
+    ars: number;
+    usd: number;
+  };
 }

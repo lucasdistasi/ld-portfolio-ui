@@ -6,6 +6,8 @@ import { Button } from '@/shared/shadcn/components/ui/button';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { useGetTopCedears } from '@/modules/cedears/hooks/useGetTopCedears';
 import type { TopCedearResponse, CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
+import { sortByBalance } from '@/modules/cedears/utils/sortByBalance';
+import { DistributionChartTooltip } from './DistributionChartTooltip';
 
 const OTHERS_COLOR = '#6b7280';
 
@@ -22,44 +24,12 @@ function enrichData(data: TopCedearResponse[]) {
   }));
 }
 
-interface CedearsTooltipProps {
-  active?: boolean;
-  payload?: { name: string; value: number; payload: { balance: string; ticker: string } }[];
-}
-
-function CedearsTooltip({ active, payload }: CedearsTooltipProps) {
-  if (!active || !payload?.length) return null;
-  const item = payload[0];
-  if (!item) return null;
-  return (
-    <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
-      <p className="text-muted-foreground text-xs">{item.name}</p>
-      <p className="text-foreground text-sm font-semibold">{item.value.toFixed(2)}%</p>
-      <p className="text-muted-foreground text-xs">
-        ${''}
-        {Number(item.payload.balance).toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}
-      </p>
-    </div>
-  );
-}
-
-const CURRENCIES: { key: CedearsCurrency; label: string; prefix: string }[] = [
-  { key: 'ARS', label: 'ARS', prefix: 'ARS ' },
-  { key: 'USD', label: 'USD', prefix: '$' },
-];
+const CURRENCIES: CedearsCurrency[] = ['ARS', 'USD'];
 
 export const CedearsDistributionChart = () => {
   const [currency, setCurrency] = useState<CedearsCurrency>('ARS');
-  const { data: arsData, isLoading: arsLoading, isFetching: arsFetching, error: arsError } = useGetTopCedears('ARS');
-  const { data: usdData, isLoading: usdLoading, isFetching: usdFetching, error: usdError } = useGetTopCedears('USD');
-
-  const currentData = currency === 'ARS' ? arsData : usdData;
-  const isLoading = currency === 'ARS' ? arsLoading : usdLoading;
-  const isFetching = currency === 'ARS' ? arsFetching : usdFetching;
-  const error = currency === 'ARS' ? arsError : usdError;
+  const { data, isLoading, isFetching, error } = useGetTopCedears();
+  const currentData = data?.[currency === 'ARS' ? 'ars' : 'usd'];
 
   if (error) {
     return (
@@ -115,7 +85,13 @@ export const CedearsDistributionChart = () => {
     );
   }
 
-  const enriched = enrichData(currentData);
+  const enriched = enrichData(
+    sortByBalance(
+      currentData,
+      (entry) => entry.balance,
+      (entry) => entry.ticker === 'Others',
+    ),
+  );
   const prefix = '$';
   const balanceColor = currency === 'ARS' ? 'text-blue-400' : 'text-emerald-400';
 
@@ -128,19 +104,20 @@ export const CedearsDistributionChart = () => {
           CEDEARs Distribution
         </CardTitle>
         <div className="flex gap-1">
-          {CURRENCIES.map((c) => (
+          {CURRENCIES.map((value) => (
             <Button
-              key={c.key}
+              key={value}
               size="sm"
-              variant={currency === c.key ? 'default' : 'ghost'}
+              variant={currency === value ? 'default' : 'ghost'}
               className={
-                currency === c.key
-                  ? `${c.key === 'ARS' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white`
+                currency === value
+                  ? `${value === 'ARS' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white`
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
               }
-              onClick={() => setCurrency(c.key)}
+              aria-pressed={currency === value}
+              onClick={() => setCurrency(value)}
             >
-              {c.label}
+              {value}
             </Button>
           ))}
         </div>
@@ -161,7 +138,7 @@ export const CedearsDistributionChart = () => {
               nameKey="ticker"
               strokeWidth={0}
             />
-            <Tooltip content={<CedearsTooltip />} />
+            <Tooltip content={<DistributionChartTooltip />} />
           </PieChart>
         </ChartContainer>
 
