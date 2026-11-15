@@ -79,7 +79,7 @@ describe('Cedears API fallback behavior', () => {
   it('rejects a malformed CEDEAR insights response instead of treating it as an array', async () => {
     server.use(http.get(`${CEDEARS_API_URL}/v1/insights/cedears`, () => HttpResponse.json({ items: [] })));
 
-    await expect(getCedearsInsights('ARS')).rejects.toThrow('Unexpected response format');
+    await expect(getCedearsInsights()).rejects.toThrow('Unexpected response format');
   });
 
   it.each([404, 500])('shows balance-card errors when the summary endpoint returns %s', async (status) => {

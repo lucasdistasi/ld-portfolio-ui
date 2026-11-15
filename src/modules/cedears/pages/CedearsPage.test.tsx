@@ -17,7 +17,7 @@ function cedear(ticker: string) {
   return {
     ticker,
     quantity: 2,
-    percentage: 50,
+    percentage: { ars: 50, usd: 60 },
     balance: {
       ars: '1200.00',
       usd: '12.00',
@@ -74,17 +74,10 @@ describe('CedearsPage', () => {
     expect(container.querySelector('.animate-pulse')).toBeNull();
   });
 
-  it('loads the selected currency data and filters rows by ticker', async () => {
+  it('displays ARS values by default and switches to USD display on toggle', async () => {
     const user = userEvent.setup();
-    const requests: URL[] = [];
 
-    server.use(
-      http.get(CEDEARS_INSIGHTS_URL, ({ request }) => {
-        const url = new URL(request.url);
-        requests.push(url);
-        return HttpResponse.json(url.searchParams.get('currency') === 'USD' ? [cedear('QQQ')] : [cedear('SPY')]);
-      }),
-    );
+    server.use(http.get(CEDEARS_INSIGHTS_URL, () => HttpResponse.json([cedear('SPY')])));
 
     renderWithQueryClient(
       <MemoryRouter>
@@ -106,10 +99,10 @@ describe('CedearsPage', () => {
     expect(within(arsRow!).getByText('+5,00%')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'USD' }));
 
-    expect(await screen.findByRole('cell', { name: 'QQQ' })).toBeInTheDocument();
-    expect(screen.queryByRole('cell', { name: 'SPY' })).not.toBeInTheDocument();
-    const usdRow = screen.getByRole('cell', { name: 'QQQ' }).closest('tr');
+    expect(screen.getByRole('cell', { name: 'SPY' })).toBeInTheDocument();
+    const usdRow = screen.getByRole('cell', { name: 'SPY' }).closest('tr');
     expect(usdRow).not.toBeNull();
+    expect(within(usdRow!).getByText('60.0%')).toBeInTheDocument();
     expect(within(usdRow!).getByText('$12.00')).toBeInTheDocument();
     expect(within(usdRow!).getByText('$6.00')).toBeInTheDocument();
     expect(within(usdRow!).getByText('-0.50%')).toBeInTheDocument();
@@ -119,12 +112,9 @@ describe('CedearsPage', () => {
     expect(within(usdRow!).getByText('+1.50%')).toBeInTheDocument();
     expect(within(usdRow!).getByText('$11.11')).toBeInTheDocument();
     expect(within(usdRow!).getByText('+2.50%')).toBeInTheDocument();
-    expect(requests.map((url) => url.searchParams.get('currency'))).toContain('ARS');
-    expect(requests.map((url) => url.searchParams.get('currency'))).toContain('USD');
 
-    await user.type(screen.getByRole('textbox', { name: 'Search CEDEARs by ticker' }), 'qq');
-    expect(screen.getByRole('cell', { name: 'QQQ' })).toBeInTheDocument();
-    expect(screen.queryByRole('cell', { name: 'SPY' })).not.toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Search CEDEARs by ticker' }), 'sp');
+    expect(screen.getByRole('cell', { name: 'SPY' })).toBeInTheDocument();
 
     const search = screen.getByRole('textbox', { name: 'Search CEDEARs by ticker' });
     await user.clear(search);

@@ -13,8 +13,6 @@ describe('Cedears InsightsPage', () => {
   it('renders insight data and requests a new balance-history range when selected', async () => {
     const user = userEvent.setup();
     const historyRequests: URL[] = [];
-    const topCedearCurrencies: string[] = [];
-    const brokerCurrencies: string[] = [];
 
     server.use(
       http.get(`${CEDEARS_API_URL}/v1/insights/balance`, () =>
@@ -51,28 +49,21 @@ describe('Cedears InsightsPage', () => {
           priceDifference: { arsDifference: '10000.00', usdDifference: '10.00' },
         });
       }),
-      http.get(`${CEDEARS_API_URL}/v1/insights/top-cedears`, ({ request }) => {
-        const currency = new URL(request.url).searchParams.get('currency') ?? '';
-        topCedearCurrencies.push(currency);
-        return HttpResponse.json([
+      http.get(`${CEDEARS_API_URL}/v1/insights/top-cedears`, () =>
+        HttpResponse.json({
+          ars: [{ ticker: 'ARS-CEDEAR', balance: '100000.00', percentage: 65 }],
+          usd: [{ ticker: 'USD-CEDEAR', balance: '2000.00', percentage: 72 }],
+        }),
+      ),
+      http.get(`${CEDEARS_API_URL}/v1/insights/brokers`, () =>
+        HttpResponse.json([
           {
-            ticker: currency === 'USD' ? 'USD-CEDEAR' : 'ARS-CEDEAR',
-            balance: currency === 'USD' ? '2000.00' : '100000.00',
-            percentage: currency === 'USD' ? 72 : 65,
+            name: 'ARS-BROKER',
+            balance: { ars: '75000.00', usd: '1500.00' },
+            percentage: { ars: 75, usd: 55 },
           },
-        ]);
-      }),
-      http.get(`${CEDEARS_API_URL}/v1/insights/brokers`, ({ request }) => {
-        const currency = new URL(request.url).searchParams.get('currency') ?? '';
-        brokerCurrencies.push(currency);
-        return HttpResponse.json([
-          {
-            name: currency === 'USD' ? 'USD-BROKER' : 'ARS-BROKER',
-            balance: currency === 'USD' ? '1500.00' : '75000.00',
-            percentage: currency === 'USD' ? 55 : 75,
-          },
-        ]);
-      }),
+        ]),
+      ),
     );
 
     renderWithQueryClient(<InsightsPage />);
@@ -93,10 +84,6 @@ describe('Cedears InsightsPage', () => {
     expect(screen.getByText('+1.50%')).toBeInTheDocument();
     expect(screen.getByText('ARS-CEDEAR')).toBeInTheDocument();
     expect(screen.getByText('ARS-BROKER')).toBeInTheDocument();
-    await waitFor(() => {
-      expect(topCedearCurrencies).toEqual(expect.arrayContaining(['ARS', 'USD']));
-      expect(brokerCurrencies).toEqual(expect.arrayContaining(['ARS', 'USD']));
-    });
 
     const cedearsDistribution = screen.getByRole('group', { name: 'CEDEARs distribution' });
     expect(within(cedearsDistribution).getByText('65.00%')).toBeInTheDocument();
@@ -111,8 +98,6 @@ describe('Cedears InsightsPage', () => {
     expect(within(brokersDistribution).getByText('75.00%')).toBeInTheDocument();
     expect(within(brokersDistribution).getByText('$75,000.00')).toBeInTheDocument();
     await user.click(within(brokersDistribution).getByRole('button', { name: 'USD' }));
-    expect(within(brokersDistribution).getByText('USD-BROKER')).toBeInTheDocument();
-    expect(within(brokersDistribution).queryByText('ARS-BROKER')).not.toBeInTheDocument();
     expect(within(brokersDistribution).getByText('55.00%')).toBeInTheDocument();
     expect(within(brokersDistribution).getByText('$1,500.00')).toBeInTheDocument();
 

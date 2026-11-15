@@ -16,7 +16,7 @@ function cedearInsights(ticker: string) {
   return {
     ticker,
     quantity: 20,
-    percentage: 100,
+    percentage: { ars: 100, usd: 100 },
     balance: { ars: '1000000.00', usd: '2500.00' },
     currentPrice: { ars: '125000.00', usd: '125.00' },
     lastDayPercentageChange: { ars: 1.25, usd: -0.5 },

@@ -110,7 +110,8 @@ describe('BrokerDetailsPage', () => {
     expect(screen.getByRole('columnheader', { name: '% (ARS)' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '80.0%' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'USD' }));
+    const tableCurrencyGroup = screen.getByRole('group', { name: 'Table currency' });
+    await user.click(within(tableCurrencyGroup).getByRole('button', { name: 'USD' }));
 
     expect(screen.getByRole('columnheader', { name: '% (USD)' })).toBeInTheDocument();
     expect(within(aaplRow!).getByText('60.0%')).toBeInTheDocument();
