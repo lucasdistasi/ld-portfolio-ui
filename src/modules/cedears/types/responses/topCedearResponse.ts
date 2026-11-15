@@ -4,4 +4,9 @@ export interface TopCedearResponse {
   percentage: number;
 }
 
+export interface TopCedearsResponse {
+  ars: TopCedearResponse[];
+  usd: TopCedearResponse[];
+}
+
 export type CedearsCurrency = 'ARS' | 'USD';

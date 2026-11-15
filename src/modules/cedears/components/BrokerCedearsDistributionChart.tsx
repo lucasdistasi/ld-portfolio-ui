@@ -5,6 +5,7 @@ import { Button } from '@/shared/shadcn/components/ui/button';
 import type { CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
 import type { BrokerDetailsResponse } from '@/modules/cedears/types/responses/brokerDetailsResponse';
 import { brokerCedearColors } from '@/modules/cedears/constants/brokerDetailsColors';
+import { sortByBalance } from '@/modules/cedears/utils/sortByBalance';
 
 interface BrokerCedearsDistributionChartProps {
   cedears: BrokerDetailsResponse['cedears'];
@@ -38,12 +39,16 @@ export const BrokerCedearsDistributionChart = ({
   onCurrencyChange,
 }: BrokerCedearsDistributionChartProps) => {
   const balanceKey = currency === 'ARS' ? 'ars' : 'usd';
-  const data = cedears.map((cedear, index) => ({
-    name: cedear.ticker,
-    value: cedear.percentageAllocation[balanceKey],
-    color: brokerCedearColors[index % brokerCedearColors.length],
-    fill: brokerCedearColors[index % brokerCedearColors.length],
-  }));
+  const data = sortByBalance(
+    cedears.map((cedear, index) => ({
+      name: cedear.ticker,
+      value: cedear.percentageAllocation[balanceKey],
+      balance: cedear.balance[balanceKey],
+      color: brokerCedearColors[index % brokerCedearColors.length],
+      fill: brokerCedearColors[index % brokerCedearColors.length],
+    })),
+    (item) => item.balance,
+  );
   const chartConfig = Object.fromEntries(data.map((item) => [item.name, { label: item.name, color: item.color }]));
 
   return (
@@ -63,6 +68,7 @@ export const BrokerCedearsDistributionChart = ({
                   ? `${value === 'ARS' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white`
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
               }
+              aria-pressed={currency === value}
               onClick={() => onCurrencyChange(value)}
             >
               {value}

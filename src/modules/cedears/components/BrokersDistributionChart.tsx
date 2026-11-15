@@ -6,6 +6,8 @@ import { Button } from '@/shared/shadcn/components/ui/button';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { useGetBrokersDistribution } from '@/modules/cedears/hooks/useGetBrokersDistribution';
 import type { BrokerBalanceResponse } from '@/modules/cedears/types/responses/brokerBalanceResponse';
+import { sortByBalance } from '@/modules/cedears/utils/sortByBalance';
+import { DistributionChartTooltip } from './DistributionChartTooltip';
 
 const OTHERS_COLOR = '#6b7280';
 
@@ -14,36 +16,14 @@ function generateColor(index: number): string {
   return `hsl(${hue}, 65%, 55%)`;
 }
 
-function enrichData(data: BrokerBalanceResponse[]) {
+function enrichData(data: BrokerBalanceResponse[], currencyKey: 'ars' | 'usd') {
   return data.map((entry, i) => ({
-    ...entry,
+    name: entry.name,
+    balance: entry.balance[currencyKey],
+    percentage: entry.percentage[currencyKey],
     color: entry.name === 'Others' ? OTHERS_COLOR : generateColor(i),
     fill: entry.name === 'Others' ? OTHERS_COLOR : generateColor(i),
   }));
-}
-
-interface BrokersTooltipProps {
-  active?: boolean;
-  payload?: { name: string; value: number; payload: { balance: string; name: string } }[];
-}
-
-function BrokersTooltip({ active, payload }: BrokersTooltipProps) {
-  if (!active || !payload?.length) return null;
-  const item = payload[0];
-  if (!item) return null;
-  return (
-    <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
-      <p className="text-muted-foreground text-xs">{item.name}</p>
-      <p className="text-foreground text-sm font-semibold">{item.value.toFixed(2)}%</p>
-      <p className="text-muted-foreground text-xs">
-        ${''}
-        {Number(item.payload.balance).toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}
-      </p>
-    </div>
-  );
 }
 
 const CURRENCIES: { key: 'ARS' | 'USD'; label: string }[] = [
@@ -53,23 +33,9 @@ const CURRENCIES: { key: 'ARS' | 'USD'; label: string }[] = [
 
 export const BrokersDistributionChart = () => {
   const [currency, setCurrency] = useState<'ARS' | 'USD'>('ARS');
-  const {
-    data: arsData,
-    isLoading: arsLoading,
-    isFetching: arsFetching,
-    error: arsError,
-  } = useGetBrokersDistribution('ARS');
-  const {
-    data: usdData,
-    isLoading: usdLoading,
-    isFetching: usdFetching,
-    error: usdError,
-  } = useGetBrokersDistribution('USD');
-
-  const currentData = currency === 'ARS' ? arsData : usdData;
-  const isLoading = currency === 'ARS' ? arsLoading : usdLoading;
-  const isFetching = currency === 'ARS' ? arsFetching : usdFetching;
-  const error = currency === 'ARS' ? arsError : usdError;
+  const { data, isLoading, isFetching, error } = useGetBrokersDistribution();
+  const currencyKey = currency === 'ARS' ? 'ars' : 'usd';
+  const currentData = data ? sortByBalance(data, (broker) => broker.balance[currencyKey]) : null;
 
   if (error) {
     return (
@@ -125,7 +91,7 @@ export const BrokersDistributionChart = () => {
     );
   }
 
-  const enriched = enrichData(currentData);
+  const enriched = enrichData(currentData, currencyKey);
   const chartConfig = Object.fromEntries(enriched.map((e) => [e.name, { label: e.name, color: e.color }]));
 
   return (
@@ -145,6 +111,7 @@ export const BrokersDistributionChart = () => {
                   ? `${c.key === 'ARS' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white`
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
               }
+              aria-pressed={currency === c.key}
               onClick={() => setCurrency(c.key)}
             >
               {c.label}
@@ -168,7 +135,7 @@ export const BrokersDistributionChart = () => {
               nameKey="name"
               strokeWidth={0}
             />
-            <Tooltip content={<BrokersTooltip />} />
+            <Tooltip content={<DistributionChartTooltip />} />
           </PieChart>
         </ChartContainer>
 

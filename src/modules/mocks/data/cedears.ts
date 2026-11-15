@@ -5,7 +5,7 @@ import type { BrokerBalanceResponse } from '@/modules/cedears/types/responses/br
 import type { BalanceSummaryResponse } from '@/modules/cedears/types/responses/balanceSummaryResponse.ts';
 import type { CedearTopGainerResponse } from '@/modules/cedears/types/responses/gainerResponse.ts';
 import type { HistoricalBalanceResponse } from '@/modules/cedears/types/responses/historicalBalanceResponse.ts';
-import type { TopCedearResponse } from '@/modules/cedears/types/responses/topCedearResponse.ts';
+import type { TopCedearsResponse } from '@/modules/cedears/types/responses/topCedearResponse.ts';
 import { marketSnapshot } from './marketSnapshot.ts';
 
 const positions = [
@@ -53,7 +53,10 @@ export const mockCedearUsdBalance = positionBalances.reduce((sum, position) => s
 export const cedearInsights: CedearsInsightsResponse[] = positionBalances.map((position) => ({
   ticker: position.ticker,
   quantity: position.quantity,
-  percentage: Number(((position.usdBalance / mockCedearUsdBalance) * 100).toFixed(2)),
+  percentage: {
+    ars: Number(((position.arsBalance / mockCedearArsBalance) * 100).toFixed(2)),
+    usd: Number(((position.usdBalance / mockCedearUsdBalance) * 100).toFixed(2)),
+  },
   balance: {
     ars: position.arsBalance.toFixed(2),
     usd: position.usdBalance.toFixed(2),
@@ -168,15 +171,15 @@ export const balanceSummary = {
   },
 } satisfies BalanceSummaryResponse;
 
-export const topCedearsByCurrency: Record<'ARS' | 'USD', TopCedearResponse[]> = {
-  ARS: positionBalances
+export const topCedears: TopCedearsResponse = {
+  ars: positionBalances
     .map((position) => ({
       ticker: position.ticker,
       balance: position.arsBalance.toFixed(2),
       percentage: Number(((position.arsBalance / mockCedearArsBalance) * 100).toFixed(2)),
     }))
     .sort((a, b) => Number(b.balance) - Number(a.balance)),
-  USD: positionBalances
+  usd: positionBalances
     .map((position) => ({
       ticker: position.ticker,
       balance: position.usdBalance.toFixed(2),
@@ -185,42 +188,30 @@ export const topCedearsByCurrency: Record<'ARS' | 'USD', TopCedearResponse[]> = 
     .sort((a, b) => Number(b.balance) - Number(a.balance)),
 };
 
-export const brokerDistributionByCurrency: Record<'ARS' | 'USD', BrokerBalanceResponse[]> = {
-  ARS: [
-    {
-      name: 'Balanz',
-      balance: (mockCedearArsBalance * 0.55).toFixed(2),
-      percentage: 55,
-    },
-    {
-      name: 'IOL',
-      balance: (mockCedearArsBalance * 0.3).toFixed(2),
-      percentage: 30,
-    },
-    {
-      name: 'PPI',
-      balance: (mockCedearArsBalance * 0.15).toFixed(2),
-      percentage: 15,
-    },
-  ],
-  USD: [
-    {
-      name: 'Balanz',
-      balance: (mockCedearUsdBalance * 0.55).toFixed(2),
-      percentage: 55,
-    },
-    {
-      name: 'IOL',
-      balance: (mockCedearUsdBalance * 0.3).toFixed(2),
-      percentage: 30,
-    },
-    {
-      name: 'PPI',
-      balance: (mockCedearUsdBalance * 0.15).toFixed(2),
-      percentage: 15,
-    },
-  ],
-};
+export const brokerDistribution: BrokerBalanceResponse[] = [
+  {
+    name: 'Balanz',
+    share: 0.55,
+  },
+  {
+    name: 'IOL',
+    share: 0.3,
+  },
+  {
+    name: 'PPI',
+    share: 0.15,
+  },
+].map(({ name, share }) => ({
+  name,
+  balance: {
+    ars: (mockCedearArsBalance * share).toFixed(2),
+    usd: (mockCedearUsdBalance * share).toFixed(2),
+  },
+  percentage: {
+    ars: share * 100,
+    usd: share * 100,
+  },
+}));
 
 export const topGainer = {
   arsGainer: {

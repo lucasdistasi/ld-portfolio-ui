@@ -12,6 +12,7 @@ import { usePostTransaction } from '@/modules/cedears/hooks/usePostTransaction';
 import { AddTransactionDialog } from '@/modules/cedears/components/AddTransactionDialog';
 import type { TransactionForm } from '@/modules/cedears/schemas/transaction.schema';
 import type { CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
+import { sortByBalance } from '@/modules/cedears/utils/sortByBalance';
 
 const amountColumnClass = 'min-w-[9rem] text-center';
 const percentageColumnClass = 'min-w-[5.5rem] text-center';
@@ -49,7 +50,7 @@ const CedearsPage = () => {
   const [currency, setCurrency] = useState<CedearsCurrency>('ARS');
   const [dialogOpen, setDialogOpen] = useState(false);
   const { mutateAsync } = usePostTransaction();
-  const { data, isLoading, isFetching, error } = useGetCedearsInsights(currency);
+  const { data, isLoading, isFetching, error } = useGetCedearsInsights();
   const currencyKey = currency === 'ARS' ? 'ars' : 'usd';
   const locale = currency === 'ARS' ? 'es-AR' : 'en-US';
 
@@ -73,7 +74,7 @@ const CedearsPage = () => {
     );
   }
 
-  const list = data ?? [];
+  const list = sortByBalance(data ?? [], (cedear) => cedear.balance[currencyKey]);
 
   const filtered = list.filter((c) => {
     const q = search.toLowerCase();
@@ -197,7 +198,7 @@ const CedearsPage = () => {
                         <TableCell className="text-muted-foreground pl-6 text-center text-xs">{index + 1}</TableCell>
                         <TableCell className="pl-6 font-medium">{cedear.ticker}</TableCell>
                         <TableCell className="text-muted-foreground text-center">
-                          {cedear.percentage.toFixed(1)}%
+                          {cedear.percentage[currencyKey].toFixed(1)}%
                         </TableCell>
                         <TableCell className="text-muted-foreground text-center">{cedear.quantity}</TableCell>
                         <TableCell className={`${amountColumnClass} font-semibold`}>
