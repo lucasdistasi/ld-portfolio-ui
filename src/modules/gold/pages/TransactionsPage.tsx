@@ -175,7 +175,7 @@ export const TransactionsPage = () => {
           <div className="flex flex-col gap-1">
             <span className="text-muted-foreground text-xs">Price in</span>
             <Select value={priceCurrency} onValueChange={(v) => setPriceCurrency(v)}>
-              <SelectTrigger className="bg-background border-border w-28">
+              <SelectTrigger aria-label="Price in" className="bg-background border-border w-28">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -190,6 +190,7 @@ export const TransactionsPage = () => {
             <span className="text-muted-foreground text-xs">Price ≥</span>
             <Input
               type="number"
+              aria-label="Price ≥"
               placeholder="0.00"
               value={priceMin}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setPriceMin(e.target.value)}
@@ -202,6 +203,7 @@ export const TransactionsPage = () => {
             <span className="text-muted-foreground text-xs">Price ≤</span>
             <Input
               type="number"
+              aria-label="Price ≤"
               placeholder="0.00"
               value={priceMax}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setPriceMax(e.target.value)}
@@ -217,7 +219,7 @@ export const TransactionsPage = () => {
           <div className="flex flex-col gap-1">
             <span className="text-muted-foreground text-xs">Paid in</span>
             <Select value={paymentCurrency} onValueChange={(v) => setPaymentCurrency(v)}>
-              <SelectTrigger className="bg-background border-border w-28">
+              <SelectTrigger aria-label="Paid in" className="bg-background border-border w-28">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -234,6 +236,7 @@ export const TransactionsPage = () => {
             <span className="text-muted-foreground text-xs">Date from</span>
             <Input
               type="date"
+              aria-label="Date from"
               value={dateFrom}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setDateFrom(e.target.value)}
               className="bg-background border-border w-40"
@@ -245,6 +248,7 @@ export const TransactionsPage = () => {
             <span className="text-muted-foreground text-xs">Date to</span>
             <Input
               type="date"
+              aria-label="Date to"
               value={dateTo}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setDateTo(e.target.value)}
               className="bg-background border-border w-40"
@@ -259,7 +263,7 @@ export const TransactionsPage = () => {
           <div className="flex flex-col gap-1">
             <span className="text-muted-foreground text-xs">Sort by</span>
             <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
-              <SelectTrigger className="bg-background border-border w-40">
+              <SelectTrigger aria-label="Sort by" className="bg-background border-border w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -273,7 +277,7 @@ export const TransactionsPage = () => {
           <div className="flex flex-col gap-1">
             <span className="text-muted-foreground text-xs">Direction</span>
             <Select value={sortDir} onValueChange={(v) => setSortDir(v as SortDir)}>
-              <SelectTrigger className="bg-background border-border w-32">
+              <SelectTrigger aria-label="Direction" className="bg-background border-border w-32">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -301,7 +305,7 @@ export const TransactionsPage = () => {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center py-12">
+        <div role="status" aria-label="Loading gold transactions" className="flex justify-center py-12">
           <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
         </div>
       ) : error ? (
@@ -367,6 +371,7 @@ export const TransactionsPage = () => {
                       <Button
                         size="sm"
                         variant="ghost"
+                        aria-label={`View transaction ${tx.id}`}
                         className="hover:bg-accent gap-1 text-blue-400 hover:text-blue-300"
                         onClick={() => {
                           setSelectedItemId(tx.itemId);

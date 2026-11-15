@@ -63,7 +63,7 @@ export const BalanceHistoryChart = () => {
 
         <div className="md:hidden">
           <Select value={range} onValueChange={(v) => setRange(v as RangeKey)}>
-            <SelectTrigger className="w-36">
+            <SelectTrigger aria-label="Balance history range" className="w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

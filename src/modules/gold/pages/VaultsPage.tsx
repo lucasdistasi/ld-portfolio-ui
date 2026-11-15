@@ -35,7 +35,7 @@ export const VaultsPage = () => {
       />
 
       {isLoading ? (
-        <div className="flex justify-center py-12">
+        <div role="status" aria-label="Loading vaults" className="flex justify-center py-12">
           <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
         </div>
       ) : error ? (

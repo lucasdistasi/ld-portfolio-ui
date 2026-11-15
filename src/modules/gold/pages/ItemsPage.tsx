@@ -59,7 +59,7 @@ export const ItemsPage = () => {
       <ItemTransactionsDialog item={selectedItem} onClose={() => setSelectedItem(null)} />
 
       {isLoading ? (
-        <div className="flex justify-center py-12">
+        <div role="status" aria-label="Loading gold items" className="flex justify-center py-12">
           <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
         </div>
       ) : error ? (
@@ -105,6 +105,7 @@ export const ItemsPage = () => {
                     <Button
                       size="sm"
                       variant="ghost"
+                      aria-label={`View ${item.description} details`}
                       className="hover:bg-accent gap-1 text-blue-400 hover:text-blue-300"
                       onClick={() => setSelectedItem(item)}
                     >
@@ -118,13 +119,16 @@ export const ItemsPage = () => {
           </Table>
 
           {data && (
-            <div className="border-border flex items-center justify-between border-t px-6 py-3">
+            <nav
+              aria-label="Table pagination"
+              className="border-border flex items-center justify-between border-t px-6 py-3"
+            >
               <div className="flex items-center gap-4">
                 <p className="text-muted-foreground text-sm">
                   Showing {items.length} of {totalElements} results
                 </p>
                 <Select value={String(pageSize)} onValueChange={handlePageSizeChange}>
-                  <SelectTrigger className="h-8 w-20">
+                  <SelectTrigger aria-label="Results per page" className="h-8 w-20">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -139,6 +143,7 @@ export const ItemsPage = () => {
                   size="sm"
                   variant="ghost"
                   className="text-muted-foreground h-8 w-8 p-0"
+                  aria-label="Jump back 10 pages"
                   disabled={page === 0}
                   onClick={() => setPage((p) => Math.max(0, p - 10))}
                 >
@@ -148,6 +153,7 @@ export const ItemsPage = () => {
                   size="sm"
                   variant="ghost"
                   className="text-muted-foreground h-8 w-8 p-0"
+                  aria-label="Previous page"
                   disabled={page === 0}
                   onClick={() => setPage((p) => p - 1)}
                 >
@@ -173,6 +179,8 @@ export const ItemsPage = () => {
                           ? 'bg-blue-600 text-white hover:bg-blue-700'
                           : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                       }`}
+                      aria-label={`Page ${pageNum + 1}`}
+                      aria-current={pageNum === page ? 'page' : undefined}
                       onClick={() => setPage(pageNum)}
                     >
                       {pageNum + 1}
@@ -184,6 +192,7 @@ export const ItemsPage = () => {
                   size="sm"
                   variant="ghost"
                   className="text-muted-foreground h-8 w-8 p-0"
+                  aria-label="Next page"
                   disabled={page >= totalPages - 1}
                   onClick={() => setPage((p) => p + 1)}
                 >
@@ -193,13 +202,14 @@ export const ItemsPage = () => {
                   size="sm"
                   variant="ghost"
                   className="text-muted-foreground h-8 w-8 p-0"
+                  aria-label="Jump forward 10 pages"
                   disabled={page >= totalPages - 1}
                   onClick={() => setPage((p) => Math.min(totalPages - 1, p + 10))}
                 >
                   <ChevronsRight className="h-4 w-4" />
                 </Button>
               </div>
-            </div>
+            </nav>
           )}
         </div>
       )}
