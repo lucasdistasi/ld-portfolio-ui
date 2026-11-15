@@ -14,6 +14,12 @@ import { server } from '@/test/server';
 
 const CEDEARS_API_URL = env.api.cedearsBalanceTrackerApiBaseUrl;
 const BROKERS_URL = `${CEDEARS_API_URL}/v1/brokers`;
+const CEDEARS_INSIGHTS_URL = `${CEDEARS_API_URL}/v1/insights/cedears`;
+const BALANCE_URL = `${CEDEARS_API_URL}/v1/insights/balance`;
+const GAINER_URL = `${CEDEARS_API_URL}/v1/insights/gainer`;
+const BALANCES_HISTORY_URL = `${CEDEARS_API_URL}/v1/insights/balances/history`;
+const TOP_CEDEARS_URL = `${CEDEARS_API_URL}/v1/insights/top-cedears`;
+const INSIGHTS_BROKERS_URL = `${CEDEARS_API_URL}/v1/insights/brokers`;
 
 function noContentResponse() {
   return new HttpResponse(null, { status: 204 });
@@ -65,7 +71,7 @@ describe('Cedears API fallback behavior', () => {
   });
 
   it('shows the empty CEDEAR state when the insights endpoint returns 204', async () => {
-    server.use(http.get(`${CEDEARS_API_URL}/v1/insights/cedears`, noContentResponse));
+    server.use(http.get(CEDEARS_INSIGHTS_URL, noContentResponse));
 
     renderWithQueryClient(
       <MemoryRouter>
@@ -77,14 +83,14 @@ describe('Cedears API fallback behavior', () => {
   });
 
   it('rejects a malformed CEDEAR insights response instead of treating it as an array', async () => {
-    server.use(http.get(`${CEDEARS_API_URL}/v1/insights/cedears`, () => HttpResponse.json({ items: [] })));
+    server.use(http.get(CEDEARS_INSIGHTS_URL, () => HttpResponse.json({ items: [] })));
 
     await expect(getCedearsInsights()).rejects.toThrow('Unexpected response format');
   });
 
   it.each([404, 500])('shows balance-card errors when the summary endpoint returns %s', async (status) => {
     server.use(
-      http.get(`${CEDEARS_API_URL}/v1/insights/balance`, () =>
+      http.get(BALANCE_URL, () =>
         HttpResponse.json(
           {
             title: status === 404 ? 'Balance not found' : 'Service unavailable',
@@ -105,17 +111,26 @@ describe('Cedears API fallback behavior', () => {
 
   it('shows no-data fallbacks when insight endpoints return 204', async () => {
     server.use(
-      http.get(`${CEDEARS_API_URL}/v1/insights/balance`, () =>
+      http.get(BALANCE_URL, () =>
         HttpResponse.json({
-          balance: { ars: '0', usd: '0' },
-          netChange24h: { ars: '0', usd: '0' },
-          percentChange24h: { ars: 0, usd: 0 },
+          balance: {
+            ars: '0',
+            usd: '0',
+          },
+          netChange24h: {
+            ars: '0',
+            usd: '0',
+          },
+          percentChange24h: {
+            ars: 0,
+            usd: 0,
+          },
         }),
       ),
-      http.get(`${CEDEARS_API_URL}/v1/insights/gainer`, noContentResponse),
-      http.get(`${CEDEARS_API_URL}/v1/insights/balances/history`, noContentResponse),
-      http.get(`${CEDEARS_API_URL}/v1/insights/top-cedears`, noContentResponse),
-      http.get(`${CEDEARS_API_URL}/v1/insights/brokers`, noContentResponse),
+      http.get(GAINER_URL, noContentResponse),
+      http.get(BALANCES_HISTORY_URL, noContentResponse),
+      http.get(TOP_CEDEARS_URL, noContentResponse),
+      http.get(INSIGHTS_BROKERS_URL, noContentResponse),
     );
 
     renderWithQueryClient(<InsightsPage />);
@@ -144,13 +159,11 @@ describe('Cedears API fallback behavior', () => {
 
   it('shows section-level error fallbacks when Insights APIs fail', async () => {
     server.use(
-      http.get(`${CEDEARS_API_URL}/v1/insights/balance`, () => serviceUnavailable('/v1/insights/balance')),
-      http.get(`${CEDEARS_API_URL}/v1/insights/gainer`, () => serviceUnavailable('/v1/insights/gainer')),
-      http.get(`${CEDEARS_API_URL}/v1/insights/balances/history`, () =>
-        serviceUnavailable('/v1/insights/balances/history'),
-      ),
-      http.get(`${CEDEARS_API_URL}/v1/insights/top-cedears`, () => serviceUnavailable('/v1/insights/top-cedears')),
-      http.get(`${CEDEARS_API_URL}/v1/insights/brokers`, () => serviceUnavailable('/v1/insights/brokers')),
+      http.get(BALANCE_URL, () => serviceUnavailable('/v1/insights/balance')),
+      http.get(GAINER_URL, () => serviceUnavailable('/v1/insights/gainer')),
+      http.get(BALANCES_HISTORY_URL, () => serviceUnavailable('/v1/insights/balances/history')),
+      http.get(TOP_CEDEARS_URL, () => serviceUnavailable('/v1/insights/top-cedears')),
+      http.get(INSIGHTS_BROKERS_URL, () => serviceUnavailable('/v1/insights/brokers')),
     );
 
     renderWithQueryClient(<InsightsPage />);

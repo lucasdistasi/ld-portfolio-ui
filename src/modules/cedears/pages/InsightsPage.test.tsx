@@ -8,6 +8,11 @@ import { server } from '@/test/server';
 import { InsightsPage } from './InsightsPage';
 
 const CEDEARS_API_URL = env.api.cedearsBalanceTrackerApiBaseUrl;
+const BALANCE_URL = `${CEDEARS_API_URL}/v1/insights/balance`;
+const GAINER_URL = `${CEDEARS_API_URL}/v1/insights/gainer`;
+const BALANCES_HISTORY_URL = `${CEDEARS_API_URL}/v1/insights/balances/history`;
+const TOP_CEDEARS_URL = `${CEDEARS_API_URL}/v1/insights/top-cedears`;
+const INSIGHTS_BROKERS_URL = `${CEDEARS_API_URL}/v1/insights/brokers`;
 
 describe('Cedears InsightsPage', () => {
   it('renders insight data and requests a new balance-history range when selected', async () => {
@@ -15,14 +20,14 @@ describe('Cedears InsightsPage', () => {
     const historyRequests: URL[] = [];
 
     server.use(
-      http.get(`${CEDEARS_API_URL}/v1/insights/balance`, () =>
+      http.get(BALANCE_URL, () =>
         HttpResponse.json({
           balance: { ars: '1000000.00', usd: '2500.50' },
           netChange24h: { ars: '1234.56', usd: '12.34' },
           percentChange24h: { ars: 1.2, usd: -0.5 },
         }),
       ),
-      http.get(`${CEDEARS_API_URL}/v1/insights/gainer`, () =>
+      http.get(GAINER_URL, () =>
         HttpResponse.json({
           arsGainer: {
             ticker: 'ARS-GAINER',
@@ -38,7 +43,7 @@ describe('Cedears InsightsPage', () => {
           },
         }),
       ),
-      http.get(`${CEDEARS_API_URL}/v1/insights/balances/history`, ({ request }) => {
+      http.get(BALANCES_HISTORY_URL, ({ request }) => {
         historyRequests.push(new URL(request.url));
         return HttpResponse.json({
           balances: [
@@ -49,13 +54,13 @@ describe('Cedears InsightsPage', () => {
           priceDifference: { arsDifference: '10000.00', usdDifference: '10.00' },
         });
       }),
-      http.get(`${CEDEARS_API_URL}/v1/insights/top-cedears`, () =>
+      http.get(TOP_CEDEARS_URL, () =>
         HttpResponse.json({
           ars: [{ ticker: 'ARS-CEDEAR', balance: '100000.00', percentage: 65 }],
           usd: [{ ticker: 'USD-CEDEAR', balance: '2000.00', percentage: 72 }],
         }),
       ),
-      http.get(`${CEDEARS_API_URL}/v1/insights/brokers`, () =>
+      http.get(INSIGHTS_BROKERS_URL, () =>
         HttpResponse.json([
           {
             name: 'ARS-BROKER',
@@ -123,7 +128,7 @@ describe('Cedears InsightsPage', () => {
     const historyRequests: URL[] = [];
 
     server.use(
-      http.get(`${CEDEARS_API_URL}/v1/insights/balance`, () =>
+      http.get(BALANCE_URL, () =>
         HttpResponse.json({
           balance: {
             ars: '1000000.00',
@@ -139,7 +144,7 @@ describe('Cedears InsightsPage', () => {
           },
         }),
       ),
-      http.get(`${CEDEARS_API_URL}/v1/insights/gainer`, () =>
+      http.get(GAINER_URL, () =>
         HttpResponse.json({
           arsGainer: {
             ticker: 'ARS-GAINER',
@@ -155,7 +160,7 @@ describe('Cedears InsightsPage', () => {
           },
         }),
       ),
-      http.get(`${CEDEARS_API_URL}/v1/insights/balances/history`, ({ request }) => {
+      http.get(BALANCES_HISTORY_URL, ({ request }) => {
         const url = new URL(request.url);
         historyRequests.push(url);
 
@@ -192,8 +197,8 @@ describe('Cedears InsightsPage', () => {
           },
         });
       }),
-      http.get(`${CEDEARS_API_URL}/v1/insights/top-cedears`, () => HttpResponse.json([])),
-      http.get(`${CEDEARS_API_URL}/v1/insights/brokers`, () => HttpResponse.json([])),
+      http.get(TOP_CEDEARS_URL, () => HttpResponse.json([])),
+      http.get(INSIGHTS_BROKERS_URL, () => HttpResponse.json([])),
     );
 
     renderWithQueryClient(<InsightsPage />);

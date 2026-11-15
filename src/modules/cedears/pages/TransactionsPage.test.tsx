@@ -65,6 +65,44 @@ function registerTransactionsHandler(respond: (url: URL) => PageResponse<CedearT
   return requests;
 }
 
+async function fillTransactionForm(
+  user: ReturnType<typeof userEvent.setup>,
+  dialog: HTMLElement,
+  transaction: { ticker: string; quantity: string; subtotal: string },
+) {
+  await selectOptionWithKeyboard(user, 'Broker', 'IOL');
+  await selectOptionWithKeyboard(user, 'Transaction type', 'BUY');
+  await user.type(within(dialog).getByRole('textbox', { name: 'Ticker' }), transaction.ticker);
+  await user.type(within(dialog).getByRole('textbox', { name: 'Quantity' }), transaction.quantity);
+  await user.type(within(dialog).getByRole('textbox', { name: 'Subtotal' }), transaction.subtotal);
+  fireEvent.change(within(dialog).getByLabelText('Date'), {
+    target: { value: '2026-01-15T12:00' },
+  });
+}
+
+async function applyTransactionFilters(
+  user: ReturnType<typeof userEvent.setup>,
+  { ticker, broker }: { ticker: string; broker?: string },
+) {
+  await user.type(screen.getByRole('textbox', { name: 'Ticker' }), ticker);
+
+  if (broker) {
+    await user.type(screen.getByRole('textbox', { name: 'Broker' }), broker);
+  }
+
+  await user.type(screen.getByRole('spinbutton', { name: 'Qty ≥' }), '2');
+  await user.type(screen.getByRole('spinbutton', { name: 'Qty ≤' }), '8');
+
+  fireEvent.change(screen.getByLabelText('Date from'), { target: { value: '2026-01-01' } });
+  fireEvent.change(screen.getByLabelText('Date to'), { target: { value: '2026-01-31' } });
+
+  await selectOptionWithKeyboard(user, 'Type', 'Sell');
+  await selectOptionWithKeyboard(user, 'Sort by', 'Quantity');
+  await selectOptionWithKeyboard(user, 'Direction', 'Ascending');
+  await user.click(screen.getByRole('checkbox', { name: 'Split adjusted' }));
+  await user.click(screen.getByRole('button', { name: 'Apply' }));
+}
+
 describe('Cedears TransactionsPage', () => {
   it('announces loading and then renders transactions returned by the API', async () => {
     const spy = transaction({ ticker: 'SPY' });
@@ -96,17 +134,7 @@ describe('Cedears TransactionsPage', () => {
     renderWithQueryClient(<TransactionsPage />);
     expect(await screen.findByRole('cell', { name: 'QQQ' })).toBeInTheDocument();
 
-    await user.type(screen.getByRole('textbox', { name: 'Ticker' }), 'SPY');
-    await user.type(screen.getByRole('spinbutton', { name: 'Qty ≥' }), '2');
-    await user.type(screen.getByRole('spinbutton', { name: 'Qty ≤' }), '8');
-    fireEvent.change(screen.getByLabelText('Date from'), { target: { value: '2026-01-01' } });
-    fireEvent.change(screen.getByLabelText('Date to'), { target: { value: '2026-01-31' } });
-
-    await selectOptionWithKeyboard(user, 'Type', 'Sell');
-    await selectOptionWithKeyboard(user, 'Sort by', 'Quantity');
-    await selectOptionWithKeyboard(user, 'Direction', 'Ascending');
-    await user.click(screen.getByRole('checkbox', { name: 'Split adjusted' }));
-    await user.click(screen.getByRole('button', { name: 'Apply' }));
+    await applyTransactionFilters(user, { ticker: 'SPY' });
 
     expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
     expect(screen.queryByRole('cell', { name: 'QQQ' })).not.toBeInTheDocument();
@@ -188,17 +216,7 @@ describe('Cedears TransactionsPage', () => {
     renderWithQueryClient(<TransactionsPage />);
     expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
 
-    await user.type(screen.getByRole('textbox', { name: 'Ticker' }), 'QQQ');
-    await user.type(screen.getByRole('textbox', { name: 'Broker' }), 'IOL');
-    await user.type(screen.getByRole('spinbutton', { name: 'Qty ≥' }), '2');
-    await user.type(screen.getByRole('spinbutton', { name: 'Qty ≤' }), '8');
-    fireEvent.change(screen.getByLabelText('Date from'), { target: { value: '2026-01-01' } });
-    fireEvent.change(screen.getByLabelText('Date to'), { target: { value: '2026-01-31' } });
-    await selectOptionWithKeyboard(user, 'Type', 'Sell');
-    await selectOptionWithKeyboard(user, 'Sort by', 'Quantity');
-    await selectOptionWithKeyboard(user, 'Direction', 'Ascending');
-    await user.click(screen.getByRole('checkbox', { name: 'Split adjusted' }));
-    await user.click(screen.getByRole('button', { name: 'Apply' }));
+    await applyTransactionFilters(user, { ticker: 'QQQ', broker: 'IOL' });
 
     expect(await screen.findByRole('cell', { name: 'QQQ1' })).toBeInTheDocument();
     const appliedRequest = requestedUrls.at(-1);
@@ -346,17 +364,10 @@ describe('Cedears TransactionsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Add Cedear Transaction' }));
     const dialog = screen.getByRole('dialog', { name: 'Add Cedear Transaction' });
 
-    await selectOptionWithKeyboard(user, 'Broker', 'IOL');
-    await selectOptionWithKeyboard(user, 'Transaction type', 'BUY');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Ticker' }), 'AAPL');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Quantity' }), '3');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Subtotal' }), '1250.50');
+    await fillTransactionForm(user, dialog, { ticker: 'AAPL', quantity: '3', subtotal: '1250.50' });
     await user.click(within(dialog).getByRole('button', { name: 'Add tax' }));
     await user.type(within(dialog).getByRole('textbox', { name: 'Tax 1 name' }), 'Commission');
     await user.type(within(dialog).getByRole('textbox', { name: 'Tax 1 amount' }), '2.50');
-    fireEvent.change(within(dialog).getByLabelText('Date'), {
-      target: { value: '2026-01-15T12:00' },
-    });
     await user.click(within(dialog).getByRole('button', { name: 'Add Transaction' }));
 
     await waitFor(() =>
@@ -400,14 +411,7 @@ describe('Cedears TransactionsPage', () => {
     await user.click(screen.getByRole('button', { name: 'Add Cedear Transaction' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Add Cedear Transaction' });
-    await selectOptionWithKeyboard(user, 'Broker', 'IOL');
-    await selectOptionWithKeyboard(user, 'Transaction type', 'BUY');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Ticker' }), 'INVALID');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Quantity' }), '1');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Subtotal' }), '10');
-    fireEvent.change(within(dialog).getByLabelText('Date'), {
-      target: { value: '2026-01-15T12:00' },
-    });
+    await fillTransactionForm(user, dialog, { ticker: 'INVALID', quantity: '1', subtotal: '10' });
     await user.click(within(dialog).getByRole('button', { name: 'Add Transaction' }));
 
     expect(await within(dialog).findByText('Invalid transaction (422)')).toBeInTheDocument();

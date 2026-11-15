@@ -11,15 +11,28 @@ import CedearsPage from './CedearsPage';
 
 const CEDEARS_API_URL = env.api.cedearsBalanceTrackerApiBaseUrl;
 const CEDEARS_INSIGHTS_URL = `${CEDEARS_API_URL}/v1/insights/cedears`;
+const CEDEAR_DETAILS_URL = `${CEDEARS_API_URL}/cedears/:ticker`;
 
 function cedearInsights(ticker: string) {
   return {
     ticker,
     quantity: 20,
-    percentage: { ars: 100, usd: 100 },
-    balance: { ars: '1000000.00', usd: '2500.00' },
-    currentPrice: { ars: '125000.00', usd: '125.00' },
-    lastDayPercentageChange: { ars: 1.25, usd: -0.5 },
+    percentage: {
+      ars: 100,
+      usd: 100,
+    },
+    balance: {
+      ars: '1000000.00',
+      usd: '2500.00',
+    },
+    currentPrice: {
+      ars: '125000.00',
+      usd: '125.00',
+    },
+    lastDayPercentageChange: {
+      ars: 1.25,
+      usd: -0.5,
+    },
     ratio: 20,
   };
 }
@@ -30,21 +43,36 @@ function cedearDetails() {
       ticker: 'SPY',
       name: 'SPDR S&P 500 ETF Trust',
       ratio: 20,
-      price: { ars: '125000.00', usd: '125.00' },
-      lastDayChange: { ars: 1.25, usd: -0.5 },
+      price: {
+        ars: '125000.00',
+        usd: '125.00',
+      },
+      lastDayChange: {
+        ars: 1.25,
+        usd: -0.5,
+      },
     },
-    balance: { ars: '1000000.00', usd: '2500.00' },
+    balance: {
+      ars: '1000000.00',
+      usd: '2500.00',
+    },
     brokers: [
       {
         name: 'IOL',
         quantity: 12,
-        balance: { ars: '800000.00', usd: '1500.00' },
+        balance: {
+          ars: '800000.00',
+          usd: '1500.00',
+        },
         percentage: 61,
       },
       {
         name: 'Balanz',
         quantity: 8,
-        balance: { ars: '200000.00', usd: '1000.00' },
+        balance: {
+          ars: '200000.00',
+          usd: '1000.00',
+        },
         percentage: 39,
       },
     ],
@@ -69,7 +97,7 @@ describe('CedearDetailsPage', () => {
 
     server.use(
       http.get(CEDEARS_INSIGHTS_URL, () => HttpResponse.json([cedearInsights('SPY')])),
-      http.get(`${CEDEARS_API_URL}/cedears/:ticker`, ({ request }) => {
+      http.get(CEDEAR_DETAILS_URL, ({ request }) => {
         detailRequests.push(new URL(request.url));
         return HttpResponse.json(cedearDetails());
       }),
@@ -85,30 +113,36 @@ describe('CedearDetailsPage', () => {
     expect(detailRequests[0]?.pathname).toBe('/cedears/SPY');
     expect(screen.getByText('AR$ 1.000.000,00')).toBeInTheDocument();
     expect(screen.getByText('U$D 2,500.00')).toBeInTheDocument();
+
     const quantityCard = screen
       .getByText('Quantity', { selector: '[data-slot="card-title"]' })
       .closest('[data-slot="card"]');
     expect(quantityCard).not.toBeNull();
     expect(within(quantityCard as HTMLElement).getByText('20')).toBeInTheDocument();
+
     const ratioCard = screen.getByText('CEDEAR Ratio').closest('[data-slot="card"]');
     expect(ratioCard).not.toBeNull();
     expect(within(ratioCard as HTMLElement).getByText('20:1')).toBeInTheDocument();
+
     const priceCard = screen.getByText('Price').closest('[data-slot="card"]');
     expect(priceCard).not.toBeNull();
     expect(priceCard).toHaveTextContent('AR$ 125.000,00');
     expect(priceCard).toHaveTextContent('U$D 125.00');
+
     const changeCard = screen.getByText('24h Change').closest('[data-slot="card"]');
     expect(changeCard).not.toBeNull();
     expect(changeCard).toHaveTextContent('ARS +1.25%');
     expect(changeCard).toHaveTextContent('USD -0.50%');
     expect(screen.getByRole('cell', { name: 'IOL' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Balanz' })).toBeInTheDocument();
+
     const iolRow = screen.getByRole('cell', { name: 'IOL' }).closest('tr');
     expect(iolRow).not.toBeNull();
     expect(within(iolRow!).getByText('12')).toBeInTheDocument();
     expect(within(iolRow!).getByText('AR$ 800.000,00')).toBeInTheDocument();
     expect(within(iolRow!).getByText('U$D 1,500.00')).toBeInTheDocument();
     expect(within(iolRow!).getByText('61.0%')).toBeInTheDocument();
+
     const balanzRow = screen.getByRole('cell', { name: 'Balanz' }).closest('tr');
     expect(balanzRow).not.toBeNull();
     expect(within(balanzRow!).getByText('8')).toBeInTheDocument();
@@ -121,6 +155,7 @@ describe('CedearDetailsPage', () => {
 
     expect(screen.getByRole('link', { name: 'Back to CEDEARs' })).toHaveAttribute('href', '/cedears');
     expect(screen.getByText('60.0%')).toBeInTheDocument();
+
     await user.click(screen.getByRole('link', { name: 'Back to CEDEARs' }));
     expect(await screen.findByRole('heading', { name: 'CEDEARs' })).toBeInTheDocument();
   });
@@ -129,7 +164,7 @@ describe('CedearDetailsPage', () => {
     const detailRequests: URL[] = [];
 
     server.use(
-      http.get(`${CEDEARS_API_URL}/cedears/:ticker`, ({ request }) => {
+      http.get(CEDEAR_DETAILS_URL, ({ request }) => {
         detailRequests.push(new URL(request.url));
         return HttpResponse.json(cedearDetails());
       }),
@@ -146,7 +181,7 @@ describe('CedearDetailsPage', () => {
     const detailRequests: URL[] = [];
 
     server.use(
-      http.get(`${CEDEARS_API_URL}/cedears/:ticker`, ({ request }) => {
+      http.get(CEDEAR_DETAILS_URL, ({ request }) => {
         detailRequests.push(new URL(request.url));
         return HttpResponse.json(
           {
@@ -170,7 +205,7 @@ describe('CedearDetailsPage', () => {
 
   it('shows an API error for non-404 detail failures', async () => {
     server.use(
-      http.get(`${CEDEARS_API_URL}/cedears/:ticker`, () =>
+      http.get(CEDEAR_DETAILS_URL, () =>
         HttpResponse.json(
           {
             title: 'Service unavailable',

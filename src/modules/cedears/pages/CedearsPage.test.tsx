@@ -17,7 +17,10 @@ function cedear(ticker: string) {
   return {
     ticker,
     quantity: 2,
-    percentage: { ars: 50, usd: 60 },
+    percentage: {
+      ars: 50,
+      usd: 60,
+    },
     balance: {
       ars: '1200.00',
       usd: '12.00',
@@ -33,8 +36,14 @@ function cedear(ticker: string) {
     ratio: 20,
     historicalSummary: {
       averageBuySellPrice: {
-        averageBuyPrice: { ars: '500.00', usd: '5.00' },
-        averageSellPrice: { ars: '700.00', usd: '7.77' },
+        averageBuyPrice: {
+          ars: '500.00',
+          usd: '5.00',
+        },
+        averageSellPrice: {
+          ars: '700.00',
+          usd: '7.77',
+        },
       },
       historicalPnl: {
         ars: {
@@ -86,6 +95,7 @@ describe('CedearsPage', () => {
     );
 
     expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
+
     const arsRow = screen.getByRole('cell', { name: 'SPY' }).closest('tr');
     expect(arsRow).not.toBeNull();
     expect(within(arsRow!).getByText('50.0%')).toBeInTheDocument();
@@ -100,6 +110,7 @@ describe('CedearsPage', () => {
     await user.click(screen.getByRole('button', { name: 'USD' }));
 
     expect(screen.getByRole('cell', { name: 'SPY' })).toBeInTheDocument();
+
     const usdRow = screen.getByRole('cell', { name: 'SPY' }).closest('tr');
     expect(usdRow).not.toBeNull();
     expect(within(usdRow!).getByText('60.0%')).toBeInTheDocument();

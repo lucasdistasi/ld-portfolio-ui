@@ -11,6 +11,15 @@ import { BrokersPage } from './BrokersPage';
 
 const BROKERS_URL = `${env.api.cedearsBalanceTrackerApiBaseUrl}/v1/brokers`;
 
+async function openAndSubmitBrokerDialog(user: ReturnType<typeof userEvent.setup>, brokerName: string) {
+  await user.click(screen.getByRole('button', { name: 'Add Broker' }));
+  const dialog = screen.getByRole('dialog', { name: 'Add Broker' });
+  await user.type(within(dialog).getByRole('textbox', { name: 'Broker Name' }), brokerName);
+  await user.click(within(dialog).getByRole('button', { name: 'Add Broker' }));
+
+  return dialog;
+}
+
 describe('Cedears BrokersPage', () => {
   it('announces loading before rendering brokers', async () => {
     server.use(
@@ -55,12 +64,10 @@ describe('Cedears BrokersPage', () => {
         <BrokersPage />
       </MemoryRouter>,
     );
+
     expect(await screen.findByRole('cell', { name: 'IOL' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Add Broker' }));
-    const dialog = screen.getByRole('dialog', { name: 'Add Broker' });
-    await user.type(within(dialog).getByRole('textbox', { name: 'Broker Name' }), 'Balanz');
-    await user.click(within(dialog).getByRole('button', { name: 'Add Broker' }));
+    await openAndSubmitBrokerDialog(user, 'Balanz');
 
     await waitFor(() => expect(submittedBroker).toEqual({ name: 'Balanz' }));
     expect(await screen.findByRole('cell', { name: 'Balanz' })).toBeInTheDocument();
@@ -92,12 +99,10 @@ describe('Cedears BrokersPage', () => {
         <BrokersPage />
       </MemoryRouter>,
     );
+
     expect(await screen.findByRole('cell', { name: 'IOL' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Add Broker' }));
-    const dialog = screen.getByRole('dialog', { name: 'Add Broker' });
-    await user.type(within(dialog).getByRole('textbox', { name: 'Broker Name' }), 'Balanz');
-    await user.click(within(dialog).getByRole('button', { name: 'Add Broker' }));
+    const dialog = await openAndSubmitBrokerDialog(user, 'Balanz');
 
     expect(await within(dialog).findByRole('button', { name: 'Adding...' })).toBeDisabled();
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeDisabled();
@@ -128,6 +133,7 @@ describe('Cedears BrokersPage', () => {
         <BrokersPage />
       </MemoryRouter>,
     );
+
     expect(await screen.findByRole('cell', { name: 'IOL' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Add Broker' }));
@@ -169,12 +175,10 @@ describe('Cedears BrokersPage', () => {
         <BrokersPage />
       </MemoryRouter>,
     );
-    expect(await screen.findByRole('cell', { name: 'IOL' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Add Broker' }));
 
-    const dialog = screen.getByRole('dialog', { name: 'Add Broker' });
-    await user.type(within(dialog).getByRole('textbox', { name: 'Broker Name' }), 'IOL');
-    await user.click(within(dialog).getByRole('button', { name: 'Add Broker' }));
+    expect(await screen.findByRole('cell', { name: 'IOL' })).toBeInTheDocument();
+
+    const dialog = await openAndSubmitBrokerDialog(user, 'IOL');
 
     expect(await within(dialog).findByText('Broker already exists (409)')).toBeInTheDocument();
     expect(within(dialog).getByText('Choose a different broker name.')).toBeInTheDocument();
@@ -194,12 +198,10 @@ describe('Cedears BrokersPage', () => {
         <BrokersPage />
       </MemoryRouter>,
     );
+
     expect(await screen.findByRole('cell', { name: 'IOL' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Add Broker' }));
-    const dialog = screen.getByRole('dialog', { name: 'Add Broker' });
-    await user.type(within(dialog).getByRole('textbox', { name: 'Broker Name' }), 'Balanz');
-    await user.click(within(dialog).getByRole('button', { name: 'Add Broker' }));
+    const dialog = await openAndSubmitBrokerDialog(user, 'Balanz');
 
     expect(await within(dialog).findByText('Failed to add broker')).toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: 'Add Broker' })).toBeInTheDocument();

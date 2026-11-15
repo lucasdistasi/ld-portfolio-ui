@@ -25,6 +25,20 @@ function ResettableTransactionDialog({ onAdd }: { onAdd: (data: TransactionForm)
   );
 }
 
+function mockAvailableBroker() {
+  server.use(http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' }])));
+}
+
+async function fillValidTransactionForm(user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) {
+  await within(dialog).findByText('Select a broker');
+  await selectOptionWithKeyboard(user, 'Broker', 'IOL');
+  await selectOptionWithKeyboard(user, 'Transaction type', 'BUY');
+  await user.type(within(dialog).getByRole('textbox', { name: 'Ticker' }), 'SPY');
+  await user.type(within(dialog).getByRole('textbox', { name: 'Quantity' }), '2');
+  await user.type(within(dialog).getByRole('textbox', { name: 'Subtotal' }), '100');
+  fireEvent.change(within(dialog).getByLabelText('Date'), { target: { value: '2026-01-15T12:00' } });
+}
+
 describe('AddTransactionDialog', () => {
   it('explains when no brokers are available and keeps submission disabled', async () => {
     server.use(http.get(BROKERS_URL, () => HttpResponse.json([])));
@@ -78,7 +92,7 @@ describe('AddTransactionDialog', () => {
     const user = userEvent.setup();
     const onAdd = vi.fn().mockResolvedValue(undefined);
 
-    server.use(http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' }])));
+    mockAvailableBroker();
 
     renderWithQueryClient(<AddTransactionDialog open onClose={vi.fn()} onAdd={onAdd} />);
 
@@ -123,18 +137,12 @@ describe('AddTransactionDialog', () => {
     const onAdd = vi.fn().mockReturnValue(transactionPending);
     const onClose = vi.fn();
 
-    server.use(http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' }])));
+    mockAvailableBroker();
 
     renderWithQueryClient(<AddTransactionDialog open onClose={onClose} onAdd={onAdd} />);
 
     const dialog = screen.getByRole('dialog', { name: 'Add Cedear Transaction' });
-    await screen.findByText('Select a broker');
-    await selectOptionWithKeyboard(user, 'Broker', 'IOL');
-    await selectOptionWithKeyboard(user, 'Transaction type', 'BUY');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Ticker' }), 'SPY');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Quantity' }), '2');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Subtotal' }), '100');
-    fireEvent.change(within(dialog).getByLabelText('Date'), { target: { value: '2026-01-15T12:00' } });
+    await fillValidTransactionForm(user, dialog);
 
     const submitButton = within(dialog).getByRole('button', { name: 'Add Transaction' });
     await user.click(submitButton);
@@ -158,18 +166,12 @@ describe('AddTransactionDialog', () => {
     const onAdd = vi.fn().mockRejectedValue(new Error('Network connection lost'));
     const onClose = vi.fn();
 
-    server.use(http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' }])));
+    mockAvailableBroker();
 
     renderWithQueryClient(<AddTransactionDialog open onClose={onClose} onAdd={onAdd} />);
 
     const dialog = screen.getByRole('dialog', { name: 'Add Cedear Transaction' });
-    await screen.findByText('Select a broker');
-    await selectOptionWithKeyboard(user, 'Broker', 'IOL');
-    await selectOptionWithKeyboard(user, 'Transaction type', 'BUY');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Ticker' }), 'SPY');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Quantity' }), '2');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Subtotal' }), '100');
-    fireEvent.change(within(dialog).getByLabelText('Date'), { target: { value: '2026-01-15T12:00' } });
+    await fillValidTransactionForm(user, dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Add Transaction' }));
 
     expect(await within(dialog).findByText('Failed to add transaction')).toBeInTheDocument();
@@ -181,18 +183,12 @@ describe('AddTransactionDialog', () => {
     const user = userEvent.setup();
     const onAdd = vi.fn().mockResolvedValue(undefined);
 
-    server.use(http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' }])));
+    mockAvailableBroker();
 
     renderWithQueryClient(<ResettableTransactionDialog onAdd={onAdd} />);
 
     let dialog = screen.getByRole('dialog', { name: 'Add Cedear Transaction' });
-    await screen.findByText('Select a broker');
-    await selectOptionWithKeyboard(user, 'Broker', 'IOL');
-    await selectOptionWithKeyboard(user, 'Transaction type', 'BUY');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Ticker' }), 'SPY');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Quantity' }), '2');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Subtotal' }), '100');
-    fireEvent.change(within(dialog).getByLabelText('Date'), { target: { value: '2026-01-15T12:00' } });
+    await fillValidTransactionForm(user, dialog);
     await user.click(within(dialog).getByRole('button', { name: 'Add tax' }));
     await user.type(within(dialog).getByRole('textbox', { name: 'Tax 1 name' }), 'Commission');
     await user.type(within(dialog).getByRole('textbox', { name: 'Tax 1 amount' }), '1.25');
@@ -219,18 +215,12 @@ describe('AddTransactionDialog', () => {
     const user = userEvent.setup();
     const onAdd = vi.fn().mockResolvedValue(undefined);
 
-    server.use(http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' }])));
+    mockAvailableBroker();
 
     renderWithQueryClient(<AddTransactionDialog open onClose={vi.fn()} onAdd={onAdd} />);
 
     const dialog = screen.getByRole('dialog', { name: 'Add Cedear Transaction' });
-    await screen.findByText('Select a broker');
-    await selectOptionWithKeyboard(user, 'Broker', 'IOL');
-    await selectOptionWithKeyboard(user, 'Transaction type', 'BUY');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Ticker' }), 'SPY');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Quantity' }), '2');
-    await user.type(within(dialog).getByRole('textbox', { name: 'Subtotal' }), '100');
-    fireEvent.change(within(dialog).getByLabelText('Date'), { target: { value: '2026-01-15T12:00' } });
+    await fillValidTransactionForm(user, dialog);
 
     await user.click(within(dialog).getByRole('button', { name: 'Add tax' }));
     await user.click(within(dialog).getByRole('button', { name: 'Add tax' }));
