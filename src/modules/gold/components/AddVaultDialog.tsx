@@ -68,6 +68,7 @@ export function AddVaultDialog({ open, onClose, onAdd }: Props) {
           <div className="px-6 py-4">
             <p className="text-muted-foreground mb-1 text-xs">Vault Name</p>
             <Input
+              aria-label="Vault Name"
               placeholder="e.g. Home Safe"
               autoComplete="off"
               maxLength={64}

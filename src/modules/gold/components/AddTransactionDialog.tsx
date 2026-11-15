@@ -99,6 +99,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                 render={({ field }) => (
                   <Select value={field.value ?? ''} onValueChange={field.onChange}>
                     <SelectTrigger
+                      aria-label="Vault"
                       className={`bg-background border-border w-full ${
                         errors.vaultId ? 'border-red-500 focus-visible:ring-red-500' : ''
                       }`}
@@ -127,6 +128,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                 <p className="text-muted-foreground text-xs">Grams</p>
                 <Input
                   type="text"
+                  aria-label="Grams"
                   inputMode="decimal"
                   placeholder="0.00"
                   autoComplete="off"
@@ -149,6 +151,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                       onValueChange={(v) => field.onChange(v ? Number(v) : undefined)}
                     >
                       <SelectTrigger
+                        aria-label="Karat"
                         className={`bg-background border-border w-full ${
                           errors.karat ? 'border-red-500 focus-visible:ring-red-500' : ''
                         }`}
@@ -168,6 +171,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
               <div className="flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">Description</p>
                 <Input
+                  aria-label="Description"
                   placeholder="Gold bar 10g"
                   autoComplete="off"
                   maxLength={64}
@@ -187,6 +191,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                   render={({ field }) => (
                     <Select value={field.value ?? ''} onValueChange={field.onChange}>
                       <SelectTrigger
+                        aria-label="Aurum type"
                         className={`bg-background border-border w-full ${
                           errors.type ? 'border-red-500 focus-visible:ring-red-500' : ''
                         }`}
@@ -206,6 +211,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
               <div className="col-span-2 flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">Supplier</p>
                 <Input
+                  aria-label="Supplier"
                   placeholder="e.g. Casa de Moneda"
                   autoComplete="off"
                   maxLength={64}
@@ -225,6 +231,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                 <p className="text-muted-foreground text-xs">ARS Price</p>
                 <Input
                   type="text"
+                  aria-label="ARS Price"
                   inputMode="decimal"
                   placeholder="0.00"
                   autoComplete="off"
@@ -240,6 +247,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                 <p className="text-muted-foreground text-xs">USD Price</p>
                 <Input
                   type="text"
+                  aria-label="USD Price"
                   inputMode="decimal"
                   placeholder="0.00"
                   autoComplete="off"
@@ -259,6 +267,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                   render={({ field }) => (
                     <Select value={field.value ?? ''} onValueChange={field.onChange}>
                       <SelectTrigger
+                        aria-label="Currency"
                         className={`bg-background border-border w-full ${
                           errors.currency ? 'border-red-500 focus-visible:ring-red-500' : ''
                         }`}
@@ -277,7 +286,12 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
 
               <div className="flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">Transaction type</p>
-                <Input value="BUY" readOnly className="bg-background border-border cursor-default" />
+                <Input
+                  aria-label="Transaction type"
+                  value="BUY"
+                  readOnly
+                  className="bg-background border-border cursor-default"
+                />
                 <input type="hidden" {...register('transactionType')} />
               </div>
 
@@ -285,6 +299,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                 <p className="text-muted-foreground text-xs">Date</p>
                 <Input
                   type="date"
+                  aria-label="Date"
                   autoComplete="off"
                   {...register('date')}
                   className={`bg-background border-border ${
