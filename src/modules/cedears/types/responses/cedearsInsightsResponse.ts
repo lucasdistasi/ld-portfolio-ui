@@ -1,7 +1,10 @@
 export interface CedearsInsightsResponse {
   ticker: string;
   quantity: number;
-  percentage: number;
+  percentage: {
+    ars: number;
+    usd: number;
+  };
   balance: {
     ars: string;
     usd: string;

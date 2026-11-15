@@ -1,10 +1,8 @@
 import { cedearsBalanceTrackerApi } from './client.ts';
 import type { BrokerBalanceResponse } from '../types/responses/brokerBalanceResponse.ts';
 
-export const getBrokersDistribution = async (currency: string): Promise<BrokerBalanceResponse[] | null> => {
-  const response = await cedearsBalanceTrackerApi.get<BrokerBalanceResponse[]>('/v1/insights/brokers', {
-    params: { currency },
-  });
+export const getBrokersDistribution = async (): Promise<BrokerBalanceResponse[] | null> => {
+  const response = await cedearsBalanceTrackerApi.get<BrokerBalanceResponse[]>('/v1/insights/brokers');
 
   if (response.status === 204 || !response.data) {
     return null;

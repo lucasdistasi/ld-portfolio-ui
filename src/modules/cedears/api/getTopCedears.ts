@@ -1,10 +1,8 @@
 import { cedearsBalanceTrackerApi } from './client.ts';
-import type { TopCedearResponse, CedearsCurrency } from '../types/responses/topCedearResponse.ts';
+import type { TopCedearsResponse } from '../types/responses/topCedearResponse.ts';
 
-export const getTopCedears = async (currency: CedearsCurrency): Promise<TopCedearResponse[] | null> => {
-  const response = await cedearsBalanceTrackerApi.get<TopCedearResponse[]>('/v1/insights/top-cedears', {
-    params: { currency },
-  });
+export const getTopCedears = async (): Promise<TopCedearsResponse | null> => {
+  const response = await cedearsBalanceTrackerApi.get<TopCedearsResponse>('/v1/insights/top-cedears');
 
   if (response.status === 204 || !response.data) {
     return null;
