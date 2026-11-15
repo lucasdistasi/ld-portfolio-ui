@@ -95,7 +95,7 @@ export const BrokersDistributionChart = () => {
   const chartConfig = Object.fromEntries(enriched.map((e) => [e.name, { label: e.name, color: e.color }]));
 
   return (
-    <Card className="bg-card border-border text-card-foreground flex-1">
+    <Card role="group" aria-label="Brokers distribution" className="bg-card border-border text-card-foreground flex-1">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
           Brokers Distribution

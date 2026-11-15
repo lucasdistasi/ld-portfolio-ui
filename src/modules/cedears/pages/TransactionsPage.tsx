@@ -147,8 +147,11 @@ export const TransactionsPage = () => {
       <div className="border-border bg-card mb-4 space-y-4 rounded-lg border p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Ticker</span>
+            <label htmlFor="cedear-transaction-ticker" className="text-muted-foreground text-xs">
+              Ticker
+            </label>
             <Input
+              id="cedear-transaction-ticker"
               placeholder="e.g. SPY"
               value={ticker}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setTicker(e.target.value)}
@@ -158,8 +161,11 @@ export const TransactionsPage = () => {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Broker</span>
+            <label htmlFor="cedear-transaction-broker" className="text-muted-foreground text-xs">
+              Broker
+            </label>
             <Input
+              id="cedear-transaction-broker"
               placeholder="e.g. IOL"
               value={broker}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setBroker(e.target.value)}
@@ -169,9 +175,11 @@ export const TransactionsPage = () => {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Type</span>
+            <label htmlFor="cedear-transaction-type" className="text-muted-foreground text-xs">
+              Type
+            </label>
             <Select value={transactionType} onValueChange={(v) => setTransactionType(v as 'BUY' | 'SELL' | 'ALL')}>
-              <SelectTrigger className="bg-background border-border w-28">
+              <SelectTrigger id="cedear-transaction-type" className="bg-background border-border w-28">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -186,8 +194,11 @@ export const TransactionsPage = () => {
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Qty ≥</span>
+            <label htmlFor="cedear-transaction-quantity-min" className="text-muted-foreground text-xs">
+              Qty ≥
+            </label>
             <Input
+              id="cedear-transaction-quantity-min"
               type="number"
               placeholder="0"
               value={qtyMin}
@@ -198,8 +209,11 @@ export const TransactionsPage = () => {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Qty ≤</span>
+            <label htmlFor="cedear-transaction-quantity-max" className="text-muted-foreground text-xs">
+              Qty ≤
+            </label>
             <Input
+              id="cedear-transaction-quantity-max"
               type="number"
               placeholder="0"
               value={qtyMax}
@@ -212,8 +226,11 @@ export const TransactionsPage = () => {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Date from</span>
+            <label htmlFor="cedear-transaction-date-from" className="text-muted-foreground text-xs">
+              Date from
+            </label>
             <Input
+              id="cedear-transaction-date-from"
               type="date"
               value={dateFrom}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setDateFrom(e.target.value)}
@@ -223,8 +240,11 @@ export const TransactionsPage = () => {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Date to</span>
+            <label htmlFor="cedear-transaction-date-to" className="text-muted-foreground text-xs">
+              Date to
+            </label>
             <Input
+              id="cedear-transaction-date-to"
               type="date"
               value={dateTo}
               onChange={(e: ChangeEvent<HTMLInputElement>) => setDateTo(e.target.value)}
@@ -253,9 +273,11 @@ export const TransactionsPage = () => {
 
         <div className="border-border flex flex-wrap items-end gap-3 border-t pt-4">
           <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Sort by</span>
+            <label htmlFor="cedear-transaction-sort-by" className="text-muted-foreground text-xs">
+              Sort by
+            </label>
             <Select value={sortField} onValueChange={(v) => setSortField(v as SortField)}>
-              <SelectTrigger className="bg-background border-border w-40">
+              <SelectTrigger id="cedear-transaction-sort-by" className="bg-background border-border w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -270,9 +292,11 @@ export const TransactionsPage = () => {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-muted-foreground text-xs">Direction</span>
+            <label htmlFor="cedear-transaction-sort-direction" className="text-muted-foreground text-xs">
+              Direction
+            </label>
             <Select value={sortDir} onValueChange={(v) => setSortDir(v as SortDir)}>
-              <SelectTrigger className="bg-background border-border w-32">
+              <SelectTrigger id="cedear-transaction-sort-direction" className="bg-background border-border w-32">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -300,7 +324,11 @@ export const TransactionsPage = () => {
       </div>
 
       {isLoading ? (
-        <div className="border-border bg-card overflow-hidden rounded-lg border">
+        <div
+          role="status"
+          aria-label="Loading transactions"
+          className="border-border bg-card overflow-hidden rounded-lg border"
+        >
           <div className="space-y-0">
             <div className="border-border flex items-center gap-4 border-b px-6 py-4">
               <Skeleton className="h-4 w-44" />

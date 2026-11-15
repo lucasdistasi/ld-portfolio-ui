@@ -98,7 +98,11 @@ export function BalanceHistoryChart({ currency }: Props) {
   const { trend, trendColor } = getTrend(percentageChange);
 
   return (
-    <Card className="bg-card border-border text-card-foreground">
+    <Card
+      role="group"
+      aria-label={`${currency} balance history`}
+      className="bg-card border-border text-card-foreground"
+    >
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="text-foreground text-base font-semibold">

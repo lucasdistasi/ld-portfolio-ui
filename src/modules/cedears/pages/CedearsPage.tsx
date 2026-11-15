@@ -114,6 +114,7 @@ const CedearsPage = () => {
             <div className="flex flex-col gap-1">
               <span className="text-muted-foreground text-xs">Search</span>
               <Input
+                aria-label="Search CEDEARs by ticker"
                 placeholder="Ticker..."
                 value={search}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
