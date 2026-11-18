@@ -39,14 +39,20 @@ export function AllocationChart() {
 
   if (error) {
     return (
-      <Card className="bg-card border-border text-card-foreground flex flex-col">
+      <Card
+        role="group"
+        aria-label="Portfolio allocation"
+        className="bg-card border-border text-card-foreground flex flex-col"
+      >
         <CardHeader className="pb-2">
           <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
             Portfolio Allocation
           </CardTitle>
         </CardHeader>
         <CardContent className="flex h-72 items-center justify-center">
-          <span className="text-sm text-red-400">Error retrieving data</span>
+          <span role="alert" className="text-sm text-red-400">
+            Error retrieving data
+          </span>
         </CardContent>
       </Card>
     );
@@ -54,7 +60,11 @@ export function AllocationChart() {
 
   if (isLoading || !data) {
     return (
-      <Card className="bg-card border-border text-card-foreground flex flex-col">
+      <Card
+        role="group"
+        aria-label="Portfolio allocation"
+        className="bg-card border-border text-card-foreground flex flex-col"
+      >
         <CardHeader className="pb-2">
           <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
             Portfolio Allocation
@@ -79,7 +89,11 @@ export function AllocationChart() {
 
   if (data.gold === 0 && data.cedears === 0 && data.crypto === 0) {
     return (
-      <Card className="bg-card border-border text-card-foreground flex flex-col">
+      <Card
+        role="group"
+        aria-label="Portfolio allocation"
+        className="bg-card border-border text-card-foreground flex flex-col"
+      >
         <CardHeader className="pb-2">
           <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
             Portfolio Allocation
@@ -114,7 +128,11 @@ export function AllocationChart() {
   ];
 
   return (
-    <Card className="bg-card border-border text-card-foreground flex flex-col">
+    <Card
+      role="group"
+      aria-label="Portfolio allocation"
+      className="bg-card border-border text-card-foreground flex flex-col"
+    >
       <CardHeader className="pb-2">
         <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
           Portfolio Allocation

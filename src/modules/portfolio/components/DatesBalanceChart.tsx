@@ -58,7 +58,7 @@ export function DatesBalanceChart() {
   const { trend, trendColor } = getTrend(percentChange);
 
   return (
-    <Card className="bg-card border-border text-card-foreground">
+    <Card role="group" aria-label="Portfolio balance history" className="bg-card border-border text-card-foreground">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="text-foreground text-base font-semibold">{RANGE_LABELS[range]}</CardTitle>
@@ -84,7 +84,7 @@ export function DatesBalanceChart() {
         {/* Mobile: combobox */}
         <div className="md:hidden">
           <Select value={range} onValueChange={(value) => setRange(value as RangeKey)}>
-            <SelectTrigger className="w-36">
+            <SelectTrigger aria-label="Balance history date range" className="w-36">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -98,7 +98,7 @@ export function DatesBalanceChart() {
         </div>
 
         {/* Desktop: buttons */}
-        <div className="hidden gap-2 md:flex">
+        <div role="group" aria-label="Balance history range" className="hidden gap-2 md:flex">
           {RANGES.map((r) => (
             <Button
               key={r}
@@ -110,6 +110,7 @@ export function DatesBalanceChart() {
                   : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
               }
               onClick={() => setRange(r)}
+              aria-pressed={range === r}
             >
               {r}
             </Button>
@@ -122,7 +123,9 @@ export function DatesBalanceChart() {
           <Skeleton className="h-96 w-full" />
         ) : error ? (
           <div className="flex h-96 items-center justify-center">
-            <p className="text-sm text-red-400">Error retrieving data</p>
+            <p role="alert" className="text-sm text-red-400">
+              Error retrieving data
+            </p>
           </div>
         ) : !response || response.balances.length === 0 ? (
           <div className="flex h-96 items-center justify-center">

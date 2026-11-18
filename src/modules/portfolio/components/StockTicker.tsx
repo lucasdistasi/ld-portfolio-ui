@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Card } from '@/shared/shadcn/components/ui/card';
-import type { StockTickerQuote } from '@/modules/portfolio/types/responses/stockTickerResponse.ts';
+import type { AssetChangeResponse } from '@/modules/portfolio/types/responses/assetChangesResponse.ts';
 
 interface StockTickerProps {
-  assets: StockTickerQuote[];
+  assets: AssetChangeResponse[];
 }
 
 interface TickerLayout {
@@ -11,21 +11,20 @@ interface TickerLayout {
   duration: number;
 }
 
-function StockTickerItem({ asset }: { asset: StockTickerQuote }) {
-  const isZero = asset.percentageChange === 0;
-  const isPositive = asset.percentageChange > 0;
+function StockTickerItem({ asset }: { asset: AssetChangeResponse }) {
+  const isZeroOrUnavailable = asset.percentageChange === null || asset.percentageChange === 0;
+  const isPositive = asset.percentageChange !== null && asset.percentageChange > 0;
   return (
     <div className="stock-ticker-item">
       <div>
         <p className="stock-ticker-symbol">{asset.symbol}</p>
-        <p className="stock-ticker-price">${asset.price.toFixed(2)}</p>
+        <p className="stock-ticker-price">{asset.price === null ? '—' : `$${asset.price.toFixed(2)}`}</p>
       </div>
       <p
         className="stock-ticker-change"
-        style={{ color: isZero ? 'var(--muted-foreground)' : isPositive ? '#10b981' : '#ef4444' }}
+        style={{ color: isZeroOrUnavailable ? 'var(--muted-foreground)' : isPositive ? '#10b981' : '#ef4444' }}
       >
-        {isPositive ? '+' : ''}
-        {asset.percentageChange.toFixed(2)}%
+        {asset.percentageChange === null ? '—' : `${isPositive ? '+' : ''}${asset.percentageChange.toFixed(2)}%`}
       </p>
     </div>
   );
@@ -39,7 +38,8 @@ export function StockTicker({ assets }: StockTickerProps) {
   useLayoutEffect(() => {
     const container = containerRef.current;
     const measure = measureRef.current;
-    if (!container || !measure || assets.length === 0) return;
+
+    if (!container || !measure || assets.length === 0 || typeof ResizeObserver === 'undefined') return;
 
     const recompute = () => {
       const singleItemWidth = measure.scrollWidth / assets.length;
@@ -49,7 +49,6 @@ export function StockTicker({ assets }: StockTickerProps) {
 
       // Based on an actual DOM measurement (scrollWidth/offsetWidth). It does not
       // exist until the layout is painted, so it cannot be calculated during render.
-      // eslint-disable-next-line react-x/set-state-in-effect
       setLayout({
         repeatCount: count,
         duration: Math.max(10, (baseWidth * count) / 65),
@@ -69,7 +68,7 @@ export function StockTicker({ assets }: StockTickerProps) {
   ).flat();
 
   return (
-    <Card className="bg-card border-border overflow-hidden">
+    <Card role="group" aria-label="Portfolio asset price changes" className="bg-card border-border overflow-hidden">
       <div ref={containerRef} className="group relative w-full overflow-hidden py-4">
         {/* Invisible element: renders a base copy to measure widths */}
         <div
@@ -78,8 +77,8 @@ export function StockTicker({ assets }: StockTickerProps) {
           className="stock-ticker-half"
           style={{ position: 'absolute', visibility: 'hidden', pointerEvents: 'none' }}
         >
-          {assets.map((asset, i) => (
-            <StockTickerItem key={`measure-${asset.symbol}-${i}`} asset={asset} />
+          {assets.map((asset) => (
+            <StockTickerItem key={`measure-${asset.symbol}`} asset={asset} />
           ))}
         </div>
 

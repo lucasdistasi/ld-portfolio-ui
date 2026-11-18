@@ -1,11 +1,11 @@
 import { http, HttpResponse } from 'msw/http';
 import { env } from '@/shared/config/env.ts';
-import { MOCK_STOCKS } from '../data/marketSnapshot.ts';
 import {
   totalBalancesSummary,
   portfolioAllocation,
   fearAndGreedIndexes,
   topAssetsByBalance,
+  assetChangesResponse,
 } from '../data/portfolio.ts';
 import { getHistoryDates, getBalanceAtPoint } from '../data/utils.ts';
 
@@ -16,7 +16,7 @@ export const portfolioHandlers = [
   http.get(`${api}/v1/portfolio/allocation`, () => HttpResponse.json(portfolioAllocation)),
   http.get(`${api}/v1/portfolio/fear-and-greed-index`, () => HttpResponse.json(fearAndGreedIndexes)),
   http.get(`${api}/v1/portfolio/top-assets`, () => HttpResponse.json(topAssetsByBalance)),
-  http.get(`${api}/v1/portfolio/stock-ticker`, () => HttpResponse.json(MOCK_STOCKS)),
+  http.get(`${api}/v1/portfolio/assets/change`, () => HttpResponse.json(assetChangesResponse)),
   http.get(`${api}/v1/portfolio/balances/history`, ({ request }) => {
     const dateRange = new URL(request.url).searchParams.get('dateRange');
     const dates = getHistoryDates(dateRange);

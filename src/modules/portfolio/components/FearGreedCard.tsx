@@ -14,7 +14,7 @@ export function FearGreedCard({ title, value }: FearGreedCardProps) {
   const { label, color } = getClassification(value);
 
   return (
-    <Card className="bg-card border-border text-card-foreground">
+    <Card role="group" aria-label={title} className="bg-card border-border text-card-foreground">
       <CardHeader className="pb-2">
         <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">{title}</CardTitle>
       </CardHeader>

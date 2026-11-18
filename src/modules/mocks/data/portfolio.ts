@@ -2,7 +2,8 @@ import type { FearAndGreedIndexResponse } from '@/modules/portfolio/types/respon
 import type { PortfolioAllocationResponse } from '@/modules/portfolio/types/responses/portfolioAllocationResponse.ts';
 import type { TotalBalancesResponse } from '@/modules/portfolio/types/responses/totalBalancesSummaryResponse.ts';
 import type { TopAssetsByBalanceResponse } from '@/modules/portfolio/types/responses/topAssetsByBalanceResponse.ts';
-import { MARKET_DATA_CACHED_AT } from './marketSnapshot.ts';
+import type { AssetChangesResponse } from '@/modules/portfolio/types/responses/assetChangesResponse.ts';
+import { MARKET_DATA_CACHED_AT, MOCK_ASSET_CHANGES } from './marketSnapshot.ts';
 import { mockCedearUsdBalance } from './cedears.ts';
 import { mockGoldBalance } from './gold.ts';
 
@@ -60,6 +61,11 @@ export const fearAndGreedIndexes = {
   },
   cachedAt: MARKET_DATA_CACHED_AT,
 } satisfies FearAndGreedIndexResponse;
+
+export const assetChangesResponse = {
+  data: MOCK_ASSET_CHANGES,
+  cachedAt: MARKET_DATA_CACHED_AT,
+} satisfies AssetChangesResponse;
 
 export const topAssetsByBalance = {
   data: [
