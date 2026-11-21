@@ -138,16 +138,16 @@ export const PlatformDetailsPage = () => {
               <TableHead className="text-muted-foreground pl-6">Crypto</TableHead>
               <TableHead className="text-muted-foreground text-right">Quantity</TableHead>
               <TableHead className="text-muted-foreground text-right">%</TableHead>
-              <TableHead className="text-muted-foreground text-right">USD Balance</TableHead>
+              <TableHead className="text-muted-foreground text-right">Balance</TableHead>
               <TableHead className="text-muted-foreground pr-6 text-right" />
             </TableRow>
           </TableHeader>
           <TableBody>
-            {MOCK_CRYPTOS.map((row) => (
+            {MOCK_CRYPTOS.filter((row) => row.name !== 'Others').map((row) => (
               <TableRow key={row.ticker || row.name} className="border-border hover:bg-accent/50">
                 <TableCell className="pl-6">
                   <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: row.color }} />
+                    <img src="/crypto-placeholder.svg" alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
                     <div>
                       <p className="leading-tight font-medium">{row.name}</p>
                       {row.ticker && <p className="text-muted-foreground text-xs">{row.ticker}</p>}

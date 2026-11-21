@@ -13,6 +13,7 @@ import { AddTransactionDialog } from '@/modules/cedears/components/AddTransactio
 import type { TransactionForm } from '@/modules/cedears/schemas/transaction.schema';
 import type { CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
 import { sortByBalance } from '@/modules/cedears/utils/sortByBalance';
+import { Eye } from 'lucide-react';
 
 const amountColumnClass = 'min-w-[9rem] text-center';
 const percentageColumnClass = 'min-w-[5.5rem] text-center';
@@ -157,13 +158,13 @@ const CedearsPage = () => {
                   <TableHead className={amountColumnClass}>
                     <span className="text-muted-foreground">Balance</span>
                   </TableHead>
-                  <TableHead className={amountColumnClass}>
+                  <TableHead className={`${amountColumnClass} border-border border-l`}>
                     <span className="text-muted-foreground">Price</span>
                   </TableHead>
                   <TableHead className={percentageColumnClass}>
                     <span className="text-muted-foreground">24h</span>
                   </TableHead>
-                  <TableHead className={amountColumnClass}>
+                  <TableHead className={`${amountColumnClass} border-border border-l`}>
                     <span className="text-muted-foreground">Avg Buy</span>
                   </TableHead>
                   <TableHead className={amountColumnClass}>
@@ -204,14 +205,14 @@ const CedearsPage = () => {
                         <TableCell className={`${amountColumnClass} font-semibold`}>
                           {formatBalance(cedear.balance[currencyKey], locale)}
                         </TableCell>
-                        <TableCell className={amountColumnClass}>
+                        <TableCell className={`${amountColumnClass} border-border border-l`}>
                           {formatPrice(cedear.currentPrice[currencyKey], locale)}
                         </TableCell>
                         <TableCell className={`${percentageColumnClass} font-medium ${changeColor(dailyChange)}`}>
                           {changeSign(dailyChange)}
                           {dailyChange.toFixed(2)}%
                         </TableCell>
-                        <TableCell className={amountColumnClass}>
+                        <TableCell className={`${amountColumnClass} border-border border-l`}>
                           {formatPrice(averageBuyPrice?.[currencyKey], locale)}
                         </TableCell>
                         <TableCell className={amountColumnClass}>
@@ -245,8 +246,9 @@ const CedearsPage = () => {
                             <Button
                               size="sm"
                               variant="ghost"
-                              className="hover:bg-accent cursor-pointer text-blue-400 hover:text-blue-300"
+                              className="hover:bg-accent cursor-pointer gap-1 text-blue-400 hover:text-blue-300"
                             >
+                              <Eye className="h-3.5 w-3.5" />
                               View
                             </Button>
                           </Link>

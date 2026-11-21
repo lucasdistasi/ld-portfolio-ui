@@ -5,6 +5,11 @@ export interface CryptoResponse {
   ticker: string;
   price: number;
   change24h: number;
-  marketCap: number;
+  change7d: number;
+  change30d: number;
+  averageBuyPrice: number;
+  averageSellPrice: number;
+  realizedPnl: number;
+  realizedPnlPercentage: number;
   balance: number;
 }
