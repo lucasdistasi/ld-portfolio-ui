@@ -43,8 +43,8 @@ pnpm run dev
 | Script               | Description                                                   |
 | :------------------- | :------------------------------------------------------------ |
 | `pnpm dev`           | Start the development server                                  |
-| `pnpm dev:mock`      | Start with local API fixtures (no backend services needed)    |
 | `pnpm build`         | Type-check and build for production                           |
+| `pnpm dev:mock`      | Start with local API fixtures (no backend services needed)    |
 | `pnpm preview`       | Preview the production build                                  |
 | `pnpm lint`          | Run ESLint                                                    |
 | `pnpm lint:fix`      | Auto-fix ESLint issues                                        |
@@ -52,8 +52,21 @@ pnpm run dev
 | `pnpm format`        | Format files with Prettier                                    |
 | `pnpm fix`           | Auto-fix lint and formatting issues                           |
 | `pnpm test`          | Run tests once with Vitest                                    |
+| `pnpm test:e2e`      | Run Playwright browser smoke tests                            |
+| `pnpm test:all`      | Generate coverage, run all Vitest tests, then Playwright E2E  |
 | `pnpm test:watch`    | Run Vitest in watch mode                                      |
-| `pnpm test:coverage` | Generate text, HTML (`coverage/index.html`), and LCOV reports |
+| `pnpm test:coverage` | Run Vitest and generate text, HTML, and LCOV coverage reports |
+
+### Coverage reports
+
+Run `pnpm test:coverage` to generate coverage reports without running E2E. Open `coverage/index.html` in a browser for
+the detailed HTML report; the LCOV report is written to `coverage/lcov.info`. `pnpm test:all` generates the same
+coverage reports before running E2E.
+
+### Running all tests
+
+Run `pnpm test:all` to generate coverage, execute the unit/component tests (including MSW-backed tests), and then run
+the Playwright E2E tests. The E2E script starts the app in mock mode and installs Chromium if needed.
 
 ## 🎭 Mock API demo
 
@@ -69,7 +82,7 @@ Unmocked requests to API origins return `501` in mock mode instead of reaching a
   production build.
 - **main.yml** — Runs on pushes to `main` and calls the same shared workflow.
 
-The shared workflow runs `pnpm test:e2e` only when that script exists; this project does not currently define it.
+This project defines `pnpm test:e2e` for portfolio, Cedears, and Gold browser smoke tests against the local mock API.
 
 ## 🔑 Actions secrets
 
