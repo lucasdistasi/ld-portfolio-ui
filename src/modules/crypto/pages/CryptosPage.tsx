@@ -6,6 +6,7 @@ import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import type { CryptoResponse } from '@/modules/crypto/types/CryptoResponse.ts';
+import { Eye } from 'lucide-react';
 
 const ALL_CRYPTOS: CryptoResponse[] = [
   {
@@ -15,7 +16,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'BTC',
     price: 62400.0,
     change24h: 2.34,
-    marketCap: 1_220_000_000_000,
+    change7d: 3.18,
+    change30d: 10.42,
+    averageBuyPrice: 58200,
+    averageSellPrice: 61150,
+    realizedPnl: 1850,
+    realizedPnlPercentage: 12.45,
     balance: 15600.0,
   },
   {
@@ -25,7 +31,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'ETH',
     price: 3120.0,
     change24h: -1.12,
-    marketCap: 375_000_000_000,
+    change7d: -0.86,
+    change30d: 5.73,
+    averageBuyPrice: 2950,
+    averageSellPrice: 3180,
+    realizedPnl: 240.75,
+    realizedPnlPercentage: 8.16,
     balance: 4680.0,
   },
   {
@@ -35,7 +46,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'BNB',
     price: 412.5,
     change24h: 0.87,
-    marketCap: 60_000_000_000,
+    change7d: 2.44,
+    change30d: 8.16,
+    averageBuyPrice: 390,
+    averageSellPrice: 425,
+    realizedPnl: 85,
+    realizedPnlPercentage: 6.8,
     balance: 1237.5,
   },
   {
@@ -45,7 +61,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'SOL',
     price: 148.3,
     change24h: 3.21,
-    marketCap: 64_000_000_000,
+    change7d: 6.72,
+    change30d: 19.35,
+    averageBuyPrice: 156,
+    averageSellPrice: 142,
+    realizedPnl: -36,
+    realizedPnlPercentage: -4.32,
     balance: 1779.6,
   },
   {
@@ -55,7 +76,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'XRP',
     price: 0.52,
     change24h: -0.45,
-    marketCap: 28_000_000_000,
+    change7d: -2.14,
+    change30d: 3.68,
+    averageBuyPrice: 0.48,
+    averageSellPrice: 0.54,
+    realizedPnl: 28,
+    realizedPnlPercentage: 9.42,
     balance: 520.0,
   },
   {
@@ -65,7 +91,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'ADA',
     price: 0.45,
     change24h: 1.1,
-    marketCap: 15_900_000_000,
+    change7d: 1.56,
+    change30d: 7.24,
+    averageBuyPrice: 0.42,
+    averageSellPrice: 0.47,
+    realizedPnl: 8.8,
+    realizedPnlPercentage: 6.32,
     balance: 225.0,
   },
   {
@@ -75,7 +106,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'AVAX',
     price: 38.2,
     change24h: -2.05,
-    marketCap: 15_600_000_000,
+    change7d: -3.21,
+    change30d: 12.84,
+    averageBuyPrice: 41.5,
+    averageSellPrice: 37.8,
+    realizedPnl: -24.5,
+    realizedPnlPercentage: -3.91,
     balance: 382.0,
   },
   {
@@ -85,7 +121,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'DOGE',
     price: 0.16,
     change24h: 4.88,
-    marketCap: 23_000_000_000,
+    change7d: 8.37,
+    change30d: 21.09,
+    averageBuyPrice: 0.14,
+    averageSellPrice: 0.18,
+    realizedPnl: 32,
+    realizedPnlPercentage: 14.6,
     balance: 160.0,
   },
   {
@@ -95,7 +136,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'DOT',
     price: 8.75,
     change24h: 0.33,
-    marketCap: 11_300_000_000,
+    change7d: 0.72,
+    change30d: -1.85,
+    averageBuyPrice: 9.15,
+    averageSellPrice: 8.92,
+    realizedPnl: -5.4,
+    realizedPnlPercentage: -1.86,
     balance: 87.5,
   },
   {
@@ -105,7 +151,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'LINK',
     price: 14.6,
     change24h: -0.78,
-    marketCap: 8_600_000_000,
+    change7d: 4.91,
+    change30d: 15.62,
+    averageBuyPrice: 13.75,
+    averageSellPrice: 15.4,
+    realizedPnl: 12.8,
+    realizedPnlPercentage: 11.25,
     balance: 146.0,
   },
   {
@@ -115,7 +166,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'LTC',
     price: 85.4,
     change24h: 1.55,
-    marketCap: 6_400_000_000,
+    change7d: -1.43,
+    change30d: 4.28,
+    averageBuyPrice: 79.8,
+    averageSellPrice: 88.2,
+    realizedPnl: 61.2,
+    realizedPnlPercentage: 7.85,
     balance: 854.0,
   },
   {
@@ -125,7 +181,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'UNI',
     price: 10.2,
     change24h: -1.33,
-    marketCap: 6_100_000_000,
+    change7d: 2.67,
+    change30d: 9.14,
+    averageBuyPrice: 11.1,
+    averageSellPrice: 9.6,
+    realizedPnl: -14.2,
+    realizedPnlPercentage: -5.6,
     balance: 102.0,
   },
   {
@@ -135,7 +196,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'ATOM',
     price: 9.8,
     change24h: 2.1,
-    marketCap: 3_800_000_000,
+    change7d: -0.58,
+    change30d: 2.93,
+    averageBuyPrice: 10.3,
+    averageSellPrice: 9.2,
+    realizedPnl: -18.8,
+    realizedPnlPercentage: -6.4,
     balance: 98.0,
   },
   {
@@ -145,7 +211,12 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'NEAR',
     price: 6.45,
     change24h: 0.9,
-    marketCap: 6_900_000_000,
+    change7d: 5.12,
+    change30d: 13.47,
+    averageBuyPrice: 5.9,
+    averageSellPrice: 6.8,
+    realizedPnl: 13.6,
+    realizedPnlPercentage: 9.4,
     balance: 64.5,
   },
   {
@@ -155,25 +226,27 @@ const ALL_CRYPTOS: CryptoResponse[] = [
     ticker: 'APT',
     price: 9.1,
     change24h: -0.6,
-    marketCap: 3_700_000_000,
+    change7d: -2.76,
+    change30d: 6.89,
+    averageBuyPrice: 9.6,
+    averageSellPrice: 8.4,
+    realizedPnl: -10.2,
+    realizedPnlPercentage: -4.7,
     balance: 91.0,
   },
 ];
 
-type SortField = 'rank' | 'name' | 'price' | 'change24h' | 'marketCap' | 'balance';
+type SortField = 'rank' | 'name' | 'price' | 'change24h' | 'change7d' | 'change30d' | 'balance';
 type SortDir = 'asc' | 'desc';
 
-const PAGE_SIZE = 10;
+const portfolioBalance = ALL_CRYPTOS.reduce((total, crypto) => total + crypto.balance, 0);
 
-function formatMarketCap(value: number): string {
-  if (value >= 1_000_000_000_000) return `$${(value / 1_000_000_000_000).toFixed(2)}T`;
-  if (value >= 1_000_000_000) return `$${(value / 1_000_000_000).toFixed(2)}B`;
-  return `$${(value / 1_000_000).toFixed(2)}M`;
-}
+const formatChange = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(2)}%`;
+const formatCurrency = (value: number) =>
+  `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const CryptosPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [visible, setVisible] = useState(PAGE_SIZE);
 
   // search filters live as you type
   const [search, setSearch] = useState('');
@@ -191,20 +264,18 @@ const CryptosPage = () => {
 
   const handleApply = () => {
     setAppliedSort({ sortField, sortDir });
-    setVisible(PAGE_SIZE);
   };
 
-  const filtered = ALL_CRYPTOS.sort((a, b) => {
-    const dir = appliedSort.sortDir === 'asc' ? 1 : -1;
-    if (appliedSort.sortField === 'name') return a.name.localeCompare(b.name) * dir;
-    return (a[appliedSort.sortField] - b[appliedSort.sortField]) * dir;
-  }).filter((c) => {
-    const q = search.toLowerCase();
-    return c.name.toLowerCase().includes(q) || c.ticker.toLowerCase().includes(q);
-  });
-
-  const shownCryptos = filtered.slice(0, visible);
-  const hasMore = visible < filtered.length;
+  const filtered = [...ALL_CRYPTOS]
+    .sort((a, b) => {
+      const dir = appliedSort.sortDir === 'asc' ? 1 : -1;
+      if (appliedSort.sortField === 'name') return a.name.localeCompare(b.name) * dir;
+      return (a[appliedSort.sortField] - b[appliedSort.sortField]) * dir;
+    })
+    .filter((c) => {
+      const q = search.toLowerCase();
+      return c.name.toLowerCase().includes(q) || c.ticker.toLowerCase().includes(q);
+    });
 
   return (
     <>
@@ -213,7 +284,7 @@ const CryptosPage = () => {
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Cryptos</h1>
         <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
-          Add Transaction
+          Add Crypto Transaction
         </Button>
       </div>
 
@@ -240,7 +311,8 @@ const CryptosPage = () => {
               <SelectItem value="name">Name</SelectItem>
               <SelectItem value="price">Price</SelectItem>
               <SelectItem value="change24h">24h %</SelectItem>
-              <SelectItem value="marketCap">Market Cap</SelectItem>
+              <SelectItem value="change7d">7d %</SelectItem>
+              <SelectItem value="change30d">30d %</SelectItem>
               <SelectItem value="balance">Balance</SelectItem>
             </SelectContent>
           </Select>
@@ -269,73 +341,128 @@ const CryptosPage = () => {
         <Table>
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="text-muted-foreground pl-6">#</TableHead>
-              <TableHead className="text-muted-foreground">Name</TableHead>
-              <TableHead className="text-muted-foreground">Ticker</TableHead>
-              <TableHead className="text-muted-foreground text-right">Price</TableHead>
-              <TableHead className="text-muted-foreground text-right">24h %</TableHead>
-              <TableHead className="text-muted-foreground text-right">Market Cap</TableHead>
-              <TableHead className="text-muted-foreground pr-2 text-right">Balance</TableHead>
-              <TableHead className="text-muted-foreground pr-6 text-right" />
+              <TableHead className="text-muted-foreground w-12 pl-6 text-center">#</TableHead>
+              <TableHead className="text-muted-foreground min-w-48 pl-4">Crypto</TableHead>
+              <TableHead className="text-muted-foreground text-center">%</TableHead>
+              <TableHead className="text-muted-foreground text-center">Balance</TableHead>
+              <TableHead className="text-muted-foreground text-center">Holdings</TableHead>
+              <TableHead className="border-border text-muted-foreground border-l text-center">Price</TableHead>
+              <TableHead className="text-muted-foreground text-center">24h change</TableHead>
+              <TableHead className="text-muted-foreground text-center">7d change</TableHead>
+              <TableHead className="text-muted-foreground text-center">30d change</TableHead>
+              <TableHead className="border-border text-muted-foreground border-l text-center">Avg Buy</TableHead>
+              <TableHead className="text-muted-foreground text-center">Avg Sell</TableHead>
+              <TableHead className="text-muted-foreground text-center">Realized PnL</TableHead>
+              <TableHead className="text-muted-foreground text-center">Unrealized PnL</TableHead>
+              <TableHead className="text-muted-foreground pr-6 text-center" />
             </TableRow>
           </TableHeader>
           <TableBody>
-            {shownCryptos.map((crypto) => {
-              const isPositive = crypto.change24h >= 0;
-              const changeColor = isPositive ? 'text-emerald-400' : 'text-red-400';
-              const sign = isPositive ? '+' : '';
-              return (
-                <TableRow key={crypto.id} className="border-border hover:bg-accent/50">
-                  <TableCell className="text-muted-foreground pl-6">{crypto.rank}</TableCell>
-                  <TableCell className="font-medium">{crypto.name}</TableCell>
-                  <TableCell className="text-muted-foreground">{crypto.ticker}</TableCell>
-                  <TableCell className="text-right">
-                    $
-                    {crypto.price.toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                    })}
-                  </TableCell>
-                  <TableCell className={`text-right font-medium ${changeColor}`}>
-                    {sign}
-                    {crypto.change24h.toFixed(2)}%
-                  </TableCell>
-                  <TableCell className="text-muted-foreground text-right">
-                    {formatMarketCap(crypto.marketCap)}
-                  </TableCell>
-                  <TableCell className="pr-2 text-right font-semibold">
-                    $
-                    {crypto.balance.toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                    })}
-                  </TableCell>
-                  <TableCell className="pr-6 text-right">
-                    <Link to={`/cryptos/${crypto.id}`}>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="hover:bg-accent cursor-pointer text-blue-400 hover:text-blue-300"
-                      >
-                        View
-                      </Button>
-                    </Link>
-                  </TableCell>
-                </TableRow>
-              );
-            })}
+            {filtered.length === 0 ? (
+              <TableRow className="border-border hover:bg-transparent">
+                <TableCell colSpan={14} className="text-muted-foreground py-12 text-center">
+                  No cryptos match your search
+                </TableCell>
+              </TableRow>
+            ) : (
+              filtered.map((crypto, index) => {
+                const quantity = crypto.balance / crypto.price;
+                const unrealizedPnl = (crypto.price - crypto.averageBuyPrice) * quantity;
+                const unrealizedPnlPercentage =
+                  crypto.averageBuyPrice === 0
+                    ? 0
+                    : ((crypto.price - crypto.averageBuyPrice) / crypto.averageBuyPrice) * 100;
+                const changeClass = (value: number) =>
+                  value > 0 ? 'text-emerald-400' : value < 0 ? 'text-red-400' : 'text-muted-foreground';
+
+                return (
+                  <TableRow key={crypto.id} className="border-border hover:bg-accent/50">
+                    <TableCell className="text-muted-foreground pl-6 text-center">{index + 1}</TableCell>
+                    <TableCell className="pl-4">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src="/crypto-placeholder.svg"
+                          alt=""
+                          className="h-9 w-9 shrink-0 rounded-full object-cover"
+                        />
+                        <div className="flex flex-col">
+                          <span className="font-semibold">{crypto.ticker}</span>
+                          <span className="text-muted-foreground text-xs">{crypto.name}</span>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center tabular-nums">
+                      {portfolioBalance > 0 ? ((crypto.balance / portfolioBalance) * 100).toFixed(2) : '0.00'}%
+                    </TableCell>
+                    <TableCell className="text-center font-semibold tabular-nums">
+                      $
+                      {crypto.balance.toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
+                    </TableCell>
+                    <TableCell className="text-center tabular-nums">
+                      {quantity.toLocaleString('en-US', { maximumFractionDigits: 8 })}
+                    </TableCell>
+                    <TableCell className="border-border border-l text-center tabular-nums">
+                      $
+                      {crypto.price.toLocaleString('en-US', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
+                    </TableCell>
+                    <TableCell className={`text-center font-medium tabular-nums ${changeClass(crypto.change24h)}`}>
+                      {formatChange(crypto.change24h)}
+                    </TableCell>
+                    <TableCell className={`text-center font-medium tabular-nums ${changeClass(crypto.change7d)}`}>
+                      {formatChange(crypto.change7d)}
+                    </TableCell>
+                    <TableCell className={`text-center font-medium tabular-nums ${changeClass(crypto.change30d)}`}>
+                      {formatChange(crypto.change30d)}
+                    </TableCell>
+                    <TableCell className="border-border border-l text-center tabular-nums">
+                      {formatCurrency(crypto.averageBuyPrice)}
+                    </TableCell>
+                    <TableCell className="text-center tabular-nums">
+                      {formatCurrency(crypto.averageSellPrice)}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <div className="flex flex-col items-center">
+                        <span className={`font-medium tabular-nums ${changeClass(crypto.realizedPnl)}`}>
+                          {formatCurrency(crypto.realizedPnl)}
+                        </span>
+                        <span className="text-muted-foreground text-xs">
+                          {formatChange(crypto.realizedPnlPercentage)}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <div className="flex flex-col items-center">
+                        <span className={`font-medium tabular-nums ${changeClass(unrealizedPnl)}`}>
+                          {formatCurrency(unrealizedPnl)}
+                        </span>
+                        <span className="text-muted-foreground text-xs">{formatChange(unrealizedPnlPercentage)}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="pr-6 text-center">
+                      <Link to={`/cryptos/${crypto.id}`}>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={`View ${crypto.name} details`}
+                          className="hover:bg-accent cursor-pointer gap-1 text-blue-400 hover:text-blue-300"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          View
+                        </Button>
+                      </Link>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
           </TableBody>
         </Table>
-
-        {hasMore && (
-          <div className="border-border flex justify-center border-t py-4">
-            <Button
-              variant="ghost"
-              className="text-muted-foreground hover:text-foreground hover:bg-accent"
-              onClick={() => setVisible((v) => v + PAGE_SIZE)}
-            >
-              Load more
-            </Button>
-          </div>
-        )}
       </div>
     </>
   );
