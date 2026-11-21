@@ -7,10 +7,11 @@ import { LatestTransactions } from '@/modules/portfolio/components/LatestTransac
 import { useGetFearAndGreedIndexes } from '@/modules/portfolio/hooks/useGetFearAndGreedIndexes.ts';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { useGetTotalBalancesSummary } from '@/modules/portfolio/hooks/useGetTotalBalancesSummary.ts';
+import { Card, CardContent } from '@/shared/shadcn/components/ui/card';
 import type { PortfolioCardProps } from '@/modules/portfolio/types/PortfolioCardProps.ts';
 import type { TotalBalancesResponse } from '@/modules/portfolio/types/responses/totalBalancesSummaryResponse.ts';
 import { StockTicker } from '@/modules/portfolio/components/StockTicker.tsx';
-import { MOCK_STOCKS } from '@/modules/mocks/data/marketSnapshot.ts';
+import { useGetAssetChanges } from '@/modules/portfolio/hooks/useGetAssetChanges.ts';
 
 const toCardProps = (asset: TotalBalancesResponse['data']['all'] | undefined, title: string): PortfolioCardProps => ({
   title,
@@ -20,8 +21,13 @@ const toCardProps = (asset: TotalBalancesResponse['data']['all'] | undefined, ti
 });
 
 const PortfolioHomePage = () => {
-  const { data: fgData, isLoading: isLoadingFGData } = useGetFearAndGreedIndexes();
-  const { data: totalBalancesData, isLoading: isLoadingTotalBalancesData } = useGetTotalBalancesSummary();
+  const { data: fgData, isLoading: isLoadingFGData, error: fearGreedError } = useGetFearAndGreedIndexes();
+  const {
+    data: totalBalancesData,
+    isLoading: isLoadingTotalBalancesData,
+    error: totalBalancesError,
+  } = useGetTotalBalancesSummary();
+  const { data: assetChangesResponse } = useGetAssetChanges();
 
   const cryptoData = fgData?.crypto ?? {
     value: 0,
@@ -31,9 +37,11 @@ const PortfolioHomePage = () => {
 
   return (
     <>
-      <div className="mb-6">
-        <StockTicker assets={MOCK_STOCKS} />
-      </div>
+      {assetChangesResponse?.data.length ? (
+        <div className="mb-6">
+          <StockTicker assets={assetChangesResponse.data} />
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
         {isLoadingTotalBalancesData ? (
@@ -61,6 +69,13 @@ const PortfolioHomePage = () => {
               </div>
             ))}
           </>
+        ) : totalBalancesError ? (
+          <div
+            role="alert"
+            className="bg-card border-border rounded-lg border p-4 text-sm text-red-400 sm:col-span-2 xl:col-span-4"
+          >
+            Unable to load portfolio balances.
+          </div>
         ) : (
           <>
             <PortfolioCard key="Total" {...toCardProps(totalBalancesData?.all, 'Total')} />
@@ -84,6 +99,13 @@ const PortfolioHomePage = () => {
               <Skeleton className="h-64 w-full rounded-xl" />
               <Skeleton className="h-64 w-full rounded-xl" />
             </>
+          ) : fearGreedError ? (
+            <Card
+              role="alert"
+              className="bg-card border-border flex min-h-64 items-center justify-center text-sm text-red-400 md:col-span-2 2xl:col-span-1"
+            >
+              <CardContent>Unable to load fear and greed indexes.</CardContent>
+            </Card>
           ) : (
             <>
               <FearGreedCard title="Crypto Fear & Greed Index" value={cryptoData.value} />

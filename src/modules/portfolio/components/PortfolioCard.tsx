@@ -4,7 +4,7 @@ import type { PortfolioCardProps } from '@/modules/portfolio/types/PortfolioCard
 
 export function PortfolioCard({ title, balance, percentChange24h, netChange24h }: PortfolioCardProps) {
   return (
-    <Card className="bg-card border-border text-card-foreground">
+    <Card role="group" aria-label={`${title} portfolio summary`} className="bg-card border-border text-card-foreground">
       <CardHeader className="pb-2">
         <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">{title}</CardTitle>
       </CardHeader>

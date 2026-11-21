@@ -44,7 +44,7 @@ function formatDate(dateStr: string, asset?: string): string {
 }
 
 export function LatestTransactions() {
-  const { data, isLoading } = useGetLatestTransactions();
+  const { data, isLoading, error } = useGetLatestTransactions();
   const latestTransactions = data || [];
 
   return (
@@ -54,7 +54,11 @@ export function LatestTransactions() {
       </CardHeader>
       <CardContent className="p-0">
         {isLoading ? (
-          <Table className="[&_td:first-child]:pl-6 [&_td:last-child]:pr-6 [&_th:first-child]:pl-6 [&_th:last-child]:pr-6">
+          <Table
+            aria-label="Latest portfolio transactions"
+            aria-busy="true"
+            className="[&_td:first-child]:pl-6 [&_td:last-child]:pr-6 [&_th:first-child]:pl-6 [&_th:last-child]:pr-6"
+          >
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
                 <TableHead className="text-muted-foreground">Date</TableHead>
@@ -95,12 +99,19 @@ export function LatestTransactions() {
               ))}
             </TableBody>
           </Table>
+        ) : error ? (
+          <div role="alert" className="flex h-40 items-center justify-center">
+            <p className="text-sm text-red-400">Unable to load latest transactions.</p>
+          </div>
         ) : latestTransactions.length === 0 ? (
           <div className="flex h-40 items-center justify-center">
             <p className="text-muted-foreground text-sm">No transactions found</p>
           </div>
         ) : (
-          <Table className="[&_td:first-child]:pl-6 [&_td:last-child]:pr-6 [&_th:first-child]:pl-6 [&_th:last-child]:pr-6">
+          <Table
+            aria-label="Latest portfolio transactions"
+            className="[&_td:first-child]:pl-6 [&_td:last-child]:pr-6 [&_th:first-child]:pl-6 [&_th:last-child]:pr-6"
+          >
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
                 <TableHead className="text-muted-foreground">Date</TableHead>

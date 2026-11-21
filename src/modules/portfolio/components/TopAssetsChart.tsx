@@ -41,14 +41,20 @@ export function TopAssetsChart() {
 
   if (error) {
     return (
-      <Card className="bg-card border-border text-card-foreground flex flex-col">
+      <Card
+        role="group"
+        aria-label="Top assets allocation"
+        className="bg-card border-border text-card-foreground flex flex-col"
+      >
         <CardHeader className="pb-2">
           <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
             Top Assets Allocation
           </CardTitle>
         </CardHeader>
         <CardContent className="flex h-72 items-center justify-center">
-          <span className="text-sm text-red-400">Error retrieving data</span>
+          <span role="alert" className="text-sm text-red-400">
+            Error retrieving data
+          </span>
         </CardContent>
       </Card>
     );
@@ -56,7 +62,11 @@ export function TopAssetsChart() {
 
   if (isLoading || !data) {
     return (
-      <Card className="bg-card border-border text-card-foreground flex flex-col">
+      <Card
+        role="group"
+        aria-label="Top assets allocation"
+        className="bg-card border-border text-card-foreground flex flex-col"
+      >
         <CardHeader className="pb-2">
           <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
             Top Assets Allocation
@@ -81,7 +91,11 @@ export function TopAssetsChart() {
 
   if (data.length === 0) {
     return (
-      <Card className="bg-card border-border text-card-foreground flex flex-col">
+      <Card
+        role="group"
+        aria-label="Top assets allocation"
+        className="bg-card border-border text-card-foreground flex flex-col"
+      >
         <CardHeader className="pb-2">
           <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
             Top Assets Allocation
@@ -103,7 +117,11 @@ export function TopAssetsChart() {
   const chartConfig = Object.fromEntries(chartData.map((d) => [d.ticker, { label: d.ticker, color: d.fill }]));
 
   return (
-    <Card className="bg-card border-border text-card-foreground flex flex-col">
+    <Card
+      role="group"
+      aria-label="Top assets allocation"
+      className="bg-card border-border text-card-foreground flex flex-col"
+    >
       <CardHeader className="pb-2">
         <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
           Top Assets Allocation

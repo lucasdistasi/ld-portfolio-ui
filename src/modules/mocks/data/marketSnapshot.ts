@@ -1,4 +1,4 @@
-import type { StockTickerResponse } from '@/modules/portfolio/types/responses/stockTickerResponse.ts';
+import type { AssetChangeResponse } from '@/modules/portfolio/types/responses/assetChangesResponse.ts';
 
 export const MARKET_DATA_CACHED_AT = '2026-10-09T23:34:24.000Z';
 
@@ -9,8 +9,14 @@ export const marketSnapshot = {
     percentageChange: 1.37,
   },
   crypto: {
-    BTC: { priceUsd: 81768.06, percentageChange: 0.09 },
-    ETH: { priceUsd: 2479.37, percentageChange: 0.26 },
+    BTC: {
+      priceUsd: 81768.06,
+      percentageChange: 0.09,
+    },
+    ETH: {
+      priceUsd: 2479.37,
+      percentageChange: 0.26,
+    },
   },
   cedears: {
     arsUsdRate: 1614.89,
@@ -31,7 +37,7 @@ export const marketSnapshot = {
   },
 } as const;
 
-export const MOCK_STOCKS: StockTickerResponse = [
+export const MOCK_ASSET_CHANGES: AssetChangeResponse[] = [
   {
     symbol: 'AAPL',
     price: 336.64,
