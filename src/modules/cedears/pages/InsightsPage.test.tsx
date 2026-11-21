@@ -56,8 +56,14 @@ describe('Cedears InsightsPage', () => {
       }),
       http.get(TOP_CEDEARS_URL, () =>
         HttpResponse.json({
-          ars: [{ ticker: 'ARS-CEDEAR', balance: '100000.00', percentage: 65 }],
-          usd: [{ ticker: 'USD-CEDEAR', balance: '2000.00', percentage: 72 }],
+          ars: [
+            { ticker: 'ARS-CEDEAR', balance: '100000.00', percentage: 65 },
+            { ticker: 'Others', balance: '500000.00', percentage: 35 },
+          ],
+          usd: [
+            { ticker: 'USD-CEDEAR', balance: '2000.00', percentage: 72 },
+            { ticker: 'Others', balance: '9000.00', percentage: 28 },
+          ],
         }),
       ),
       http.get(INSIGHTS_BROKERS_URL, () =>
@@ -93,11 +99,20 @@ describe('Cedears InsightsPage', () => {
     const cedearsDistribution = screen.getByRole('group', { name: 'CEDEARs distribution' });
     expect(within(cedearsDistribution).getByText('65.00%')).toBeInTheDocument();
     expect(within(cedearsDistribution).getByText('$100,000.00')).toBeInTheDocument();
+    const arsTickers = Array.from(cedearsDistribution.querySelectorAll('span'))
+      .map((element) => element.textContent)
+      .filter((ticker) => ticker === 'ARS-CEDEAR' || ticker === 'Others');
+    expect(arsTickers).toEqual(['ARS-CEDEAR', 'Others']);
+
     await user.click(within(cedearsDistribution).getByRole('button', { name: 'USD' }));
     expect(within(cedearsDistribution).getByText('USD-CEDEAR')).toBeInTheDocument();
     expect(within(cedearsDistribution).queryByText('ARS-CEDEAR')).not.toBeInTheDocument();
     expect(within(cedearsDistribution).getByText('72.00%')).toBeInTheDocument();
     expect(within(cedearsDistribution).getByText('$2,000.00')).toBeInTheDocument();
+    const usdTickers = Array.from(cedearsDistribution.querySelectorAll('span'))
+      .map((element) => element.textContent)
+      .filter((ticker) => ticker === 'USD-CEDEAR' || ticker === 'Others');
+    expect(usdTickers).toEqual(['USD-CEDEAR', 'Others']);
 
     const brokersDistribution = screen.getByRole('group', { name: 'Brokers distribution' });
     expect(within(brokersDistribution).getByText('75.00%')).toBeInTheDocument();

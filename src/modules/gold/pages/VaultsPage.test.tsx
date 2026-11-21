@@ -100,4 +100,17 @@ describe('Gold VaultsPage', () => {
     expect(within(dialog).getByText('Vault names must be unique.')).toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: 'Add Vault' })).toBeInTheDocument();
   });
+
+  it('closes the add-vault dialog when dismissed with Escape', async () => {
+    const user = userEvent.setup();
+    server.use(http.get(VAULTS_URL, () => HttpResponse.json([{ id: 'vault-1', name: 'HOME SAFE' }])));
+
+    renderWithQueryClient(<VaultsPage />);
+    await screen.findByRole('cell', { name: 'HOME SAFE' });
+    await user.click(screen.getByRole('button', { name: 'Add Vault' }));
+    expect(screen.getByRole('dialog', { name: 'Add Vault' })).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add Vault' })).not.toBeInTheDocument());
+  });
 });

@@ -252,6 +252,9 @@ describe('CedearsPage', () => {
     await user.type(within(dialog).getByRole('textbox', { name: 'Ticker' }), 'AAPL');
     await user.type(within(dialog).getByRole('textbox', { name: 'Quantity' }), '4');
     await user.type(within(dialog).getByRole('textbox', { name: 'Subtotal' }), '100.25');
+    await user.click(within(dialog).getByRole('button', { name: 'Add tax' }));
+    await user.type(within(dialog).getByRole('textbox', { name: 'Tax 1 name' }), 'Commission');
+    await user.type(within(dialog).getByRole('textbox', { name: 'Tax 1 amount' }), '2.50');
     fireEvent.change(within(dialog).getByLabelText('Date'), {
       target: { value: '2026-01-15T12:00' },
     });
@@ -263,7 +266,7 @@ describe('CedearsPage', () => {
         quantity: 4,
         type: 'BUY',
         subtotal: 100.25,
-        taxes: {},
+        taxes: { Commission: 2.5 },
         brokerId: 'broker-1',
         date: '2026-01-15T12:00',
       }),

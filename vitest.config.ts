@@ -16,7 +16,14 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html', 'lcov'],
       include: ['src/**/*.ts', 'src/**/*.tsx'],
-      exclude: ['src/main.tsx', 'src/test/**', 'src/**/*.{test,spec}.{ts,tsx}'],
+      exclude: [
+        'src/main.tsx',
+        'src/test/**',
+        'src/**/*.{test,spec}.{ts,tsx}',
+        'src/modules/mocks/**',
+        // Generated shadcn primitives; test their behavior through app consumers.
+        'src/shared/shadcn/components/ui/**',
+      ],
     },
   },
 });
