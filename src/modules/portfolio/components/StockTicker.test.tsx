@@ -48,18 +48,24 @@ describe('StockTicker', () => {
   });
 
   it('measures ticker width and disconnects its observer on unmount', () => {
+    const assets = [
+      {
+        symbol: 'AAA',
+        price: 1,
+        percentageChange: 1,
+      },
+      {
+        symbol: 'BBB',
+        price: 2,
+        percentageChange: -1,
+      },
+    ];
+
     vi.stubGlobal('ResizeObserver', MockResizeObserver);
     vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(650);
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(1300);
 
-    const { container, unmount } = render(
-      <StockTicker
-        assets={[
-          { symbol: 'AAA', price: 1, percentageChange: 1 },
-          { symbol: 'BBB', price: 2, percentageChange: -1 },
-        ]}
-      />,
-    );
+    const { container, unmount } = render(<StockTicker assets={assets} />);
 
     const track = container.querySelector('.stock-ticker-track');
     expect(track).toHaveStyle({ animationDuration: '20s' });

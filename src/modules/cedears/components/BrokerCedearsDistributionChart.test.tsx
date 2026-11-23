@@ -30,14 +30,26 @@ const cedears: BrokerDetailsResponse['cedears'] = [
   {
     ticker: 'AAA',
     quantity: 1,
-    balance: { ars: '100.00', usd: '10.00' },
-    percentageAllocation: { ars: 25, usd: 40 },
+    balance: {
+      ars: '100.00',
+      usd: '10.00',
+    },
+    percentageAllocation: {
+      ars: 25,
+      usd: 40,
+    },
   },
   {
     ticker: 'BBB',
     quantity: 2,
-    balance: { ars: '300.00', usd: '20.00' },
-    percentageAllocation: { ars: 75, usd: 60 },
+    balance: {
+      ars: '300.00',
+      usd: '20.00',
+    },
+    percentageAllocation: {
+      ars: 75,
+      usd: 60,
+    },
   },
 ];
 

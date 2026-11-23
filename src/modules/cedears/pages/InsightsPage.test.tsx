@@ -22,9 +22,18 @@ describe('Cedears InsightsPage', () => {
     server.use(
       http.get(BALANCE_URL, () =>
         HttpResponse.json({
-          balance: { ars: '1000000.00', usd: '2500.50' },
-          netChange24h: { ars: '1234.56', usd: '12.34' },
-          percentChange24h: { ars: 1.2, usd: -0.5 },
+          balance: {
+            ars: '1000000.00',
+            usd: '2500.50',
+          },
+          netChange24h: {
+            ars: '1234.56',
+            usd: '12.34',
+          },
+          percentChange24h: {
+            ars: 1.2,
+            usd: -0.5,
+          },
         }),
       ),
       http.get(GAINER_URL, () =>
@@ -47,22 +56,56 @@ describe('Cedears InsightsPage', () => {
         historyRequests.push(new URL(request.url));
         return HttpResponse.json({
           balances: [
-            { date: '2026-10-10', balance: { ars: '1000000.00', usd: '2500.00' } },
-            { date: '2026-10-17', balance: { ars: '1010000.00', usd: '2510.00' } },
+            {
+              date: '2026-10-10',
+              balance: {
+                ars: '1000000.00',
+                usd: '2500.00',
+              },
+            },
+            {
+              date: '2026-10-17',
+              balance: {
+                ars: '1010000.00',
+                usd: '2510.00',
+              },
+            },
           ],
-          change: { arsChange: 1.0, usdChange: 0.4 },
-          priceDifference: { arsDifference: '10000.00', usdDifference: '10.00' },
+          change: {
+            arsChange: 1.0,
+            usdChange: 0.4,
+          },
+          priceDifference: {
+            arsDifference: '10000.00',
+            usdDifference: '10.00',
+          },
         });
       }),
       http.get(TOP_CEDEARS_URL, () =>
         HttpResponse.json({
           ars: [
-            { ticker: 'ARS-CEDEAR', balance: '100000.00', percentage: 65 },
-            { ticker: 'Others', balance: '500000.00', percentage: 35 },
+            {
+              ticker: 'ARS-CEDEAR',
+              balance: '100000.00',
+              percentage: 65,
+            },
+            {
+              ticker: 'Others',
+              balance: '500000.00',
+              percentage: 35,
+            },
           ],
           usd: [
-            { ticker: 'USD-CEDEAR', balance: '2000.00', percentage: 72 },
-            { ticker: 'Others', balance: '9000.00', percentage: 28 },
+            {
+              ticker: 'USD-CEDEAR',
+              balance: '2000.00',
+              percentage: 72,
+            },
+            {
+              ticker: 'Others',
+              balance: '9000.00',
+              percentage: 28,
+            },
           ],
         }),
       ),
@@ -70,8 +113,14 @@ describe('Cedears InsightsPage', () => {
         HttpResponse.json([
           {
             name: 'ARS-BROKER',
-            balance: { ars: '75000.00', usd: '1500.00' },
-            percentage: { ars: 75, usd: 55 },
+            balance: {
+              ars: '75000.00',
+              usd: '1500.00',
+            },
+            percentage: {
+              ars: 75,
+              usd: 55,
+            },
           },
         ]),
       ),
@@ -109,6 +158,7 @@ describe('Cedears InsightsPage', () => {
     expect(within(cedearsDistribution).queryByText('ARS-CEDEAR')).not.toBeInTheDocument();
     expect(within(cedearsDistribution).getByText('72.00%')).toBeInTheDocument();
     expect(within(cedearsDistribution).getByText('$2,000.00')).toBeInTheDocument();
+
     const usdTickers = Array.from(cedearsDistribution.querySelectorAll('span'))
       .map((element) => element.textContent)
       .filter((ticker) => ticker === 'USD-CEDEAR' || ticker === 'Others');

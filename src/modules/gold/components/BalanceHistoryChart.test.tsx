@@ -37,7 +37,12 @@ describe('BalanceHistoryChart', () => {
     tooltipState.payload = [{ value: 1234.5 }];
     vi.mocked(useGetBalanceHistory).mockReturnValue({
       data: {
-        balances: [{ date: '2026-11-07', balance: '1234.50' }],
+        balances: [
+          {
+            date: '2026-11-07',
+            balance: '1234.50',
+          },
+        ],
         percentageChange: 1,
         absoluteChange: '12.34',
       } satisfies HistoricalBalanceResponse,

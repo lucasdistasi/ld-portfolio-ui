@@ -1,22 +1,31 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { createMemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import App from './App';
+import { routes } from './app/routes/routes';
 import { env } from '@/shared/config/env';
 import { server } from '@/test/server';
 
 const VAULTS_URL = `${env.api.aurumBalanceTrackerApiBaseUrl}/v1/vaults`;
 const TRANSACTIONS_URL = `${env.api.transactionServiceApiBaseUrl}/v1/gold-transactions`;
 
+let router: ReturnType<typeof createMemoryRouter> | undefined;
+
 afterEach(() => {
+  cleanup();
+  router?.dispose();
+  router = undefined;
+  localStorage.clear();
   vi.restoreAllMocks();
 });
 
 describe('App shell', () => {
   it('renders the shared shell, navigates between routes, and shows the not-found layout', async () => {
     const user = userEvent.setup();
-    localStorage.removeItem('color-theme');
-    window.history.replaceState(null, '', '/gold/vaults');
+    const appRouter = createMemoryRouter(routes, { initialEntries: ['/gold/vaults'] });
+    router = appRouter;
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
 
     server.use(
@@ -24,8 +33,7 @@ describe('App shell', () => {
       http.get(TRANSACTIONS_URL, () => new HttpResponse(null, { status: 204 })),
     );
 
-    const { default: App } = await import('./App');
-    render(<App />);
+    render(<App router={appRouter} />);
 
     expect(await screen.findByRole('heading', { name: 'Vaults' })).toBeInTheDocument();
     expect(screen.getByText('Made by Lucas Di Stasi')).toBeInTheDocument();
@@ -40,11 +48,10 @@ describe('App shell', () => {
     await user.click(within(goldNavigation!).getByRole('link', { name: 'Transactions' }));
 
     expect(await screen.findByRole('heading', { name: 'Transactions' })).toBeInTheDocument();
-    expect(window.location.pathname).toBe('/gold/transactions');
+    expect(appRouter.state.location.pathname).toBe('/gold/transactions');
 
-    const { router } = await import('./app/routes/router');
     await act(async () => {
-      await router.navigate('/does-not-exist');
+      await appRouter.navigate('/does-not-exist');
     });
 
     expect(await screen.findByRole('heading', { name: 'Page Not Found' })).toBeInTheDocument();

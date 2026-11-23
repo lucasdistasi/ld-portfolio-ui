@@ -266,7 +266,9 @@ describe('CedearsPage', () => {
         quantity: 4,
         type: 'BUY',
         subtotal: 100.25,
-        taxes: { Commission: 2.5 },
+        taxes: {
+          Commission: 2.5,
+        },
         brokerId: 'broker-1',
         date: '2026-01-15T12:00',
       }),

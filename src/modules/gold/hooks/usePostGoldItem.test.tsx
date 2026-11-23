@@ -12,6 +12,8 @@ vi.mock('../api/postGoldItem.ts', () => ({
 }));
 
 describe('usePostGoldItem', () => {
+  let queryClient: QueryClient | undefined;
+
   beforeEach(() => {
     vi.useFakeTimers();
     vi.mocked(postGoldItem).mockResolvedValue({
@@ -27,20 +29,23 @@ describe('usePostGoldItem', () => {
   });
 
   afterEach(() => {
+    queryClient?.clear();
+    queryClient = undefined;
     vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
   it('invalidates dependent queries immediately and transactions after the service delay', async () => {
-    const queryClient = new QueryClient({
+    const client = new QueryClient({
       defaultOptions: {
         queries: { gcTime: Infinity, retry: false },
         mutations: { gcTime: Infinity, retry: false },
       },
     });
-    const invalidateQueries = vi.spyOn(queryClient, 'invalidateQueries').mockResolvedValue();
+    queryClient = client;
+    const invalidateQueries = vi.spyOn(client, 'invalidateQueries').mockResolvedValue();
     const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
     );
     const { result } = renderHook(() => usePostGoldItem(), { wrapper });
     const request = {
@@ -70,6 +75,5 @@ describe('usePostGoldItem', () => {
     });
 
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['getGoldTransactions'] });
-    queryClient.clear();
   });
 });
