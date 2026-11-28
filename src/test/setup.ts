@@ -2,6 +2,23 @@ import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { server } from './server';
 
+if (typeof globalThis.localStorage === 'undefined') {
+  const entries = new Map<string, string>();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      get length() {
+        return entries.size;
+      },
+      clear: () => entries.clear(),
+      getItem: (key: string) => entries.get(key) ?? null,
+      key: (index: number) => [...entries.keys()][index] ?? null,
+      removeItem: (key: string) => entries.delete(key),
+      setItem: (key: string, value: string) => entries.set(String(key), String(value)),
+    } satisfies Storage,
+  });
+}
+
 Object.defineProperties(Element.prototype, {
   hasPointerCapture: { value: () => false, configurable: true },
   releasePointerCapture: { value: () => undefined, configurable: true },

@@ -11,9 +11,10 @@ async function bootstrap() {
   }
 
   const { default: App } = await import('./App.tsx');
+  const { router } = await import('./app/routes/router.tsx');
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
+      <App router={router} />
     </StrictMode>,
   );
 }

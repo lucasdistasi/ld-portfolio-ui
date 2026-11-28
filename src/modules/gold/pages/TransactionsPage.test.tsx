@@ -237,6 +237,9 @@ describe('Gold TransactionsPage', () => {
     expect(within(dialog).getByText('+$50.00')).toBeInTheDocument();
     expect(within(dialog).getByText('ARS 1,250,000.50')).toBeInTheDocument();
     expect(within(dialog).getByText('USD 1,250.50')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Transaction Details' })).not.toBeInTheDocument());
   });
 
   it('keeps transaction details open and shows an item API error', async () => {

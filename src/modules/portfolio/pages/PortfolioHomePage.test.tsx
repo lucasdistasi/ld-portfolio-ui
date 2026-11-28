@@ -141,6 +141,16 @@ function registerDashboardHandlers() {
           totalPrice: '40000.00',
           date: '2026-11-10T10:00:00Z',
         },
+        {
+          asset: 'GOLD',
+          ticker: 'GOLD',
+          name: 'Gold',
+          quantity: '10',
+          transactionType: 'BUY',
+          unitPrice: '1250.00',
+          totalPrice: '12500.00',
+          date: '2026-11-09T12:00:00Z',
+        },
       ]),
     ),
   );
@@ -245,7 +255,11 @@ describe('PortfolioHomePage', () => {
 
     const transactions = await screen.findByRole('table', { name: 'Latest portfolio transactions' });
     expect(within(transactions).getByRole('cell', { name: 'Bitcoin' })).toBeInTheDocument();
-    expect(within(transactions).getByRole('cell', { name: 'BUY' })).toBeInTheDocument();
+    expect(within(transactions).getAllByRole('cell', { name: 'BUY' })).toHaveLength(2);
+
+    const goldRow = within(transactions).getByRole('cell', { name: 'Gold' }).closest('tr');
+    expect(goldRow).not.toBeNull();
+    expect(within(goldRow!).getByRole('cell', { name: 'November 9, 2026' })).toBeInTheDocument();
   });
 
   it('shows empty states for empty chart data and 204 asset/transaction responses', async () => {

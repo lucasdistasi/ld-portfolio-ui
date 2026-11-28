@@ -93,6 +93,10 @@ describe('Gold InsightsPage', () => {
     const historyTitle = screen.getByText('Balance — Last Month', { selector: '[data-slot="card-title"]' });
     expect(historyTitle).toBeInTheDocument();
     expect(historyTitle.closest('[data-slot="card-header"]')).toHaveTextContent('+$10,000.00');
+
+    await user.click(screen.getByRole('combobox', { name: 'Balance history range' }));
+    await user.click(await screen.findByRole('option', { name: 'Balance — Last Year' }));
+    await waitFor(() => expect(historyRequests.at(-1)?.searchParams.get('dateRange')).toBe('ONE_YEAR'));
   });
 
   it('shows the no-data fallbacks when history and allocation return 204', async () => {

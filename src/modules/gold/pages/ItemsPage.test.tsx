@@ -184,6 +184,39 @@ describe('Gold ItemsPage', () => {
     expect(screen.getByText('Showing 15 of 21 results')).toBeInTheDocument();
   });
 
+  it('supports pagination ellipses, previous/next, and bounded page jumps', async () => {
+    const user = userEvent.setup();
+    const allItems = Array.from({ length: 121 }, (_, index) =>
+      item({ id: `gold-${index + 1}`, description: `Gold item ${index + 1}` }),
+    );
+    registerPagedItems(allItems);
+
+    renderWithQueryClient(<ItemsPage />);
+    expect(await screen.findByRole('cell', { name: 'Gold item 10' })).toBeInTheDocument();
+    expect(screen.getAllByText('...')).toHaveLength(1);
+
+    await user.click(screen.getByRole('button', { name: 'Page 2' }));
+    expect(await screen.findByRole('cell', { name: 'Gold item 11' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Previous page' }));
+    expect(await screen.findByRole('cell', { name: 'Gold item 1' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Jump back 10 pages' }));
+    expect(await screen.findByRole('cell', { name: 'Gold item 1' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Jump forward 10 pages' }));
+    expect(await screen.findByRole('cell', { name: 'Gold item 101' })).toBeInTheDocument();
+    expect(screen.getAllByText('...')).toHaveLength(1);
+
+    await user.click(screen.getByRole('button', { name: 'Jump forward 10 pages' }));
+    expect(await screen.findByRole('cell', { name: 'Gold item 121' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Page 13' })).toHaveAttribute('aria-current', 'page');
+
+    await user.click(screen.getByRole('button', { name: 'Jump back 10 pages' }));
+    expect(await screen.findByRole('cell', { name: 'Gold item 21' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(await screen.findByRole('cell', { name: 'Gold item 31' })).toBeInTheDocument();
+  });
+
   it('opens item details with the matching transaction history', async () => {
     const user = userEvent.setup();
     const goldTransaction: GoldTransactionResponse = {
@@ -213,6 +246,9 @@ describe('Gold ItemsPage', () => {
     expect(within(dialog).getByText('October 9, 2026')).toBeInTheDocument();
     expect(within(dialog).getByText('ARS 1,250,000.50')).toBeInTheDocument();
     expect(within(dialog).getByText('USD 1,250.50')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Item Details' })).not.toBeInTheDocument());
   });
 
   it('shows an empty transaction history when the selected item has none', async () => {
@@ -245,6 +281,22 @@ describe('Gold ItemsPage', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Item Details' });
     expect(await within(dialog).findByText('Failed to load transactions.')).toBeInTheDocument();
+  });
+
+  it('closes the add-transaction dialog when dismissed with Escape', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(AURUM_URL, () => HttpResponse.json(pageResponse([item()], 0, 10))),
+      http.get(VAULTS_URL, () => HttpResponse.json([homeVault])),
+    );
+
+    renderWithQueryClient(<ItemsPage />);
+    await screen.findByRole('cell', { name: 'Gold bar 10 g' });
+    await user.click(screen.getByRole('button', { name: 'Add Gold Transaction' }));
+    expect(screen.getByRole('dialog', { name: 'Add Gold Transaction' })).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add Gold Transaction' })).not.toBeInTheDocument());
   });
 
   it('submits an item transaction with numeric values and refreshes the item list', async () => {
