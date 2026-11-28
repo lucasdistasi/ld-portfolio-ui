@@ -1,36 +1,22 @@
 import { useState } from 'react';
-import { AlertCircle, Info } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/shared/shadcn/components/ui/dialog';
 import { Button } from '@/shared/shadcn/components/ui/button';
-import { Input } from '@/shared/shadcn/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/shared/shadcn/components/ui/dialog';
+import {
+  addUniqueFeeAssetOption,
+  createFeeAssetOption,
+  getMockExchangeCryptos,
+  STABLECOIN_OPTIONS,
+} from './addTransactionDialog.options';
+import type { DialogStep, FeeAssetOption, FieldErrors, FormState } from './addTransactionDialog.types';
+import { subtractDecimalStrings } from './transactionAmountMath';
+import { TransactionFeeDateStep } from './TransactionFeeDateStep';
+import { TransactionOperationStep } from './TransactionOperationStep';
+import { TransactionReviewStep } from './TransactionReviewStep';
+import { TransactionTradeStep } from './TransactionTradeStep';
 
 interface Props {
   open: boolean;
   onClose: () => void;
-}
-
-interface FormState {
-  // Crypto IDs (populated from the exchange list, or entered manually for "Other")
-  coingeckoId: string;
-  coinmarketcapId: string;
-  cryptoSelection: string;
-  // Stablecoin IDs (populated from the stablecoin list, or entered manually for "Other")
-  stablecoinCoingeckoId: string;
-  stablecoinCoinmarketcapId: string;
-  stablecoinSelection: string;
-  // Trade
-  quantity: string;
-  totalAmount: string;
-  unitPrice: string;
-  feeAssetSelection: string;
-  feeCoingeckoId: string;
-  feeCoinmarketcapId: string;
-  feeAmount: string;
-  // Meta
-  transactionType: string;
-  exchange: string;
-  date: string;
 }
 
 const EMPTY: FormState = {
@@ -47,139 +33,97 @@ const EMPTY: FormState = {
   feeCoingeckoId: '',
   feeCoinmarketcapId: '',
   feeAmount: '',
+  feeDeductedFromReceivedAmount: false,
   transactionType: '',
   exchange: '',
   date: '',
 };
 
-const STABLECOIN_OPTIONS = [
-  { value: 'usdt', symbol: 'USDT', label: 'USDT — Tether', coingeckoId: 'tether', coinmarketcapId: '825' },
-  { value: 'usdc', symbol: 'USDC', label: 'USDC — USD Coin', coingeckoId: 'usd-coin', coinmarketcapId: '3408' },
-  { value: 'dai', symbol: 'DAI', label: 'DAI — Dai', coingeckoId: 'dai', coinmarketcapId: '4943' },
-  {
-    value: 'fdusd',
-    symbol: 'FDUSD',
-    label: 'FDUSD — First Digital USD',
-    coingeckoId: 'first-digital-usd',
-    coinmarketcapId: '26081',
-  },
-  { value: 'usde', symbol: 'USDe', label: 'USDe — Ethena USDe', coingeckoId: 'ethena-usde', coinmarketcapId: '29470' },
-] as const;
+const STEP_LABELS = ['Operation', 'Trade', 'Fee & Date', 'Review'] as const;
 
-interface CryptoOption {
-  name: string;
-  symbol: string;
-  coingeckoId: string;
-  coinmarketcapId: string;
+function isPositiveNumber(value: string) {
+  const number = Number(value);
+  return value.trim() !== '' && Number.isFinite(number) && number > 0;
 }
 
-interface FeeAssetOption {
-  value: string;
-  label: string;
-  coingeckoId: string;
-  coinmarketcapId: string;
+function toIsoDateTime(value: string) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
-
-function createFeeAssetOption(label: string, coingeckoId: string, coinmarketcapId: string): FeeAssetOption {
-  return {
-    value: `${coingeckoId}:${coinmarketcapId}`,
-    label,
-    coingeckoId,
-    coinmarketcapId,
-  };
-}
-
-function addUniqueFeeAssetOption(options: FeeAssetOption[], option: FeeAssetOption) {
-  if (!option.coingeckoId || !option.coinmarketcapId || options.some(({ value }) => value === option.value)) {
-    return;
-  }
-
-  options.push(option);
-}
-
-const MOCK_CRYPTOS: Record<string, CryptoOption> = {
-  bitcoin: { name: 'Bitcoin', symbol: 'BTC', coingeckoId: 'bitcoin', coinmarketcapId: '1' },
-  ethereum: { name: 'Ethereum', symbol: 'ETH', coingeckoId: 'ethereum', coinmarketcapId: '1027' },
-  solana: { name: 'Solana', symbol: 'SOL', coingeckoId: 'solana', coinmarketcapId: '5426' },
-  binancecoin: { name: 'BNB', symbol: 'BNB', coingeckoId: 'binancecoin', coinmarketcapId: '1839' },
-  ripple: { name: 'XRP', symbol: 'XRP', coingeckoId: 'ripple', coinmarketcapId: '52' },
-  cardano: { name: 'Cardano', symbol: 'ADA', coingeckoId: 'cardano', coinmarketcapId: '2010' },
-  dogecoin: { name: 'Dogecoin', symbol: 'DOGE', coingeckoId: 'dogecoin', coinmarketcapId: '74' },
-  chainlink: { name: 'Chainlink', symbol: 'LINK', coingeckoId: 'chainlink', coinmarketcapId: '1975' },
-};
-
-const MOCK_EXCHANGE_CRYPTOS: Record<string, readonly string[]> = {
-  Binance: ['bitcoin', 'ethereum', 'solana', 'binancecoin', 'ripple', 'dogecoin', 'chainlink'],
-  Coinbase: ['bitcoin', 'ethereum', 'solana', 'ripple', 'cardano', 'dogecoin', 'chainlink'],
-  Kraken: ['bitcoin', 'ethereum', 'solana', 'ripple', 'cardano', 'dogecoin', 'chainlink'],
-  OKX: ['bitcoin', 'ethereum', 'solana', 'binancecoin', 'ripple', 'cardano', 'dogecoin'],
-  Bybit: ['bitcoin', 'ethereum', 'solana', 'binancecoin', 'ripple', 'cardano', 'chainlink'],
-  KuCoin: ['bitcoin', 'ethereum', 'solana', 'binancecoin', 'ripple', 'dogecoin', 'chainlink'],
-  'Gate.io': ['bitcoin', 'ethereum', 'solana', 'binancecoin', 'ripple', 'cardano', 'dogecoin'],
-  Bitfinex: ['bitcoin', 'ethereum', 'solana', 'ripple', 'cardano', 'chainlink'],
-};
-
-function FieldLabel({
-  children,
-  htmlFor,
-  className = 'mb-1',
-}: {
-  children: React.ReactNode;
-  htmlFor?: string;
-  className?: string;
-}) {
-  return (
-    <label htmlFor={htmlFor} className={`text-muted-foreground block text-xs ${className}`}>
-      {children}
-    </label>
-  );
-}
-
-function GroupLabel({ children }: { children: React.ReactNode }) {
-  return <p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">{children}</p>;
-}
-
-type FieldErrors = Partial<Record<keyof FormState, string>>;
 
 function logPayloadPreview(form: FormState) {
   // eslint-disable-next-line no-console -- Requested temporary visibility into the future API payload.
   console.info('[AddTransactionDialog] Payload preview', {
     exchange: form.exchange,
-    transactionType: form.transactionType,
-    coingeckoId: form.coingeckoId,
-    coinmarketcapId: form.coinmarketcapId,
-    stablecoinCoingeckoId: form.stablecoinCoingeckoId,
-    stablecoinCoinmarketcapId: form.stablecoinCoinmarketcapId,
-    quantity: form.quantity,
-    totalAmount: form.totalAmount,
+    side: form.transactionType.toUpperCase(),
+    occurredAt: toIsoDateTime(form.date),
+    baseAsset: {
+      coingeckoId: form.coingeckoId,
+      coinmarketcapId: form.coinmarketcapId,
+    },
+    quoteAsset: {
+      coingeckoId: form.stablecoinCoingeckoId,
+      coinmarketcapId: form.stablecoinCoinmarketcapId,
+    },
+    baseQuantity: form.quantity,
+    quoteAmount: form.totalAmount,
     unitPrice: form.unitPrice,
-    feeCoingeckoId: form.feeCoingeckoId,
-    feeCoinmarketcapId: form.feeCoinmarketcapId,
-    feeAmount: form.feeAmount,
-    date: form.date,
+    fee: form.feeAssetSelection
+      ? {
+          amount: form.feeAmount,
+          asset: {
+            coingeckoId: form.feeCoingeckoId,
+            coinmarketcapId: form.feeCoinmarketcapId,
+          },
+          deductedFromReceivedAmount: form.feeDeductedFromReceivedAmount,
+        }
+      : null,
   });
 }
 
 export function AddTransactionDialog({ open, onClose }: Props) {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [bannerError, setBannerError] = useState<string | null>(null);
+  const [step, setStep] = useState<DialogStep>(1);
 
   const isBuy = form.transactionType === 'buy';
-  const showTransactionFields = Boolean(
-    form.exchange && (form.transactionType === 'buy' || form.transactionType === 'sell'),
-  );
-  const cryptoSectionTitle = isBuy ? 'Crypto Bought' : 'Crypto Sold';
-  const stablecoinSectionTitle = isBuy ? 'Stablecoin Paid' : 'Stablecoin Received';
-  const quantityInfo = isBuy ? 'Crypto quantity received' : 'Crypto quantity sold';
-  const totalAmountInfo = isBuy ? 'Stablecoin amount paid' : 'Stablecoin amount obtained';
-  const exchangeCryptos = (MOCK_EXCHANGE_CRYPTOS[form.exchange] ?? []).map((id) => MOCK_CRYPTOS[id]);
   const isManualCrypto = isBuy && form.cryptoSelection === 'other';
+  const exchangeCryptos = getMockExchangeCryptos(form.exchange);
   const selectedStablecoin = STABLECOIN_OPTIONS.find(({ value }) => value === form.stablecoinSelection);
   const selectedCrypto = exchangeCryptos.find(({ coingeckoId }) => coingeckoId === form.cryptoSelection);
+  const receivedAssetIds = isBuy
+    ? { coingeckoId: form.coingeckoId, coinmarketcapId: form.coinmarketcapId }
+    : {
+        coingeckoId: form.stablecoinCoingeckoId,
+        coinmarketcapId: form.stablecoinCoinmarketcapId,
+      };
+  const canDeductFeeFromReceivedAmount = Boolean(
+    form.feeAssetSelection &&
+    form.feeCoingeckoId === receivedAssetIds.coingeckoId &&
+    form.feeCoinmarketcapId === receivedAssetIds.coinmarketcapId,
+  );
   const unitPriceUnit = selectedStablecoin
     ? `${selectedStablecoin.symbol} / ${selectedCrypto?.symbol ?? 'crypto'}`
     : null;
+  const cryptoUnit = selectedCrypto?.symbol ?? (isManualCrypto ? form.coingeckoId : 'crypto');
+  const stablecoinUnit = selectedStablecoin?.symbol ?? (form.stablecoinCoingeckoId || 'stablecoin');
+  const cryptoDescription = selectedCrypto
+    ? `${selectedCrypto.name} (${selectedCrypto.symbol})`
+    : isManualCrypto
+      ? `Manual IDs — CoinGecko: ${form.coingeckoId}; CoinMarketCap: ${form.coinmarketcapId}`
+      : '—';
+  const stablecoinDescription = selectedStablecoin
+    ? selectedStablecoin.label
+    : form.stablecoinSelection === 'other'
+      ? `Manual IDs — CoinGecko: ${form.stablecoinCoingeckoId}; CoinMarketCap: ${form.stablecoinCoinmarketcapId}`
+      : '—';
+  const grossReceivedAmount = isBuy ? form.quantity : form.totalAmount;
+  const estimatedAmountReceived = form.feeDeductedFromReceivedAmount
+    ? subtractDecimalStrings(grossReceivedAmount, form.feeAmount)
+    : grossReceivedAmount || null;
+  const receivedAssetUnit = isBuy ? cryptoUnit : stablecoinUnit;
+
   const feeAssetOptions: FeeAssetOption[] = [];
 
   if (isManualCrypto) {
@@ -226,6 +170,7 @@ export function AddTransactionDialog({ open, onClose }: Props) {
       createFeeAssetOption(`${crypto.name} (${crypto.symbol})`, crypto.coingeckoId, crypto.coinmarketcapId),
     );
   });
+  const selectedFeeAsset = feeAssetOptions.find(({ value }) => value === form.feeAssetSelection);
 
   const clearError = (key: keyof FormState) => {
     setFieldErrors((previous) => {
@@ -233,7 +178,6 @@ export function AddTransactionDialog({ open, onClose }: Props) {
       delete next[key];
       return next;
     });
-    setBannerError(null);
   };
 
   const handleInputChange = (key: keyof FormState) => (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -247,7 +191,13 @@ export function AddTransactionDialog({ open, onClose }: Props) {
       ...form,
       [key]: value,
       ...(isTransactionAssetId
-        ? { feeAssetSelection: '', feeCoingeckoId: '', feeCoinmarketcapId: '', feeAmount: '' }
+        ? {
+            feeAssetSelection: '',
+            feeCoingeckoId: '',
+            feeCoinmarketcapId: '',
+            feeAmount: '',
+            feeDeductedFromReceivedAmount: false,
+          }
         : {}),
     };
     setForm(nextForm);
@@ -266,11 +216,11 @@ export function AddTransactionDialog({ open, onClose }: Props) {
       feeCoingeckoId: '',
       feeCoinmarketcapId: '',
       feeAmount: '',
+      feeDeductedFromReceivedAmount: false,
     };
     setForm(nextForm);
     logPayloadPreview(nextForm);
     setFieldErrors({});
-    setBannerError(null);
   };
 
   const handleTransactionTypeChange = (transactionType: string) => {
@@ -284,11 +234,11 @@ export function AddTransactionDialog({ open, onClose }: Props) {
       feeCoingeckoId: '',
       feeCoinmarketcapId: '',
       feeAmount: '',
+      feeDeductedFromReceivedAmount: false,
     };
     setForm(nextForm);
     logPayloadPreview(nextForm);
     setFieldErrors({});
-    setBannerError(null);
   };
 
   const handleStablecoinChange = (stablecoinSelection: string) => {
@@ -302,6 +252,7 @@ export function AddTransactionDialog({ open, onClose }: Props) {
       feeCoingeckoId: '',
       feeCoinmarketcapId: '',
       feeAmount: '',
+      feeDeductedFromReceivedAmount: false,
     };
     setForm(nextForm);
     logPayloadPreview(nextForm);
@@ -312,7 +263,6 @@ export function AddTransactionDialog({ open, onClose }: Props) {
       delete next.stablecoinCoinmarketcapId;
       return next;
     });
-    setBannerError(null);
   };
 
   const handleFeeAssetChange = (feeAssetSelection: string) => {
@@ -323,10 +273,17 @@ export function AddTransactionDialog({ open, onClose }: Props) {
       feeCoingeckoId: feeAsset?.coingeckoId ?? '',
       feeCoinmarketcapId: feeAsset?.coinmarketcapId ?? '',
       feeAmount: '',
+      feeDeductedFromReceivedAmount: false,
     };
     setForm(nextForm);
     logPayloadPreview(nextForm);
     clearError('feeAssetSelection');
+  };
+
+  const handleFeeDeductedFromReceivedAmountChange = (deducted: boolean) => {
+    const nextForm = { ...form, feeDeductedFromReceivedAmount: deducted };
+    setForm(nextForm);
+    logPayloadPreview(nextForm);
   };
 
   const handleCryptoChange = (cryptoSelection: string) => {
@@ -340,6 +297,7 @@ export function AddTransactionDialog({ open, onClose }: Props) {
       feeCoingeckoId: '',
       feeCoinmarketcapId: '',
       feeAmount: '',
+      feeDeductedFromReceivedAmount: false,
     };
     setForm(nextForm);
     logPayloadPreview(nextForm);
@@ -350,17 +308,82 @@ export function AddTransactionDialog({ open, onClose }: Props) {
       delete next.coinmarketcapId;
       return next;
     });
-    setBannerError(null);
   };
 
   const handleClose = () => {
     setForm(EMPTY);
     setFieldErrors({});
-    setBannerError(null);
+    setStep(1);
     onClose();
   };
 
+  const validateStep = (stepToValidate: DialogStep) => {
+    const errors: FieldErrors = {};
+
+    if (stepToValidate === 1) {
+      if (!form.exchange) errors.exchange = 'Select an exchange.';
+      if (!form.transactionType) errors.transactionType = 'Select a transaction type.';
+    }
+
+    if (stepToValidate === 2) {
+      if (!form.cryptoSelection) {
+        errors.cryptoSelection = 'Select a crypto.';
+      } else {
+        if (!form.coingeckoId) errors.coingeckoId = 'CoinGecko ID is required.';
+        if (!form.coinmarketcapId) errors.coinmarketcapId = 'CoinMarketCap ID is required.';
+      }
+
+      if (!form.stablecoinSelection) {
+        errors.stablecoinSelection = 'Select a stablecoin.';
+      } else if (form.stablecoinSelection === 'other') {
+        if (!form.stablecoinCoingeckoId) errors.stablecoinCoingeckoId = 'CoinGecko ID is required.';
+        if (!form.stablecoinCoinmarketcapId) errors.stablecoinCoinmarketcapId = 'CoinMarketCap ID is required.';
+      }
+
+      if (!isPositiveNumber(form.quantity)) errors.quantity = 'Enter a quantity greater than 0.';
+      if (!isPositiveNumber(form.totalAmount)) errors.totalAmount = 'Enter a total amount greater than 0.';
+      if (!isPositiveNumber(form.unitPrice)) errors.unitPrice = 'Enter a unit price greater than 0.';
+    }
+
+    if (stepToValidate === 3) {
+      const hasFeeAsset = Boolean(form.feeAssetSelection);
+      const hasFeeAmount = form.feeAmount.trim() !== '';
+      if (!hasFeeAsset && hasFeeAmount) errors.feeAssetSelection = 'Select a fee currency.';
+      if (hasFeeAsset && !isPositiveNumber(form.feeAmount)) errors.feeAmount = 'Enter a fee amount greater than 0.';
+      if (
+        form.feeDeductedFromReceivedAmount &&
+        isPositiveNumber(form.feeAmount) &&
+        subtractDecimalStrings(grossReceivedAmount, form.feeAmount) === null
+      ) {
+        errors.feeAmount = 'The fee cannot exceed the gross amount received.';
+      }
+      const transactionDate = new Date(form.date);
+      if (!form.date || Number.isNaN(transactionDate.getTime())) {
+        errors.date = 'Select a date and time.';
+      } else if (transactionDate.getTime() > Date.now()) {
+        errors.date = 'Date and time cannot be in the future.';
+      }
+    }
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleContinue = () => {
+    if (!validateStep(step)) return;
+    setStep((current) => (current + 1) as DialogStep);
+  };
+
+  const handleBack = () => {
+    setFieldErrors({});
+    setStep((current) => (current - 1) as DialogStep);
+  };
+
   const handleSubmit = () => {
+    if (!validateStep(3)) {
+      setStep(3);
+      return;
+    }
     // TODO: replace this mock submit with a real API call.
     logPayloadPreview(form);
     handleClose();
@@ -369,358 +392,114 @@ export function AddTransactionDialog({ open, onClose }: Props) {
   return (
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && handleClose()}>
       <DialogContent className="flex max-h-[90dvh] max-w-lg flex-col overflow-hidden">
-        <DialogHeader className="shrink-0">
+        <DialogHeader className="shrink-0 space-y-5">
           <DialogTitle>Add Transaction</DialogTitle>
+          <div
+            role="progressbar"
+            aria-label="Transaction progress"
+            aria-valuemin={1}
+            aria-valuemax={4}
+            aria-valuenow={step}
+            aria-valuetext={`Step ${step} of 4: ${STEP_LABELS[step - 1]}`}
+            className="flex gap-3"
+          >
+            {STEP_LABELS.map((label, index) => (
+              <div key={label} className="min-w-0 flex-1">
+                <div
+                  aria-hidden="true"
+                  className={`mb-1 h-1 rounded-full ${step >= index + 1 ? 'bg-blue-600' : 'bg-muted'}`}
+                />
+                <p className={`truncate text-xs ${step === index + 1 ? 'text-foreground' : 'text-muted-foreground'}`}>
+                  {index + 1}. {label}
+                </p>
+              </div>
+            ))}
+          </div>
         </DialogHeader>
 
-        {bannerError && (
-          <div className="mx-6 mt-4 flex shrink-0 items-start gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{bannerError}</span>
-          </div>
-        )}
-
-        <div className="dialog-scrollbar min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-6 py-4">
-          <div className="space-y-3">
-            <GroupLabel>Exchange</GroupLabel>
-            <Select value={form.exchange} onValueChange={handleExchangeChange}>
-              <SelectTrigger aria-label="Exchange" className="bg-background border-border w-full">
-                <SelectValue placeholder="Select exchange" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Binance">Binance</SelectItem>
-                <SelectItem value="Coinbase">Coinbase</SelectItem>
-                <SelectItem value="Kraken">Kraken</SelectItem>
-                <SelectItem value="OKX">OKX</SelectItem>
-                <SelectItem value="Bybit">Bybit</SelectItem>
-                <SelectItem value="KuCoin">KuCoin</SelectItem>
-                <SelectItem value="Gate.io">Gate.io</SelectItem>
-                <SelectItem value="Bitfinex">Bitfinex</SelectItem>
-              </SelectContent>
-            </Select>
-            {fieldErrors.exchange && <p className="mt-1 text-xs text-red-400">{fieldErrors.exchange}</p>}
-          </div>
-
-          {form.exchange && (
-            <div className="space-y-3">
-              <GroupLabel>Transaction Type</GroupLabel>
-              <Select value={form.transactionType} onValueChange={handleTransactionTypeChange}>
-                <SelectTrigger aria-label="Transaction type" className="bg-background border-border w-full">
-                  <SelectValue placeholder="Buy / Sell" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="buy">Buy</SelectItem>
-                  <SelectItem value="sell">Sell</SelectItem>
-                </SelectContent>
-              </Select>
-              {fieldErrors.transactionType && (
-                <p className="mt-1 text-xs text-red-400">{fieldErrors.transactionType}</p>
-              )}
-            </div>
+        <div className="dialog-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4">
+          {step === 1 && (
+            <TransactionOperationStep
+              exchange={form.exchange}
+              transactionType={form.transactionType}
+              fieldErrors={fieldErrors}
+              onExchangeChange={handleExchangeChange}
+              onTransactionTypeChange={handleTransactionTypeChange}
+            />
           )}
-
-          {form.transactionType && (
-            <div role="separator" aria-label="Transaction details" className="border-border border-t" />
+          {step === 2 && (
+            <TransactionTradeStep
+              form={form}
+              fieldErrors={fieldErrors}
+              isBuy={isBuy}
+              isManualCrypto={isManualCrypto}
+              cryptoSectionTitle={isBuy ? 'Crypto Bought' : 'Crypto Sold'}
+              stablecoinSectionTitle={isBuy ? 'Stablecoin Paid' : 'Stablecoin Received'}
+              quantityInfo="Crypto quantity executed before fees"
+              totalAmountInfo={isBuy ? 'Stablecoin amount paid before fees' : 'Stablecoin amount received before fees'}
+              unitPriceUnit={unitPriceUnit}
+              exchangeCryptos={exchangeCryptos}
+              onInputChange={handleInputChange}
+              onCryptoChange={handleCryptoChange}
+              onStablecoinChange={handleStablecoinChange}
+            />
           )}
-
-          {showTransactionFields && (
-            <>
-              <div className="space-y-3">
-                <GroupLabel>{cryptoSectionTitle}</GroupLabel>
-                <>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="col-span-2">
-                      <FieldLabel htmlFor="crypto-selection">Crypto on {form.exchange}</FieldLabel>
-                      <Select value={form.cryptoSelection} onValueChange={handleCryptoChange}>
-                        <SelectTrigger
-                          id="crypto-selection"
-                          aria-label="Crypto on exchange"
-                          aria-invalid={!!fieldErrors.cryptoSelection}
-                          className={`bg-background border-border w-full ${
-                            fieldErrors.cryptoSelection ? 'border-red-500 focus-visible:ring-red-500' : ''
-                          }`}
-                        >
-                          <SelectValue placeholder="Select a crypto" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {exchangeCryptos.map((crypto) => (
-                            <SelectItem key={crypto.coingeckoId} value={crypto.coingeckoId}>
-                              {crypto.name} ({crypto.symbol})
-                            </SelectItem>
-                          ))}
-                          {isBuy && <SelectItem value="other">Other — enter IDs manually</SelectItem>}
-                        </SelectContent>
-                      </Select>
-                      {fieldErrors.cryptoSelection && (
-                        <p className="mt-1 text-xs text-red-400">{fieldErrors.cryptoSelection}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  {isManualCrypto && (
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <FieldLabel htmlFor="crypto-coingecko-id">CoinGecko ID</FieldLabel>
-                        <Input
-                          id="crypto-coingecko-id"
-                          placeholder="e.g. bitcoin"
-                          value={form.coingeckoId}
-                          onChange={handleInputChange('coingeckoId')}
-                          aria-invalid={!!fieldErrors.coingeckoId}
-                          className={`bg-background border-border ${
-                            fieldErrors.coingeckoId ? 'border-red-500 focus-visible:ring-red-500' : ''
-                          }`}
-                        />
-                        {fieldErrors.coingeckoId && (
-                          <p className="mt-1 text-xs text-red-400">{fieldErrors.coingeckoId}</p>
-                        )}
-                      </div>
-                      <div>
-                        <FieldLabel htmlFor="crypto-coinmarketcap-id">CoinMarketCap ID</FieldLabel>
-                        <Input
-                          id="crypto-coinmarketcap-id"
-                          placeholder="e.g. 1"
-                          value={form.coinmarketcapId}
-                          onChange={handleInputChange('coinmarketcapId')}
-                          aria-invalid={!!fieldErrors.coinmarketcapId}
-                          className={`bg-background border-border ${
-                            fieldErrors.coinmarketcapId ? 'border-red-500 focus-visible:ring-red-500' : ''
-                          }`}
-                        />
-                        {fieldErrors.coinmarketcapId && (
-                          <p className="mt-1 text-xs text-red-400">{fieldErrors.coinmarketcapId}</p>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </>
-
-                <div>
-                  <div className="mb-1 flex items-center gap-1">
-                    <FieldLabel htmlFor="crypto-quantity" className="mb-0">
-                      Quantity
-                    </FieldLabel>
-                    <span
-                      className="text-muted-foreground inline-flex"
-                      aria-label={quantityInfo}
-                      role="img"
-                      title={quantityInfo}
-                    >
-                      <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                  </div>
-                  <Input
-                    id="crypto-quantity"
-                    placeholder="0.00"
-                    type="number"
-                    min="0"
-                    value={form.quantity}
-                    onChange={handleInputChange('quantity')}
-                    aria-invalid={!!fieldErrors.quantity}
-                    className={`bg-background border-border ${
-                      fieldErrors.quantity ? 'border-red-500 focus-visible:ring-red-500' : ''
-                    }`}
-                  />
-                  {fieldErrors.quantity && <p className="mt-1 text-xs text-red-400">{fieldErrors.quantity}</p>}
-                </div>
-
-                <div>
-                  <FieldLabel htmlFor="unit-price">
-                    Unit Price
-                    {unitPriceUnit && <span className="ml-1 font-normal">({unitPriceUnit})</span>}
-                  </FieldLabel>
-                  <Input
-                    id="unit-price"
-                    type="number"
-                    min="0"
-                    step="any"
-                    value={form.unitPrice}
-                    onChange={handleInputChange('unitPrice')}
-                    placeholder="e.g. 1639.00"
-                    aria-describedby="unit-price-hint"
-                    className="bg-background border-border"
-                  />
-                  <p id="unit-price-hint" className="text-muted-foreground mt-1 text-xs">
-                    Enter the price per crypto unit shown by the exchange.
-                  </p>
-                </div>
-              </div>
-
-              <div className="border-border border-t" />
-
-              <div className="space-y-3">
-                <GroupLabel>{stablecoinSectionTitle}</GroupLabel>
-                <div>
-                  <FieldLabel htmlFor="stablecoin-selection">Stablecoin</FieldLabel>
-                  <Select value={form.stablecoinSelection} onValueChange={handleStablecoinChange}>
-                    <SelectTrigger
-                      id="stablecoin-selection"
-                      aria-label={stablecoinSectionTitle}
-                      aria-invalid={!!fieldErrors.stablecoinSelection}
-                      className={`bg-background border-border w-full ${
-                        fieldErrors.stablecoinSelection ? 'border-red-500 focus-visible:ring-red-500' : ''
-                      }`}
-                    >
-                      <SelectValue placeholder="Select a stablecoin" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {STABLECOIN_OPTIONS.map((stablecoin) => (
-                        <SelectItem key={stablecoin.value} value={stablecoin.value}>
-                          {stablecoin.label}
-                        </SelectItem>
-                      ))}
-                      <SelectItem value="other">Other — enter IDs manually</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {fieldErrors.stablecoinSelection && (
-                    <p className="mt-1 text-xs text-red-400">{fieldErrors.stablecoinSelection}</p>
-                  )}
-                </div>
-
-                {form.stablecoinSelection === 'other' && (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <FieldLabel htmlFor="stablecoin-coingecko-id">CoinGecko ID</FieldLabel>
-                      <Input
-                        id="stablecoin-coingecko-id"
-                        placeholder="e.g. tether"
-                        value={form.stablecoinCoingeckoId}
-                        onChange={handleInputChange('stablecoinCoingeckoId')}
-                        aria-invalid={!!fieldErrors.stablecoinCoingeckoId}
-                        className={`bg-background border-border ${
-                          fieldErrors.stablecoinCoingeckoId ? 'border-red-500 focus-visible:ring-red-500' : ''
-                        }`}
-                      />
-                      {fieldErrors.stablecoinCoingeckoId && (
-                        <p className="mt-1 text-xs text-red-400">{fieldErrors.stablecoinCoingeckoId}</p>
-                      )}
-                    </div>
-                    <div>
-                      <FieldLabel htmlFor="stablecoin-coinmarketcap-id">CoinMarketCap ID</FieldLabel>
-                      <Input
-                        id="stablecoin-coinmarketcap-id"
-                        placeholder="e.g. 825"
-                        value={form.stablecoinCoinmarketcapId}
-                        onChange={handleInputChange('stablecoinCoinmarketcapId')}
-                        aria-invalid={!!fieldErrors.stablecoinCoinmarketcapId}
-                        className={`bg-background border-border ${
-                          fieldErrors.stablecoinCoinmarketcapId ? 'border-red-500 focus-visible:ring-red-500' : ''
-                        }`}
-                      />
-                      {fieldErrors.stablecoinCoinmarketcapId && (
-                        <p className="mt-1 text-xs text-red-400">{fieldErrors.stablecoinCoinmarketcapId}</p>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                <div>
-                  <div className="mb-1 flex items-center gap-1">
-                    <FieldLabel htmlFor="stablecoin-total-amount" className="mb-0">
-                      Total Amount
-                    </FieldLabel>
-                    <span
-                      className="text-muted-foreground inline-flex"
-                      aria-label={totalAmountInfo}
-                      role="img"
-                      title={totalAmountInfo}
-                    >
-                      <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                  </div>
-                  <Input
-                    id="stablecoin-total-amount"
-                    placeholder="0.00"
-                    type="number"
-                    min="0"
-                    value={form.totalAmount}
-                    onChange={handleInputChange('totalAmount')}
-                    aria-invalid={!!fieldErrors.totalAmount}
-                    className={`bg-background border-border ${
-                      fieldErrors.totalAmount ? 'border-red-500 focus-visible:ring-red-500' : ''
-                    }`}
-                  />
-                  {fieldErrors.totalAmount && <p className="mt-1 text-xs text-red-400">{fieldErrors.totalAmount}</p>}
-                </div>
-              </div>
-
-              <div className="border-border border-t" />
-
-              <div className="space-y-3">
-                <GroupLabel>Fee</GroupLabel>
-                <p className="text-muted-foreground text-xs">Leave the fee blank if there was no fee.</p>
-                <div>
-                  <FieldLabel htmlFor="fee-asset-selection">Fee Currency</FieldLabel>
-                  <Select value={form.feeAssetSelection} onValueChange={handleFeeAssetChange}>
-                    <SelectTrigger
-                      id="fee-asset-selection"
-                      aria-label="Fee currency"
-                      className="bg-background border-border w-full"
-                    >
-                      <SelectValue placeholder="Select a fee currency" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {feeAssetOptions.map((asset) => (
-                        <SelectItem key={asset.value} value={asset.value}>
-                          {asset.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-muted-foreground mt-1 text-xs">
-                    Includes exchange assets and assets selected for this transaction.
-                  </p>
-                </div>
-                <div>
-                  <FieldLabel htmlFor="fee-amount">Fee Amount</FieldLabel>
-                  <Input
-                    id="fee-amount"
-                    placeholder="0.00"
-                    type="number"
-                    min="0"
-                    step="any"
-                    value={form.feeAmount}
-                    onChange={handleInputChange('feeAmount')}
-                    disabled={!form.feeAssetSelection}
-                  />
-                </div>
-              </div>
-
-              <div className="border-border border-t" />
-
-              <div className="space-y-3">
-                <GroupLabel>Details</GroupLabel>
-                <div>
-                  <FieldLabel htmlFor="transaction-date">Date &amp; Time</FieldLabel>
-                  <Input
-                    id="transaction-date"
-                    type="datetime-local"
-                    value={form.date}
-                    onChange={handleInputChange('date')}
-                    aria-invalid={!!fieldErrors.date}
-                    className={`bg-background border-border ${
-                      fieldErrors.date ? 'border-red-500 focus-visible:ring-red-500' : ''
-                    }`}
-                  />
-                  {fieldErrors.date && <p className="mt-1 text-xs text-red-400">{fieldErrors.date}</p>}
-                </div>
-              </div>
-            </>
+          {step === 3 && (
+            <TransactionFeeDateStep
+              form={form}
+              fieldErrors={fieldErrors}
+              feeAssetOptions={feeAssetOptions}
+              feeDeductedFromReceivedAmount={form.feeDeductedFromReceivedAmount}
+              canDeductFeeFromReceivedAmount={canDeductFeeFromReceivedAmount}
+              onFeeAssetChange={handleFeeAssetChange}
+              onFeeDeductedFromReceivedAmountChange={handleFeeDeductedFromReceivedAmountChange}
+              onInputChange={handleInputChange}
+            />
           )}
+          {step === 4 && (
+            <TransactionReviewStep
+              form={form}
+              cryptoDescription={cryptoDescription}
+              stablecoinDescription={stablecoinDescription}
+              cryptoUnit={cryptoUnit}
+              stablecoinUnit={stablecoinUnit}
+              feeAssetDescription={selectedFeeAsset?.label ?? null}
+              receivedAssetUnit={receivedAssetUnit}
+              estimatedAmountReceived={estimatedAmountReceived}
+            />
+          )}
+        </div>
 
-          <DialogFooter className="gap-2 p-0">
-            <Button variant="ghost" className="text-muted-foreground hover:bg-accent" onClick={handleClose}>
+        <DialogFooter className="shrink-0 gap-2 px-6 pt-0 pb-6">
+          {step === 1 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className="text-muted-foreground hover:bg-accent"
+              onClick={handleClose}
+            >
               Cancel
             </Button>
+          ) : (
             <Button
-              className="bg-blue-600 text-white hover:bg-blue-700"
-              onClick={handleSubmit}
-              disabled={!showTransactionFields}
+              type="button"
+              variant="ghost"
+              className="text-muted-foreground hover:bg-accent"
+              onClick={handleBack}
             >
+              Back
+            </Button>
+          )}
+          {step < 4 ? (
+            <Button type="button" className="bg-blue-600 text-white hover:bg-blue-700" onClick={handleContinue}>
+              Continue
+            </Button>
+          ) : (
+            <Button type="button" className="bg-blue-600 text-white hover:bg-blue-700" onClick={handleSubmit}>
               Add Transaction
             </Button>
-          </DialogFooter>
-        </div>
+          )}
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
