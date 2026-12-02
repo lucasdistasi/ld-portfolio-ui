@@ -121,8 +121,8 @@ export function AddPlatformDialog({ open, onClose, onAdd }: Props) {
               <SelectContent>
                 <SelectItem value="CEX">CEX</SelectItem>
                 <SelectItem value="DEX">DEX</SelectItem>
-                <SelectItem value="HOT WALLET">HOT WALLET</SelectItem>
-                <SelectItem value="COLD WALLET">COLD WALLET</SelectItem>
+                <SelectItem value="HOT_WALLET">HOT WALLET</SelectItem>
+                <SelectItem value="COLD_WALLET">COLD WALLET</SelectItem>
               </SelectContent>
             </Select>
             {typeError && <p className="mt-1 text-xs text-red-400">{typeError}</p>}
