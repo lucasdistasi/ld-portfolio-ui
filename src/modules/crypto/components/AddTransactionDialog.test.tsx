@@ -278,4 +278,45 @@ describe('AddTransactionDialog', () => {
     );
     expect(onClose).toHaveBeenCalledOnce();
   });
+
+  it('shows all returned fee assets with images and lets the user clear an optional fee', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    renderWithQueryClient(<AddTransactionDialog open onClose={onClose} />);
+
+    const dialog = await startTradeStep(user, 'Buy');
+    await selectOptionWithKeyboard(user, 'Crypto on exchange', 'Ethereum (ETH)');
+    await selectOptionWithKeyboard(user, 'Stablecoin Paid', 'USDT — Tether');
+    await fillTradeAmounts(user, dialog, { quantity: '0.5', totalAmount: '100', unitPrice: '200' });
+    await user.click(within(dialog).getByRole('button', { name: 'Continue' }));
+
+    const feeSelect = within(dialog).getByRole('combobox', { name: 'Fee currency' });
+    feeSelect.focus();
+    await user.keyboard('{ArrowDown}');
+
+    const bitcoinOption = await screen.findByRole('option', { name: 'Bitcoin (BTC)' });
+    const bitcoinImageUrl = 'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400';
+    expect(bitcoinOption.querySelector('img')).toHaveAttribute('src', bitcoinImageUrl);
+    expect(screen.getByRole('option', { name: 'USDC — USD Coin' }).querySelector('img')).toHaveAttribute(
+      'src',
+      'https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602',
+    );
+
+    await user.keyboard('Bitcoin (BTC){Enter}');
+    expect(feeSelect.querySelector('img')).toHaveAttribute('src', bitcoinImageUrl);
+    await user.type(within(dialog).getByRole('spinbutton', { name: 'Fee Amount' }), '0.01');
+    await selectOptionWithKeyboard(user, 'Fee currency', 'No fee');
+
+    expect(feeSelect).toHaveTextContent('No fee (optional)');
+    expect(feeSelect.querySelector('img')).toBeNull();
+    expect(within(dialog).getByRole('spinbutton', { name: 'Fee Amount' })).toBeDisabled();
+    expect(within(dialog).getByRole('spinbutton', { name: 'Fee Amount' })).toHaveValue(null);
+
+    setTransactionDate(dialog);
+    await user.click(within(dialog).getByRole('button', { name: 'Continue' }));
+    expect(within(dialog).getByText('~0.5 ETH')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Add Transaction' }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
 });

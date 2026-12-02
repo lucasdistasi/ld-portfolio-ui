@@ -180,6 +180,7 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
         `${selectedCrypto.name} (${selectedCrypto.symbol})`,
         selectedCrypto.coingeckoId,
         selectedCrypto.coinmarketcapId,
+        selectedCrypto.imageUrl,
       ),
     );
   }
@@ -191,6 +192,7 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
         selectedStablecoin.label,
         selectedStablecoin.coingeckoId,
         selectedStablecoin.coinmarketcapId,
+        selectedStablecoin.imageUrl,
       ),
     );
   } else if (form.stablecoinSelection === 'other' && form.stablecoinCoingeckoId && form.stablecoinCoinmarketcapId) {
@@ -207,7 +209,18 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
   exchangeCryptos.forEach((crypto) => {
     addUniqueFeeAssetOption(
       feeAssetOptions,
-      createFeeAssetOption(`${crypto.name} (${crypto.symbol})`, crypto.coingeckoId, crypto.coinmarketcapId),
+      createFeeAssetOption(
+        `${crypto.name} (${crypto.symbol})`,
+        crypto.coingeckoId,
+        crypto.coinmarketcapId,
+        crypto.imageUrl,
+      ),
+    );
+  });
+  stablecoinOptions.forEach((stablecoin) => {
+    addUniqueFeeAssetOption(
+      feeAssetOptions,
+      createFeeAssetOption(stablecoin.label, stablecoin.coingeckoId, stablecoin.coinmarketcapId, stablecoin.imageUrl),
     );
   });
   const selectedFeeAsset = feeAssetOptions.find(({ value }) => value === form.feeAssetSelection);
@@ -311,6 +324,22 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
   };
 
   const handleFeeAssetChange = (feeAssetSelection: string) => {
+    if (feeAssetSelection === 'no-fee') {
+      const nextForm = {
+        ...form,
+        feeAssetSelection: '',
+        feeCoingeckoId: '',
+        feeCoinmarketcapId: '',
+        feeAmount: '',
+        feeDeductedFromReceivedAmount: false,
+      };
+      setForm(nextForm);
+      logPayloadPreview(nextForm);
+      clearError('feeAssetSelection');
+      clearError('feeAmount');
+      return;
+    }
+
     const feeAsset = feeAssetOptions.find((option) => option.value === feeAssetSelection);
     const nextForm = {
       ...form,

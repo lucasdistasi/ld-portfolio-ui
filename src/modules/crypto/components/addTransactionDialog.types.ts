@@ -47,6 +47,7 @@ export interface FeeAssetOption {
   label: string;
   coingeckoId: string;
   coinmarketcapId: string;
+  imageUrl: string;
 }
 
 export type DialogStep = 1 | 2 | 3 | 4;

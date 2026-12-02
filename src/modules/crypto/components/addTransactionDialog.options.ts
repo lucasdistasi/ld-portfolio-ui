@@ -43,12 +43,18 @@ export const STABLECOIN_OPTIONS: readonly StablecoinOption[] = [
   },
 ];
 
-export function createFeeAssetOption(label: string, coingeckoId: string, coinmarketcapId: string): FeeAssetOption {
+export function createFeeAssetOption(
+  label: string,
+  coingeckoId: string,
+  coinmarketcapId: string,
+  imageUrl?: string,
+): FeeAssetOption {
   return {
     value: `${coingeckoId}:${coinmarketcapId}`,
     label,
     coingeckoId,
     coinmarketcapId,
+    imageUrl: imageUrl ?? '/crypto-placeholder.svg',
   };
 }
 

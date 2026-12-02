@@ -6,6 +6,24 @@ import { FieldLabel, GroupLabel } from './TransactionFormLabels';
 
 type InputChangeHandler = (key: keyof FormState) => (event: React.ChangeEvent<HTMLInputElement>) => void;
 
+function FeeAssetLabel({ asset }: { asset: FeeAssetOption }) {
+  return (
+    <span className="flex items-center gap-2">
+      <img
+        src={asset.imageUrl}
+        alt=""
+        aria-hidden="true"
+        className="size-5 shrink-0 rounded-full object-contain"
+        onError={(event) => {
+          event.currentTarget.onerror = null;
+          event.currentTarget.src = '/crypto-placeholder.svg';
+        }}
+      />
+      <span>{asset.label}</span>
+    </span>
+  );
+}
+
 function getCurrentLocalDateTime() {
   const now = new Date();
   const localDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
@@ -33,6 +51,8 @@ export function TransactionFeeDateStep({
   onFeeDeductedFromReceivedAmountChange,
   onInputChange,
 }: Props) {
+  const selectedFeeAsset = feeAssetOptions.find(({ value }) => value === form.feeAssetSelection);
+
   return (
     <div className="space-y-6">
       <div className="space-y-3">
@@ -49,12 +69,15 @@ export function TransactionFeeDateStep({
                 fieldErrors.feeAssetSelection ? 'border-red-500 focus-visible:ring-red-500' : ''
               }`}
             >
-              <SelectValue placeholder="Select a fee currency" />
+              <SelectValue placeholder="No fee (optional)">
+                {selectedFeeAsset ? <FeeAssetLabel asset={selectedFeeAsset} /> : undefined}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="no-fee">No fee</SelectItem>
               {feeAssetOptions.map((asset) => (
                 <SelectItem key={asset.value} value={asset.value}>
-                  {asset.label}
+                  <FeeAssetLabel asset={asset} />
                 </SelectItem>
               ))}
             </SelectContent>
