@@ -41,7 +41,12 @@ describe('CryptosPage', () => {
     expect(within(bitcoinRow!).getByText('+12.45%')).toBeInTheDocument();
     expect(within(bitcoinRow!).getByText('$1,050.00')).toBeInTheDocument();
     expect(within(bitcoinRow!).getByText('+7.22%')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Add Stablecoin' })).toBeInTheDocument();
+    const addStablecoinButton = screen.getByRole('button', { name: 'Add Stablecoin' });
+    expect(addStablecoinButton).toBeInTheDocument();
+    expect(addStablecoinButton.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661',
+    );
     expect(screen.getByRole('button', { name: 'Add Crypto Transaction' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
     expect(screen.queryByRole('columnheader', { name: 'Market Cap' })).not.toBeInTheDocument();
