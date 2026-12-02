@@ -12,6 +12,7 @@ import type { PortfolioCardProps } from '@/modules/portfolio/types/PortfolioCard
 import type { TotalBalancesResponse } from '@/modules/portfolio/types/responses/totalBalancesSummaryResponse.ts';
 import { StockTicker } from '@/modules/portfolio/components/StockTicker.tsx';
 import { useGetAssetChanges } from '@/modules/portfolio/hooks/useGetAssetChanges.ts';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 const toCardProps = (asset: TotalBalancesResponse['data']['all'] | undefined, title: string): PortfolioCardProps => ({
   title,
@@ -21,6 +22,8 @@ const toCardProps = (asset: TotalBalancesResponse['data']['all'] | undefined, ti
 });
 
 const PortfolioHomePage = () => {
+  useDocumentTitle('Portfolio');
+
   const { data: fgData, isLoading: isLoadingFGData, error: fearGreedError } = useGetFearAndGreedIndexes();
   const {
     data: totalBalancesData,

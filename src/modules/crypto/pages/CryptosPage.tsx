@@ -9,6 +9,7 @@ import { Input } from '@/shared/shadcn/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import type { CryptoResponse } from '@/modules/crypto/types/CryptoResponse.ts';
 import { Eye } from 'lucide-react';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 const ALL_CRYPTOS: CryptoResponse[] = [
   {
@@ -250,6 +251,8 @@ const formatCurrency = (value: number) =>
   `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const CryptosPage = () => {
+  useDocumentTitle('Cryptos');
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const [stablecoinDialogOpen, setStablecoinDialogOpen] = useState(false);
 

@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/shared/shadcn/components/ui/checkbox';
 import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
 import { AddTransactionDialog } from '@/modules/crypto/components/AddTransactionDialog';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Pencil, ArrowLeftRight, CircleHelp } from 'lucide-react';
 import { cryptoPlatforms } from '@/modules/mocks/data/crypto.ts';
 
@@ -90,6 +91,7 @@ export const PlatformDetailsPage = () => {
   const [sendFullQuantity, setSendFullQuantity] = useState(false);
 
   const platformName = cryptoPlatforms.find((platform) => platform.id === id)?.name ?? 'Unknown platform';
+  useDocumentTitle(`Cryptos | ${platformName}`);
   const destinationPlatforms = cryptoPlatforms.filter((platform) => platform.id !== id);
 
   const distributionData: DistributionEntry[] = MOCK_CRYPTOS.map((crypto) => ({
