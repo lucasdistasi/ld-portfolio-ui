@@ -85,6 +85,7 @@ export const PlatformDetailsPage = () => {
   const [transferringCrypto, setTransferringCrypto] = useState<CryptoRow | null>(null);
   const [transferQuantity, setTransferQuantity] = useState('');
   const [networkFee, setNetworkFee] = useState('');
+  const [networkFeeCryptoTicker, setNetworkFeeCryptoTicker] = useState('');
   const [destinationPlatformId, setDestinationPlatformId] = useState('');
   const [sendFullQuantity, setSendFullQuantity] = useState(false);
 
@@ -116,6 +117,7 @@ export const PlatformDetailsPage = () => {
     setTransferringCrypto(null);
     setTransferQuantity('');
     setNetworkFee('');
+    setNetworkFeeCryptoTicker('');
     setDestinationPlatformId('');
     setSendFullQuantity(false);
   };
@@ -124,6 +126,7 @@ export const PlatformDetailsPage = () => {
     setTransferringCrypto(crypto);
     setTransferQuantity('');
     setNetworkFee('');
+    setNetworkFeeCryptoTicker(crypto.ticker);
     setDestinationPlatformId('');
     setSendFullQuantity(false);
   };
@@ -353,19 +356,36 @@ export const PlatformDetailsPage = () => {
                 )}
               </div>
               <div className="flex flex-col gap-1">
-                <label htmlFor="transfer-network-fee" className="text-muted-foreground text-xs">
-                  Network fee ({transferringCrypto.ticker})
-                </label>
-                <Input
-                  id="transfer-network-fee"
-                  type="number"
-                  min="0"
-                  step="any"
-                  value={networkFee}
-                  onChange={(event) => setNetworkFee(event.target.value)}
-                  required
-                  className="bg-background border-border"
-                />
+                <p className="text-muted-foreground text-xs">Network fee</p>
+                <div className="flex gap-2">
+                  <Input
+                    id="transfer-network-fee"
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={networkFee}
+                    onChange={(event) => setNetworkFee(event.target.value)}
+                    required
+                    aria-label="Network fee amount"
+                    className="bg-background border-border min-w-0 flex-1"
+                  />
+                  <Select value={networkFeeCryptoTicker} onValueChange={setNetworkFeeCryptoTicker}>
+                    <SelectTrigger
+                      id="transfer-network-fee-crypto"
+                      aria-label="Network fee crypto"
+                      className="bg-background border-border w-auto min-w-32"
+                    >
+                      <SelectValue placeholder="Select crypto" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {MOCK_CRYPTOS.filter((crypto) => crypto.ticker !== '').map((crypto) => (
+                        <SelectItem key={crypto.ticker} value={crypto.ticker}>
+                          {crypto.ticker} — {crypto.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               <div className="flex items-center gap-2">
                 <Checkbox
