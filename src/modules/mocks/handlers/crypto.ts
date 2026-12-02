@@ -29,6 +29,53 @@ function badRequest(detail: string, errors = [detail]) {
 
 export const cryptoHandlers = [
   http.get(`${api}/v1/platforms`, () => HttpResponse.json(cryptoPlatforms)),
+  http.get(`${api}/v1/cryptos/transaction-holdings`, ({ request }) => {
+    const platformId = new URL(request.url).searchParams.get('platformId');
+    const platform = cryptoPlatforms.find(({ id }) => id === platformId);
+
+    if (!platform || platform.type !== 'CEX') {
+      return problemResponse(404, 'Not Found', 'CEX platform not found', ['CEX platform not found']);
+    }
+
+    return HttpResponse.json({
+      sellableHoldings: [
+        {
+          coinGeckoId: 'bitcoin',
+          coinMarketCapId: 1,
+          name: 'Bitcoin',
+          ticker: 'BTC',
+          image: 'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400',
+          holding: 0.5,
+        },
+        {
+          coinGeckoId: 'ethereum',
+          coinMarketCapId: 1027,
+          name: 'Ethereum',
+          ticker: 'ETH',
+          image: 'https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628',
+          holding: 1.25,
+        },
+      ],
+      stablecoinHoldings: [
+        {
+          coinGeckoId: 'tether',
+          coinMarketCapId: 825,
+          name: 'Tether',
+          ticker: 'USDT',
+          image: 'https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661',
+          holding: 100,
+        },
+        {
+          coinGeckoId: 'usd-coin',
+          coinMarketCapId: 3408,
+          name: 'USD Coin',
+          ticker: 'USDC',
+          image: 'https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602',
+          holding: 50,
+        },
+      ],
+    });
+  }),
   http.post(`${api}/v1/platforms`, async ({ request }) => {
     let body: unknown;
 

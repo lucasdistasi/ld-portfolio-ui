@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/shared/shadcn/components/ui/dialog';
-import {
-  addUniqueFeeAssetOption,
-  createFeeAssetOption,
-  getMockExchangeCryptos,
-  STABLECOIN_OPTIONS,
-} from './addTransactionDialog.options';
+import { addUniqueFeeAssetOption, createFeeAssetOption } from './addTransactionDialog.options';
 import type { DialogStep, FeeAssetOption, FieldErrors, FormState } from './addTransactionDialog.types';
 import { subtractDecimalStrings } from './transactionAmountMath';
+import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
+import { useGetTransactionHoldings } from '@/modules/crypto/hooks/useGetTransactionHoldings';
+import type { TransactionHoldingResponse } from '@/modules/crypto/types/responses/transactionHoldingsResponse';
 import { TransactionFeeDateStep } from './TransactionFeeDateStep';
 import { TransactionOperationStep } from './TransactionOperationStep';
 import { TransactionReviewStep } from './TransactionReviewStep';
@@ -36,6 +34,7 @@ const EMPTY: FormState = {
   feeDeductedFromReceivedAmount: false,
   transactionType: '',
   exchange: '',
+  platformId: '',
   date: '',
 };
 
@@ -50,6 +49,27 @@ function toIsoDateTime(value: string) {
   if (!value) return null;
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+function toCryptoOption(holding: TransactionHoldingResponse) {
+  return {
+    name: holding.name,
+    symbol: holding.ticker,
+    coingeckoId: holding.coinGeckoId,
+    coinmarketcapId: String(holding.coinMarketCapId),
+    imageUrl: holding.image ?? '/crypto-placeholder.svg',
+  };
+}
+
+function toStablecoinOption(holding: TransactionHoldingResponse) {
+  return {
+    value: holding.coinGeckoId,
+    symbol: holding.ticker,
+    label: `${holding.ticker} — ${holding.name}`,
+    coingeckoId: holding.coinGeckoId,
+    coinmarketcapId: String(holding.coinMarketCapId),
+    imageUrl: holding.image ?? '/crypto-placeholder.svg',
+  };
 }
 
 function logPayloadPreview(form: FormState) {
@@ -83,14 +103,34 @@ function logPayloadPreview(form: FormState) {
 }
 
 export function AddTransactionDialog({ open, onClose }: Props) {
+  if (!open) return null;
+
+  return <OpenAddTransactionDialog onClose={onClose} />;
+}
+
+function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [step, setStep] = useState<DialogStep>(1);
+  const {
+    data: platforms = [],
+    isLoading: isLoadingPlatforms,
+    isError: hasPlatformError,
+    refetch: refetchPlatforms,
+  } = useGetPlatforms();
+  const cexPlatforms = platforms.filter(({ type }) => type === 'CEX');
+  const {
+    data: holdings,
+    isLoading: isLoadingHoldings,
+    isError: hasHoldingsError,
+    refetch: refetchHoldings,
+  } = useGetTransactionHoldings(form.platformId, true);
 
   const isBuy = form.transactionType === 'buy';
   const isManualCrypto = isBuy && form.cryptoSelection === 'other';
-  const exchangeCryptos = getMockExchangeCryptos(form.exchange);
-  const selectedStablecoin = STABLECOIN_OPTIONS.find(({ value }) => value === form.stablecoinSelection);
+  const exchangeCryptos = (holdings?.sellableHoldings ?? []).map(toCryptoOption);
+  const stablecoinOptions = (holdings?.stablecoinHoldings ?? []).map(toStablecoinOption);
+  const selectedStablecoin = stablecoinOptions.find(({ value }) => value === form.stablecoinSelection);
   const selectedCrypto = exchangeCryptos.find(({ coingeckoId }) => coingeckoId === form.cryptoSelection);
   const receivedAssetIds = isBuy
     ? { coingeckoId: form.coingeckoId, coinmarketcapId: form.coinmarketcapId }
@@ -205,13 +245,18 @@ export function AddTransactionDialog({ open, onClose }: Props) {
     clearError(key);
   };
 
-  const handleExchangeChange = (exchange: string) => {
+  const handlePlatformChange = (platformId: string) => {
+    const platform = cexPlatforms.find((option) => option.id === platformId);
     const nextForm = {
       ...form,
-      exchange,
+      exchange: platform?.name ?? '',
+      platformId,
       cryptoSelection: '',
       coingeckoId: '',
       coinmarketcapId: '',
+      stablecoinSelection: '',
+      stablecoinCoingeckoId: '',
+      stablecoinCoinmarketcapId: '',
       feeAssetSelection: '',
       feeCoingeckoId: '',
       feeCoinmarketcapId: '',
@@ -242,7 +287,7 @@ export function AddTransactionDialog({ open, onClose }: Props) {
   };
 
   const handleStablecoinChange = (stablecoinSelection: string) => {
-    const stablecoin = STABLECOIN_OPTIONS.find((option) => option.value === stablecoinSelection);
+    const stablecoin = stablecoinOptions.find((option) => option.value === stablecoinSelection);
     const nextForm = {
       ...form,
       stablecoinSelection,
@@ -321,7 +366,7 @@ export function AddTransactionDialog({ open, onClose }: Props) {
     const errors: FieldErrors = {};
 
     if (stepToValidate === 1) {
-      if (!form.exchange) errors.exchange = 'Select an exchange.';
+      if (!form.platformId) errors.platformId = 'Select a platform.';
       if (!form.transactionType) errors.transactionType = 'Select a transaction type.';
     }
 
@@ -390,7 +435,7 @@ export function AddTransactionDialog({ open, onClose }: Props) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && handleClose()}>
+    <Dialog open onOpenChange={(nextOpen) => !nextOpen && handleClose()}>
       <DialogContent className="flex max-h-[90dvh] max-w-lg flex-col overflow-hidden">
         <DialogHeader className="shrink-0 space-y-5">
           <DialogTitle>Add Transaction</DialogTitle>
@@ -420,30 +465,52 @@ export function AddTransactionDialog({ open, onClose }: Props) {
         <div className="dialog-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4">
           {step === 1 && (
             <TransactionOperationStep
-              exchange={form.exchange}
+              platformId={form.platformId}
+              platforms={cexPlatforms}
+              isLoadingPlatforms={isLoadingPlatforms}
+              hasPlatformError={hasPlatformError}
+              isLoadingHoldings={isLoadingHoldings}
+              hasHoldingsError={hasHoldingsError}
               transactionType={form.transactionType}
               fieldErrors={fieldErrors}
-              onExchangeChange={handleExchangeChange}
+              onPlatformChange={handlePlatformChange}
               onTransactionTypeChange={handleTransactionTypeChange}
+              onRetryPlatforms={() => void refetchPlatforms()}
+              onRetryHoldings={() => void refetchHoldings()}
             />
           )}
-          {step === 2 && (
-            <TransactionTradeStep
-              form={form}
-              fieldErrors={fieldErrors}
-              isBuy={isBuy}
-              isManualCrypto={isManualCrypto}
-              cryptoSectionTitle={isBuy ? 'Crypto Bought' : 'Crypto Sold'}
-              stablecoinSectionTitle={isBuy ? 'Stablecoin Paid' : 'Stablecoin Received'}
-              quantityInfo="Crypto quantity executed before fees"
-              totalAmountInfo={isBuy ? 'Stablecoin amount paid before fees' : 'Stablecoin amount received before fees'}
-              unitPriceUnit={unitPriceUnit}
-              exchangeCryptos={exchangeCryptos}
-              onInputChange={handleInputChange}
-              onCryptoChange={handleCryptoChange}
-              onStablecoinChange={handleStablecoinChange}
-            />
-          )}
+          {step === 2 &&
+            (isLoadingHoldings ? (
+              <p role="status" className="text-muted-foreground text-sm">
+                Loading assets for {form.exchange}...
+              </p>
+            ) : hasHoldingsError ? (
+              <div role="alert" className="space-y-2 text-sm">
+                <p className="text-red-400">Could not load assets for this platform.</p>
+                <Button type="button" variant="outline" onClick={() => void refetchHoldings()}>
+                  Retry
+                </Button>
+              </div>
+            ) : (
+              <TransactionTradeStep
+                form={form}
+                fieldErrors={fieldErrors}
+                isBuy={isBuy}
+                isManualCrypto={isManualCrypto}
+                cryptoSectionTitle={isBuy ? 'Crypto Bought' : 'Crypto Sold'}
+                stablecoinSectionTitle={isBuy ? 'Stablecoin Paid' : 'Stablecoin Received'}
+                quantityInfo="Crypto quantity executed before fees"
+                totalAmountInfo={
+                  isBuy ? 'Stablecoin amount paid before fees' : 'Stablecoin amount received before fees'
+                }
+                unitPriceUnit={unitPriceUnit}
+                exchangeCryptos={exchangeCryptos}
+                stablecoinOptions={stablecoinOptions}
+                onInputChange={handleInputChange}
+                onCryptoChange={handleCryptoChange}
+                onStablecoinChange={handleStablecoinChange}
+              />
+            ))}
           {step === 3 && (
             <TransactionFeeDateStep
               form={form}
@@ -491,7 +558,15 @@ export function AddTransactionDialog({ open, onClose }: Props) {
             </Button>
           )}
           {step < 4 ? (
-            <Button type="button" className="bg-blue-600 text-white hover:bg-blue-700" onClick={handleContinue}>
+            <Button
+              type="button"
+              className="bg-blue-600 text-white hover:bg-blue-700"
+              onClick={handleContinue}
+              disabled={
+                (step === 1 && ((Boolean(form.platformId) && isLoadingHoldings) || hasHoldingsError)) ||
+                (step === 2 && (isLoadingHoldings || hasHoldingsError))
+              }
+            >
               Continue
             </Button>
           ) : (
