@@ -1,0 +1,59 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { server } from '@/test/server';
+import { getPlatforms } from '@/modules/crypto/api/getPlatforms';
+import { postPlatform } from '@/modules/crypto/api/postPlatform';
+import type { PlatformRequest } from '@/modules/crypto/types/requests/platformRequest';
+import { cryptoHandlers } from './crypto';
+
+describe('crypto platform mock handlers', () => {
+  beforeEach(() => {
+    server.use(...cryptoHandlers);
+  });
+
+  it('returns a created platform without persisting it in the mock list', async () => {
+    const originalPlatforms = await getPlatforms();
+    const createdPlatform = await postPlatform({ name: '  Kraken   Pro ', type: 'HOT_WALLET' });
+
+    expect(typeof createdPlatform.id).toBe('string');
+    expect(createdPlatform.name).toBe('KRAKEN PRO');
+    expect(createdPlatform.type).toBe('HOT_WALLET');
+    expect(await getPlatforms()).toEqual(originalPlatforms);
+  });
+
+  it('returns the service validation problem for an invalid platform name', async () => {
+    await expect(postPlatform({ name: 'Coinbase!', type: 'CEX' })).rejects.toMatchObject({
+      name: 'ApiError',
+      problem: {
+        title: 'Bad Request',
+        status: 400,
+        detail: 'Validation failed for request body',
+        errors: ['Platform name contains invalid characters'],
+      },
+    });
+  });
+
+  it('rejects duplicate names from the static mock list', async () => {
+    await expect(postPlatform({ name: 'binance', type: 'CEX' })).rejects.toMatchObject({
+      name: 'ApiError',
+      problem: {
+        title: 'Conflict',
+        status: 409,
+        detail: "Platform with name 'BINANCE' already exists",
+        errors: ["Platform with name 'BINANCE' already exists"],
+      },
+    });
+  });
+
+  it('rejects a platform type that is not part of the backend enum', async () => {
+    const invalidRequest = { name: 'Kraken', type: 'HOT WALLET' } as unknown as PlatformRequest;
+
+    await expect(postPlatform(invalidRequest)).rejects.toMatchObject({
+      name: 'ApiError',
+      problem: {
+        title: 'Bad Request',
+        status: 400,
+        detail: "Value 'HOT WALLET' is not valid for field 'type'. Allowed values: HOT_WALLET, COLD_WALLET, CEX, DEX",
+      },
+    });
+  });
+});

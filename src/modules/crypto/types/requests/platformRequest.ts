@@ -1,4 +1,4 @@
-export type PlatformType = 'CEX' | 'DEX' | 'HOT WALLET' | 'COLD WALLET';
+export type PlatformType = 'CEX' | 'DEX' | 'HOT_WALLET' | 'COLD_WALLET';
 
 export interface PlatformRequest {
   name: string;
