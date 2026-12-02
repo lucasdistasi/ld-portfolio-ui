@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AddTransactionDialog } from '@/modules/crypto/components/AddTransactionDialog';
+import { AddStablecoinDialog } from '@/modules/crypto/components/AddStablecoinDialog';
+import { STABLECOIN_OPTIONS } from '@/modules/crypto/components/addTransactionDialog.options';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
@@ -240,6 +242,8 @@ type SortField = 'rank' | 'name' | 'price' | 'change24h' | 'change7d' | 'change3
 type SortDir = 'asc' | 'desc';
 
 const portfolioBalance = ALL_CRYPTOS.reduce((total, crypto) => total + crypto.balance, 0);
+const TETHER_IMAGE_URL =
+  STABLECOIN_OPTIONS.find(({ value }) => value === 'usdt')?.imageUrl ?? '/crypto-placeholder.svg';
 
 const formatChange = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(2)}%`;
 const formatCurrency = (value: number) =>
@@ -247,6 +251,7 @@ const formatCurrency = (value: number) =>
 
 const CryptosPage = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [stablecoinDialogOpen, setStablecoinDialogOpen] = useState(false);
 
   // search filters live as you type
   const [search, setSearch] = useState('');
@@ -280,12 +285,30 @@ const CryptosPage = () => {
   return (
     <>
       <AddTransactionDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
+      {stablecoinDialogOpen && (
+        <AddStablecoinDialog open={stablecoinDialogOpen} onClose={() => setStablecoinDialogOpen(false)} />
+      )}
 
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Cryptos</h1>
-        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
-          Add Crypto Transaction
-        </Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button className="bg-[#26A17B] text-white hover:bg-[#218F6B]" onClick={() => setStablecoinDialogOpen(true)}>
+            <img
+              src={TETHER_IMAGE_URL}
+              alt=""
+              aria-hidden="true"
+              className="size-5 rounded-full object-contain"
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src = '/crypto-placeholder.svg';
+              }}
+            />
+            Add Stablecoin
+          </Button>
+          <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
+            Add Crypto Transaction
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
