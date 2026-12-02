@@ -15,6 +15,7 @@ import {
   type TransactionFilters,
   type TransactionSort,
 } from '@/modules/crypto/utils/filterAndSortTransactions';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 // ── mock data ────────────────────────────────────────────────────────────────
 const ALL_TRANSACTIONS: Transaction[] = [
@@ -223,6 +224,8 @@ function fmt(value: number) {
 
 // ── component ────────────────────────────────────────────────────────────────
 export const TransactionsPage = () => {
+  useDocumentTitle('Cryptos | Transactions');
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const [visible, setVisible] = useState(PAGE_SIZE);
 

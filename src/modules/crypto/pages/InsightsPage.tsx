@@ -3,6 +3,7 @@ import { TrendingDown, TrendingUp } from 'lucide-react';
 import { DailyBalanceChart } from '@/modules/crypto/components/DailyBalanceChart';
 import { DailyBtcBalanceChart } from '@/modules/crypto/components/DailyBtcBalanceChart';
 import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 const TOTAL_HOLDINGS = {
   balance: 18_200.4,
@@ -73,6 +74,8 @@ function TrendBadge({ value, prefix = '' }: { value: number; prefix?: string }) 
 }
 
 export const InsightsPage = () => {
+  useDocumentTitle('Cryptos | Insights');
+
   const holdingsPositive = TOTAL_HOLDINGS.percentChange24h >= 0;
   const holdingsTrendColor = holdingsPositive ? 'text-emerald-400' : 'text-red-400';
   const HoldingsIcon = holdingsPositive ? TrendingUp : TrendingDown;

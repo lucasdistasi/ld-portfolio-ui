@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 // ── mock data ────────────────────────────────────────────────────────────────
 interface PlatformRow {
@@ -55,6 +56,7 @@ const TOTAL_BTC = MOCK_PLATFORMS.reduce((s, p) => s + p.btcBalance, 0);
 export const CryptoDetailsPage = () => {
   const { id = 'unknown' } = useParams<{ id: string }>();
   const title = id.charAt(0).toUpperCase() + id.slice(1);
+  useDocumentTitle(`Cryptos | ${title}`);
 
   const distributionData: DistributionEntry[] = MOCK_PLATFORMS.map((p) => ({
     name: p.platform,

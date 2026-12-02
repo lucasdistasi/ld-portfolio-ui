@@ -21,6 +21,8 @@ describe('CryptosPage', () => {
   it('renders all cryptos at once with the new portfolio and market data columns', () => {
     renderCryptosPage();
 
+    expect(document.title).toBe('Cryptos');
+
     const table = screen.getByRole('table');
     expect(within(table).getAllByRole('row')).toHaveLength(16);
     expect(within(table).getByRole('columnheader', { name: '%' })).toBeInTheDocument();

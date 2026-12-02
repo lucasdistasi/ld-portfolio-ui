@@ -10,8 +10,11 @@ import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { usePostPlatform } from '@/modules/crypto/hooks/usePostPlatform';
 import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
+import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 export const PlatformsPage = () => {
+  useDocumentTitle('Cryptos | Platforms');
+
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const { mutateAsync } = usePostPlatform();
   const { data, isLoading, error } = useGetPlatforms();
