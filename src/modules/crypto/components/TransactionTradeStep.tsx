@@ -7,6 +7,26 @@ import { FieldLabel, GroupLabel } from './TransactionFormLabels';
 
 type InputChangeHandler = (key: keyof FormState) => (event: React.ChangeEvent<HTMLInputElement>) => void;
 
+function AssetOptionLabel({ imageUrl, children }: { imageUrl?: string; children: React.ReactNode }) {
+  return (
+    <span className="flex items-center gap-2">
+      {imageUrl && (
+        <img
+          src={imageUrl}
+          alt=""
+          aria-hidden="true"
+          className="size-5 shrink-0 rounded-full object-contain"
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = '/crypto-placeholder.svg';
+          }}
+        />
+      )}
+      <span>{children}</span>
+    </span>
+  );
+}
+
 interface Props {
   form: FormState;
   fieldErrors: FieldErrors;
@@ -38,6 +58,9 @@ export function TransactionTradeStep({
   onCryptoChange,
   onStablecoinChange,
 }: Props) {
+  const selectedCrypto = exchangeCryptos.find(({ coingeckoId }) => coingeckoId === form.cryptoSelection);
+  const selectedStablecoin = STABLECOIN_OPTIONS.find(({ value }) => value === form.stablecoinSelection);
+
   return (
     <div className="space-y-6 pt-2">
       <div className="space-y-3">
@@ -54,12 +77,22 @@ export function TransactionTradeStep({
                   fieldErrors.cryptoSelection ? 'border-red-500 focus-visible:ring-red-500' : ''
                 }`}
               >
-                <SelectValue placeholder="Select a crypto" />
+                <SelectValue placeholder="Select a crypto">
+                  {selectedCrypto ? (
+                    <AssetOptionLabel imageUrl={selectedCrypto.imageUrl}>
+                      {selectedCrypto.name} ({selectedCrypto.symbol})
+                    </AssetOptionLabel>
+                  ) : form.cryptoSelection === 'other' ? (
+                    'Other — enter IDs manually'
+                  ) : undefined}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {exchangeCryptos.map((crypto) => (
                   <SelectItem key={crypto.coingeckoId} value={crypto.coingeckoId}>
-                    {crypto.name} ({crypto.symbol})
+                    <AssetOptionLabel imageUrl={crypto.imageUrl}>
+                      {crypto.name} ({crypto.symbol})
+                    </AssetOptionLabel>
                   </SelectItem>
                 ))}
                 {isBuy && <SelectItem value="other">Other — enter IDs manually</SelectItem>}
@@ -170,12 +203,18 @@ export function TransactionTradeStep({
                 fieldErrors.stablecoinSelection ? 'border-red-500 focus-visible:ring-red-500' : ''
               }`}
             >
-              <SelectValue placeholder="Select a stablecoin" />
+              <SelectValue placeholder="Select a stablecoin">
+                {selectedStablecoin ? (
+                  <AssetOptionLabel imageUrl={selectedStablecoin.imageUrl}>{selectedStablecoin.label}</AssetOptionLabel>
+                ) : form.stablecoinSelection === 'other' ? (
+                  'Other — enter IDs manually'
+                ) : undefined}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {STABLECOIN_OPTIONS.map((stablecoin) => (
                 <SelectItem key={stablecoin.value} value={stablecoin.value}>
-                  {stablecoin.label}
+                  <AssetOptionLabel imageUrl={stablecoin.imageUrl}>{stablecoin.label}</AssetOptionLabel>
                 </SelectItem>
               ))}
               <SelectItem value="other">Other — enter IDs manually</SelectItem>

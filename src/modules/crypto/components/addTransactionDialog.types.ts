@@ -29,6 +29,7 @@ export interface CryptoOption {
   symbol: string;
   coingeckoId: string;
   coinmarketcapId: string;
+  imageUrl: string;
 }
 
 export interface StablecoinOption {
@@ -37,6 +38,7 @@ export interface StablecoinOption {
   label: string;
   coingeckoId: string;
   coinmarketcapId: string;
+  imageUrl: string;
 }
 
 export interface FeeAssetOption {
