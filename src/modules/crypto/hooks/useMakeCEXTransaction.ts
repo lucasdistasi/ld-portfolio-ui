@@ -1,0 +1,22 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { makeCEXTransaction } from '../api/makeCEXTransaction.ts';
+import type { CryptoTransactionRequest } from '../types/requests/cryptoTransactionRequest.ts';
+
+interface MakeCEXTransactionVariables {
+  request: CryptoTransactionRequest;
+  idempotencyKey: string;
+}
+
+export function useMakeCEXTransaction() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ request, idempotencyKey }: MakeCEXTransactionVariables) =>
+      makeCEXTransaction(request, idempotencyKey),
+    onSuccess: (_data, { request }) => {
+      void queryClient.invalidateQueries({
+        queryKey: ['getTransactionHoldings', request.platformId],
+      });
+    },
+  });
+}

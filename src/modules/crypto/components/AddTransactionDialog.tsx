@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { ApiError } from '@/shared/errors/ApiError';
+import { DialogError } from '@/shared/components/DialogError';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/shared/shadcn/components/ui/dialog';
 import { addUniqueFeeAssetOption, createFeeAssetOption } from './addTransactionDialog.options';
@@ -6,7 +8,10 @@ import type { DialogStep, FeeAssetOption, FieldErrors, FormState } from './addTr
 import { subtractDecimalStrings } from './transactionAmountMath';
 import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
 import { useGetTransactionHoldings } from '@/modules/crypto/hooks/useGetTransactionHoldings';
+import { useMakeCEXTransaction } from '@/modules/crypto/hooks/useMakeCEXTransaction';
 import type { TransactionHoldingResponse } from '@/modules/crypto/types/responses/transactionHoldingsResponse';
+import type { CryptoTransactionRequest } from '@/modules/crypto/types/requests/cryptoTransactionRequest';
+import { createUuidV7 } from '@/modules/crypto/utils/createUuidV7';
 import { TransactionFeeDateStep } from './TransactionFeeDateStep';
 import { TransactionOperationStep } from './TransactionOperationStep';
 import { TransactionReviewStep } from './TransactionReviewStep';
@@ -45,10 +50,40 @@ function isPositiveNumber(value: string) {
   return value.trim() !== '' && Number.isFinite(number) && number > 0;
 }
 
-function toIsoDateTime(value: string) {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+function isValidCoinMarketCapId(value: string) {
+  const normalized = value.trim();
+  const numericId = Number(normalized);
+
+  return /^\d+$/.test(normalized) && Number.isSafeInteger(numericId) && numericId > 0;
+}
+
+function toCryptoTransactionRequest(form: FormState): CryptoTransactionRequest {
+  return {
+    platformId: form.platformId,
+    side: form.transactionType === 'buy' ? 'BUY' : 'SELL',
+    occurredAt: form.date.length === 16 ? `${form.date}:00` : form.date,
+    baseAsset: {
+      coingeckoId: form.coingeckoId,
+      coinMarketCapId: Number(form.coinmarketcapId.trim()),
+    },
+    quoteAsset: {
+      coingeckoId: form.stablecoinCoingeckoId,
+      coinMarketCapId: Number(form.stablecoinCoinmarketcapId.trim()),
+    },
+    baseQuantity: form.quantity.trim(),
+    quoteAmount: form.totalAmount.trim(),
+    unitPrice: form.unitPrice.trim(),
+    fee: form.feeAssetSelection
+      ? {
+          amount: form.feeAmount.trim(),
+          asset: {
+            coingeckoId: form.feeCoingeckoId,
+            coinMarketCapId: Number(form.feeCoinmarketcapId.trim()),
+          },
+          deductedFromReceivedAmount: form.feeDeductedFromReceivedAmount,
+        }
+      : null,
+  };
 }
 
 function toCryptoOption(holding: TransactionHoldingResponse) {
@@ -72,36 +107,6 @@ function toStablecoinOption(holding: TransactionHoldingResponse) {
   };
 }
 
-function logPayloadPreview(form: FormState) {
-  // eslint-disable-next-line no-console -- Requested temporary visibility into the future API payload.
-  console.info('[AddTransactionDialog] Payload preview', {
-    exchange: form.exchange,
-    side: form.transactionType.toUpperCase(),
-    occurredAt: toIsoDateTime(form.date),
-    baseAsset: {
-      coingeckoId: form.coingeckoId,
-      coinmarketcapId: form.coinmarketcapId,
-    },
-    quoteAsset: {
-      coingeckoId: form.stablecoinCoingeckoId,
-      coinmarketcapId: form.stablecoinCoinmarketcapId,
-    },
-    baseQuantity: form.quantity,
-    quoteAmount: form.totalAmount,
-    unitPrice: form.unitPrice,
-    fee: form.feeAssetSelection
-      ? {
-          amount: form.feeAmount,
-          asset: {
-            coingeckoId: form.feeCoingeckoId,
-            coinmarketcapId: form.feeCoinmarketcapId,
-          },
-          deductedFromReceivedAmount: form.feeDeductedFromReceivedAmount,
-        }
-      : null,
-  });
-}
-
 export function AddTransactionDialog({ open, onClose }: Props) {
   if (!open) return null;
 
@@ -112,6 +117,10 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [step, setStep] = useState<DialogStep>(1);
+  const [apiError, setApiError] = useState<ApiError | null>(null);
+  const [idempotencyKey, setIdempotencyKey] = useState(createUuidV7);
+  const previousAttemptRef = useRef<{ request: CryptoTransactionRequest; key: string } | null>(null);
+  const { mutateAsync, isPending: isSubmitting } = useMakeCEXTransaction();
   const {
     data: platforms = [],
     isLoading: isLoadingPlatforms,
@@ -254,7 +263,7 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
         : {}),
     };
     setForm(nextForm);
-    logPayloadPreview(nextForm);
+    setApiError(null);
     clearError(key);
   };
 
@@ -277,7 +286,7 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
       feeDeductedFromReceivedAmount: false,
     };
     setForm(nextForm);
-    logPayloadPreview(nextForm);
+    setApiError(null);
     setFieldErrors({});
   };
 
@@ -295,7 +304,7 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
       feeDeductedFromReceivedAmount: false,
     };
     setForm(nextForm);
-    logPayloadPreview(nextForm);
+    setApiError(null);
     setFieldErrors({});
   };
 
@@ -313,7 +322,7 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
       feeDeductedFromReceivedAmount: false,
     };
     setForm(nextForm);
-    logPayloadPreview(nextForm);
+    setApiError(null);
     setFieldErrors((previous) => {
       const next = { ...previous };
       delete next.stablecoinSelection;
@@ -334,7 +343,7 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
         feeDeductedFromReceivedAmount: false,
       };
       setForm(nextForm);
-      logPayloadPreview(nextForm);
+      setApiError(null);
       clearError('feeAssetSelection');
       clearError('feeAmount');
       return;
@@ -350,14 +359,14 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
       feeDeductedFromReceivedAmount: false,
     };
     setForm(nextForm);
-    logPayloadPreview(nextForm);
+    setApiError(null);
     clearError('feeAssetSelection');
   };
 
   const handleFeeDeductedFromReceivedAmountChange = (deducted: boolean) => {
     const nextForm = { ...form, feeDeductedFromReceivedAmount: deducted };
     setForm(nextForm);
-    logPayloadPreview(nextForm);
+    setApiError(null);
   };
 
   const handleCryptoChange = (cryptoSelection: string) => {
@@ -374,7 +383,7 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
       feeDeductedFromReceivedAmount: false,
     };
     setForm(nextForm);
-    logPayloadPreview(nextForm);
+    setApiError(null);
     setFieldErrors((previous) => {
       const next = { ...previous };
       delete next.cryptoSelection;
@@ -388,6 +397,8 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
     setForm(EMPTY);
     setFieldErrors({});
     setStep(1);
+    setApiError(null);
+    previousAttemptRef.current = null;
     onClose();
   };
 
@@ -405,6 +416,9 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
       } else {
         if (!form.coingeckoId) errors.coingeckoId = 'CoinGecko ID is required.';
         if (!form.coinmarketcapId) errors.coinmarketcapId = 'CoinMarketCap ID is required.';
+        else if (!isValidCoinMarketCapId(form.coinmarketcapId)) {
+          errors.coinmarketcapId = 'Enter a valid positive integer CoinMarketCap ID.';
+        }
       }
 
       if (!form.stablecoinSelection) {
@@ -412,6 +426,9 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
       } else if (form.stablecoinSelection === 'other') {
         if (!form.stablecoinCoingeckoId) errors.stablecoinCoingeckoId = 'CoinGecko ID is required.';
         if (!form.stablecoinCoinmarketcapId) errors.stablecoinCoinmarketcapId = 'CoinMarketCap ID is required.';
+        else if (!isValidCoinMarketCapId(form.stablecoinCoinmarketcapId)) {
+          errors.stablecoinCoinmarketcapId = 'Enter a valid positive integer CoinMarketCap ID.';
+        }
       }
 
       if (!isPositiveNumber(form.quantity)) errors.quantity = 'Enter a quantity greater than 0.';
@@ -450,22 +467,46 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
 
   const handleBack = () => {
     setFieldErrors({});
+    setApiError(null);
     setStep((current) => (current - 1) as DialogStep);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validateStep(3)) {
       setStep(3);
       return;
     }
-    // TODO: replace this mock submit with a real API call.
-    logPayloadPreview(form);
-    handleClose();
+
+    setApiError(null);
+    if (import.meta.env.MODE === 'mock') {
+      handleClose();
+      return;
+    }
+
+    const request = toCryptoTransactionRequest(form);
+    const previousAttempt = previousAttemptRef.current;
+    const isRetryOfSameRequest =
+      previousAttempt !== null && JSON.stringify(previousAttempt.request) === JSON.stringify(request);
+    const requestKey = isRetryOfSameRequest ? previousAttempt.key : previousAttempt ? createUuidV7() : idempotencyKey;
+
+    previousAttemptRef.current = { request, key: requestKey };
+    setIdempotencyKey(requestKey);
+
+    try {
+      await mutateAsync({ request, idempotencyKey: requestKey });
+      handleClose();
+    } catch (error) {
+      setApiError(error instanceof ApiError ? error : new ApiError('Failed to add crypto transaction'));
+    }
   };
 
   return (
-    <Dialog open onOpenChange={(nextOpen) => !nextOpen && handleClose()}>
-      <DialogContent className="flex max-h-[90dvh] max-w-lg flex-col overflow-hidden">
+    <Dialog open onOpenChange={(nextOpen) => !nextOpen && !isSubmitting && handleClose()}>
+      <DialogContent
+        closeDisabled={isSubmitting}
+        onEscapeKeyDown={(event) => isSubmitting && event.preventDefault()}
+        className="flex max-h-[90dvh] max-w-lg flex-col overflow-hidden"
+      >
         <DialogHeader className="shrink-0 space-y-5">
           <DialogTitle>Add Transaction</DialogTitle>
           <div
@@ -491,119 +532,136 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
           </div>
         </DialogHeader>
 
-        <div className="dialog-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4">
-          {step === 1 && (
-            <TransactionOperationStep
-              platformId={form.platformId}
-              platforms={cexPlatforms}
-              isLoadingPlatforms={isLoadingPlatforms}
-              hasPlatformError={hasPlatformError}
-              isLoadingHoldings={isLoadingHoldings}
-              hasHoldingsError={hasHoldingsError}
-              transactionType={form.transactionType}
-              fieldErrors={fieldErrors}
-              onPlatformChange={handlePlatformChange}
-              onTransactionTypeChange={handleTransactionTypeChange}
-              onRetryPlatforms={() => void refetchPlatforms()}
-              onRetryHoldings={() => void refetchHoldings()}
-            />
-          )}
-          {step === 2 &&
-            (isLoadingHoldings ? (
-              <p role="status" className="text-muted-foreground text-sm">
-                Loading assets for {form.exchange}...
-              </p>
-            ) : hasHoldingsError ? (
-              <div role="alert" className="space-y-2 text-sm">
-                <p className="text-red-400">Could not load assets for this platform.</p>
-                <Button type="button" variant="outline" onClick={() => void refetchHoldings()}>
-                  Retry
-                </Button>
-              </div>
-            ) : (
-              <TransactionTradeStep
+        <fieldset disabled={isSubmitting} className="m-0 flex min-h-0 flex-1 flex-col border-0 p-0">
+          <div className="dialog-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4">
+            {apiError &&
+              (apiError.problem ? (
+                <DialogError problem={apiError.problem} />
+              ) : (
+                <p
+                  role="alert"
+                  className="mx-6 mt-6 mb-2 rounded-md border border-red-500/30 bg-red-500/5 p-3 text-sm text-red-400"
+                >
+                  {apiError.message}
+                </p>
+              ))}
+            {step === 1 && (
+              <TransactionOperationStep
+                platformId={form.platformId}
+                platforms={cexPlatforms}
+                isLoadingPlatforms={isLoadingPlatforms}
+                hasPlatformError={hasPlatformError}
+                isLoadingHoldings={isLoadingHoldings}
+                hasHoldingsError={hasHoldingsError}
+                transactionType={form.transactionType}
+                fieldErrors={fieldErrors}
+                onPlatformChange={handlePlatformChange}
+                onTransactionTypeChange={handleTransactionTypeChange}
+                onRetryPlatforms={() => void refetchPlatforms()}
+                onRetryHoldings={() => void refetchHoldings()}
+              />
+            )}
+            {step === 2 &&
+              (isLoadingHoldings ? (
+                <p role="status" className="text-muted-foreground text-sm">
+                  Loading assets for {form.exchange}...
+                </p>
+              ) : hasHoldingsError ? (
+                <div role="alert" className="space-y-2 text-sm">
+                  <p className="text-red-400">Could not load assets for this platform.</p>
+                  <Button type="button" variant="outline" onClick={() => void refetchHoldings()}>
+                    Retry
+                  </Button>
+                </div>
+              ) : (
+                <TransactionTradeStep
+                  form={form}
+                  fieldErrors={fieldErrors}
+                  isBuy={isBuy}
+                  isManualCrypto={isManualCrypto}
+                  cryptoSectionTitle={isBuy ? 'Crypto Bought' : 'Crypto Sold'}
+                  stablecoinSectionTitle={isBuy ? 'Stablecoin Paid' : 'Stablecoin Received'}
+                  quantityInfo="Crypto quantity executed before fees"
+                  totalAmountInfo={
+                    isBuy ? 'Stablecoin amount paid before fees' : 'Stablecoin amount received before fees'
+                  }
+                  unitPriceUnit={unitPriceUnit}
+                  exchangeCryptos={exchangeCryptos}
+                  stablecoinOptions={stablecoinOptions}
+                  onInputChange={handleInputChange}
+                  onCryptoChange={handleCryptoChange}
+                  onStablecoinChange={handleStablecoinChange}
+                />
+              ))}
+            {step === 3 && (
+              <TransactionFeeDateStep
                 form={form}
                 fieldErrors={fieldErrors}
-                isBuy={isBuy}
-                isManualCrypto={isManualCrypto}
-                cryptoSectionTitle={isBuy ? 'Crypto Bought' : 'Crypto Sold'}
-                stablecoinSectionTitle={isBuy ? 'Stablecoin Paid' : 'Stablecoin Received'}
-                quantityInfo="Crypto quantity executed before fees"
-                totalAmountInfo={
-                  isBuy ? 'Stablecoin amount paid before fees' : 'Stablecoin amount received before fees'
-                }
-                unitPriceUnit={unitPriceUnit}
-                exchangeCryptos={exchangeCryptos}
-                stablecoinOptions={stablecoinOptions}
+                feeAssetOptions={feeAssetOptions}
+                feeDeductedFromReceivedAmount={form.feeDeductedFromReceivedAmount}
+                canDeductFeeFromReceivedAmount={canDeductFeeFromReceivedAmount}
+                onFeeAssetChange={handleFeeAssetChange}
+                onFeeDeductedFromReceivedAmountChange={handleFeeDeductedFromReceivedAmountChange}
                 onInputChange={handleInputChange}
-                onCryptoChange={handleCryptoChange}
-                onStablecoinChange={handleStablecoinChange}
               />
-            ))}
-          {step === 3 && (
-            <TransactionFeeDateStep
-              form={form}
-              fieldErrors={fieldErrors}
-              feeAssetOptions={feeAssetOptions}
-              feeDeductedFromReceivedAmount={form.feeDeductedFromReceivedAmount}
-              canDeductFeeFromReceivedAmount={canDeductFeeFromReceivedAmount}
-              onFeeAssetChange={handleFeeAssetChange}
-              onFeeDeductedFromReceivedAmountChange={handleFeeDeductedFromReceivedAmountChange}
-              onInputChange={handleInputChange}
-            />
-          )}
-          {step === 4 && (
-            <TransactionReviewStep
-              form={form}
-              cryptoDescription={cryptoDescription}
-              stablecoinDescription={stablecoinDescription}
-              cryptoUnit={cryptoUnit}
-              stablecoinUnit={stablecoinUnit}
-              feeAssetDescription={selectedFeeAsset?.label ?? null}
-              receivedAssetUnit={receivedAssetUnit}
-              estimatedAmountReceived={estimatedAmountReceived}
-            />
-          )}
-        </div>
+            )}
+            {step === 4 && (
+              <TransactionReviewStep
+                form={form}
+                cryptoDescription={cryptoDescription}
+                stablecoinDescription={stablecoinDescription}
+                cryptoUnit={cryptoUnit}
+                stablecoinUnit={stablecoinUnit}
+                feeAssetDescription={selectedFeeAsset?.label ?? null}
+                receivedAssetUnit={receivedAssetUnit}
+                estimatedAmountReceived={estimatedAmountReceived}
+              />
+            )}
+          </div>
 
-        <DialogFooter className="shrink-0 gap-2 px-6 pt-0 pb-6">
-          {step === 1 ? (
-            <Button
-              type="button"
-              variant="ghost"
-              className="text-muted-foreground hover:bg-accent"
-              onClick={handleClose}
-            >
-              Cancel
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="ghost"
-              className="text-muted-foreground hover:bg-accent"
-              onClick={handleBack}
-            >
-              Back
-            </Button>
-          )}
-          {step < 4 ? (
-            <Button
-              type="button"
-              className="bg-blue-600 text-white hover:bg-blue-700"
-              onClick={handleContinue}
-              disabled={
-                (step === 1 && ((Boolean(form.platformId) && isLoadingHoldings) || hasHoldingsError)) ||
-                (step === 2 && (isLoadingHoldings || hasHoldingsError))
-              }
-            >
-              Continue
-            </Button>
-          ) : (
-            <Button type="button" className="bg-blue-600 text-white hover:bg-blue-700" onClick={handleSubmit}>
-              Add Transaction
-            </Button>
-          )}
-        </DialogFooter>
+          <DialogFooter className="shrink-0 gap-2 px-6 pt-0 pb-6">
+            {step === 1 ? (
+              <Button
+                type="button"
+                variant="ghost"
+                className="text-muted-foreground hover:bg-accent"
+                onClick={handleClose}
+              >
+                Cancel
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                className="text-muted-foreground hover:bg-accent"
+                onClick={handleBack}
+              >
+                Back
+              </Button>
+            )}
+            {step < 4 ? (
+              <Button
+                type="button"
+                className="bg-blue-600 text-white hover:bg-blue-700"
+                onClick={handleContinue}
+                disabled={
+                  (step === 1 && ((Boolean(form.platformId) && isLoadingHoldings) || hasHoldingsError)) ||
+                  (step === 2 && (isLoadingHoldings || hasHoldingsError))
+                }
+              >
+                Continue
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                className="bg-blue-600 text-white hover:bg-blue-700"
+                onClick={() => void handleSubmit()}
+              >
+                {isSubmitting ? 'Saving...' : 'Add Transaction'}
+              </Button>
+            )}
+          </DialogFooter>
+        </fieldset>
       </DialogContent>
     </Dialog>
   );
