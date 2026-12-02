@@ -133,7 +133,7 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
     isLoading: isLoadingHoldings,
     isError: hasHoldingsError,
     refetch: refetchHoldings,
-  } = useGetTransactionHoldings(form.platformId, true);
+  } = useGetTransactionHoldings(form.platformId);
 
   const isBuy = form.transactionType === 'buy';
   const isManualCrypto = isBuy && form.cryptoSelection === 'other';
