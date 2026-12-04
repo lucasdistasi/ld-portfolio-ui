@@ -1,8 +1,7 @@
 import { Info } from 'lucide-react';
 import { Input } from '@/shared/shadcn/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
-import { STABLECOIN_OPTIONS } from './addTransactionDialog.options';
-import type { CryptoOption, FieldErrors, FormState } from './addTransactionDialog.types';
+import type { CryptoOption, FieldErrors, FormState, StablecoinOption } from './addTransactionDialog.types';
 import { FieldLabel, GroupLabel } from './TransactionFormLabels';
 
 type InputChangeHandler = (key: keyof FormState) => (event: React.ChangeEvent<HTMLInputElement>) => void;
@@ -38,6 +37,7 @@ interface Props {
   totalAmountInfo: string;
   unitPriceUnit: string | null;
   exchangeCryptos: CryptoOption[];
+  stablecoinOptions: StablecoinOption[];
   onInputChange: InputChangeHandler;
   onCryptoChange: (cryptoSelection: string) => void;
   onStablecoinChange: (stablecoinSelection: string) => void;
@@ -54,12 +54,13 @@ export function TransactionTradeStep({
   totalAmountInfo,
   unitPriceUnit,
   exchangeCryptos,
+  stablecoinOptions,
   onInputChange,
   onCryptoChange,
   onStablecoinChange,
 }: Props) {
   const selectedCrypto = exchangeCryptos.find(({ coingeckoId }) => coingeckoId === form.cryptoSelection);
-  const selectedStablecoin = STABLECOIN_OPTIONS.find(({ value }) => value === form.stablecoinSelection);
+  const selectedStablecoin = stablecoinOptions.find(({ value }) => value === form.stablecoinSelection);
 
   return (
     <div className="space-y-6 pt-2">
@@ -212,7 +213,7 @@ export function TransactionTradeStep({
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {STABLECOIN_OPTIONS.map((stablecoin) => (
+              {stablecoinOptions.map((stablecoin) => (
                 <SelectItem key={stablecoin.value} value={stablecoin.value}>
                   <AssetOptionLabel imageUrl={stablecoin.imageUrl}>{stablecoin.label}</AssetOptionLabel>
                 </SelectItem>

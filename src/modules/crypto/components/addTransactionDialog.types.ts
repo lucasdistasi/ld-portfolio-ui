@@ -1,9 +1,9 @@
 export interface FormState {
-  // Crypto IDs (populated from the exchange list, or entered manually for "Other")
+  // Crypto IDs (populated from platform holdings, or entered manually for "Other")
   coingeckoId: string;
   coinmarketcapId: string;
   cryptoSelection: string;
-  // Stablecoin IDs (populated from the stablecoin list, or entered manually for "Other")
+  // Stablecoin IDs (populated from platform holdings, or entered manually for "Other")
   stablecoinCoingeckoId: string;
   stablecoinCoinmarketcapId: string;
   stablecoinSelection: string;
@@ -19,6 +19,7 @@ export interface FormState {
   // Meta
   transactionType: string;
   exchange: string;
+  platformId: string;
   date: string;
 }
 
@@ -29,7 +30,7 @@ export interface CryptoOption {
   symbol: string;
   coingeckoId: string;
   coinmarketcapId: string;
-  imageUrl: string;
+  imageUrl?: string;
 }
 
 export interface StablecoinOption {
@@ -46,6 +47,7 @@ export interface FeeAssetOption {
   label: string;
   coingeckoId: string;
   coinmarketcapId: string;
+  imageUrl: string;
 }
 
 export type DialogStep = 1 | 2 | 3 | 4;
