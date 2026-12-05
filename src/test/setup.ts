@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { afterAll, afterEach, beforeAll } from 'vitest';
+import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { server } from './server';
 
 if (typeof globalThis.localStorage === 'undefined') {
@@ -28,6 +28,22 @@ Object.defineProperties(Element.prototype, {
 if (!HTMLElement.prototype.scrollIntoView) {
   HTMLElement.prototype.scrollIntoView = () => undefined;
 }
+
+class ResizeObserverMock implements ResizeObserver {
+  constructor(_callback: ResizeObserverCallback) {}
+
+  observe(_target: Element, _options?: ResizeObserverOptions) {}
+
+  unobserve(_target: Element) {}
+
+  disconnect() {}
+
+  takeRecords(): ResizeObserverEntry[] {
+    return [];
+  }
+}
+
+vi.stubGlobal('ResizeObserver', ResizeObserverMock);
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });
