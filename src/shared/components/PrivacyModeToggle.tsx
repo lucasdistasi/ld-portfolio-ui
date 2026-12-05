@@ -1,14 +1,14 @@
-import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 
 export function PrivacyModeToggle() {
-  const [isHidden, setIsHidden] = useState(false);
+  const { isHidden, toggle } = usePrivacyMode();
   const label = isHidden ? 'Show financial values' : 'Hide financial values';
 
   return (
     <button
       type="button"
-      onClick={() => setIsHidden((previous) => !previous)}
+      onClick={toggle}
       aria-label="Toggle privacy mode"
       aria-pressed={isHidden}
       title={label}
