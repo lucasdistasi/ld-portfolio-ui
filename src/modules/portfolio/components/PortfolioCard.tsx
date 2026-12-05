@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { TrendBadge } from '@/shared/components/TrendBadge';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import type { PortfolioCardProps } from '@/modules/portfolio/types/PortfolioCardProps.ts';
 
 export function PortfolioCard({ title, balance, percentChange24h, netChange24h }: PortfolioCardProps) {
@@ -12,11 +13,13 @@ export function PortfolioCard({ title, balance, percentChange24h, netChange24h }
         <div>
           <p className="text-muted-foreground text-xs">Current Balance</p>
           <p className="text-2xl font-semibold">
-            $
-            {balance.toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
+            <SensitiveValue>
+              $
+              {balance.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            </SensitiveValue>
           </p>
         </div>
 
@@ -27,7 +30,9 @@ export function PortfolioCard({ title, balance, percentChange24h, netChange24h }
           </div>
           <div className="text-right">
             <p className="text-muted-foreground text-xs">Net Change 24h</p>
-            <TrendBadge value={netChange24h} prefix="$" />
+            <SensitiveValue>
+              <TrendBadge value={netChange24h} prefix="$" />
+            </SensitiveValue>
           </div>
         </div>
       </CardContent>

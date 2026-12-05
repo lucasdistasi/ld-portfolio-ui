@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env.ts';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient.tsx';
 import { server } from '@/test/server.ts';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import PortfolioHomePage from './PortfolioHomePage.tsx';
 
 const PORTFOLIO_API = env.api.portfolioBalanceTrackerApiBaseUrl;
@@ -18,6 +19,16 @@ const ASSET_CHANGES_URL = `${PORTFOLIO_API}/v1/portfolio/assets/change`;
 const LATEST_TRANSACTIONS_URL = `${TRANSACTIONS_API}/v1/latest-transactions`;
 
 const cachedAt = '2026-11-10T10:00:00';
+
+beforeEach(() => {
+  localStorage.removeItem('privacy-mode');
+  usePrivacyMode.setState({ isHidden: false });
+});
+
+afterEach(() => {
+  localStorage.removeItem('privacy-mode');
+  usePrivacyMode.setState({ isHidden: false });
+});
 
 function registerDashboardHandlers() {
   const historyRequests: URL[] = [];
@@ -260,6 +271,24 @@ describe('PortfolioHomePage', () => {
     const goldRow = within(transactions).getByRole('cell', { name: 'Gold' }).closest('tr');
     expect(goldRow).not.toBeNull();
     expect(within(goldRow!).getByRole('cell', { name: 'November 9, 2026' })).toBeInTheDocument();
+  });
+
+  it('masks homepage balances and dollar changes while keeping percentage changes visible', async () => {
+    registerDashboardHandlers();
+    usePrivacyMode.getState().toggle();
+
+    renderWithQueryClient(<PortfolioHomePage />);
+
+    const totalSummary = await screen.findByRole('group', { name: 'Total portfolio summary' });
+    expect(totalSummary).toHaveTextContent('••••••');
+    expect(totalSummary).not.toHaveTextContent('$1,000,000.00');
+    expect(totalSummary).not.toHaveTextContent('$1,000.00');
+    expect(totalSummary).toHaveTextContent('0.10%');
+
+    const balanceHistory = screen.getByRole('group', { name: 'Portfolio balance history' });
+    expect(balanceHistory).toHaveTextContent('••••••');
+    expect(balanceHistory).not.toHaveTextContent('$20,000.00');
+    expect(balanceHistory).toHaveTextContent('2.04%');
   });
 
   it('shows empty states for empty chart data and 204 asset/transaction responses', async () => {
