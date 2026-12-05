@@ -30,9 +30,38 @@ if (!HTMLElement.prototype.scrollIntoView) {
 }
 
 class ResizeObserverMock implements ResizeObserver {
-  constructor(_callback: ResizeObserverCallback) {}
+  private readonly callback: ResizeObserverCallback;
 
-  observe(_target: Element, _options?: ResizeObserverOptions) {}
+  constructor(callback: ResizeObserverCallback) {
+    this.callback = callback;
+  }
+
+  observe(target: Element, _options?: ResizeObserverOptions) {
+    const rect = target.getBoundingClientRect();
+    const width = rect.width || 320;
+    const height = rect.height || 200;
+    const size = { inlineSize: width, blockSize: height };
+    const contentRect = {
+      x: rect.x,
+      y: rect.y,
+      width,
+      height,
+      top: rect.top,
+      right: rect.left + width,
+      bottom: rect.top + height,
+      left: rect.left,
+      toJSON: () => ({}),
+    } as DOMRectReadOnly;
+    const entry = {
+      target,
+      contentRect,
+      borderBoxSize: [size],
+      contentBoxSize: [size],
+      devicePixelContentBoxSize: [size],
+    } satisfies ResizeObserverEntry;
+
+    this.callback([entry], this);
+  }
 
   unobserve(_target: Element) {}
 
