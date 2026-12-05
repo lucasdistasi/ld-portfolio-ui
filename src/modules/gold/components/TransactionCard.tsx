@@ -1,4 +1,5 @@
 import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 interface Props {
   transaction: GoldTransactionResponse;
@@ -34,11 +35,15 @@ export function TransactionCard({ transaction }: Props) {
       <div className="grid grid-cols-3 gap-3 text-sm">
         <div className="flex flex-col gap-0.5">
           <span className="text-muted-foreground text-xs">ARS Price</span>
-          <span className="truncate font-semibold text-blue-400">ARS {fmt(transaction.arsPrice)}</span>
+          <span className="truncate font-semibold text-blue-400">
+            ARS <SensitiveValue>{fmt(transaction.arsPrice)}</SensitiveValue>
+          </span>
         </div>
         <div className="flex flex-col gap-0.5">
           <span className="text-muted-foreground text-xs">USD Price</span>
-          <span className="truncate font-semibold text-emerald-400">USD {fmt(transaction.usdPrice)}</span>
+          <span className="truncate font-semibold text-emerald-400">
+            USD <SensitiveValue>{fmt(transaction.usdPrice)}</SensitiveValue>
+          </span>
         </div>
         <div className="flex flex-col gap-0.5">
           <span className="text-muted-foreground text-xs">Currency</span>

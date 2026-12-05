@@ -17,6 +17,7 @@ import type { PageResponse } from '@/shared/types/pageResponse';
 import { AddTransactionDialog } from '../components/AddTransactionDialog.tsx';
 import { ItemDetailDialog } from '../components/ItemDetailDialog';
 import { getRangeFilterErrors } from '@/shared/utils/getRangeFilterErrors';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 type SortField = 'date' | 'arsPrice' | 'usdPrice';
 type SortDir = 'asc' | 'desc';
@@ -356,10 +357,10 @@ export const TransactionsPage = () => {
                     </span>
                   </TableCell>
                   <TableCell className="max-w-[200px] truncate text-right font-semibold">
-                    <span className="text-blue-400">ARS</span> {fmt(tx.arsPrice)}
+                    <span className="text-blue-400">ARS</span> <SensitiveValue>{fmt(tx.arsPrice)}</SensitiveValue>
                   </TableCell>
                   <TableCell className="max-w-[200px] truncate text-right font-semibold">
-                    <span className="text-emerald-400">USD</span> {fmt(tx.usdPrice)}
+                    <span className="text-emerald-400">USD</span> <SensitiveValue>{fmt(tx.usdPrice)}</SensitiveValue>
                   </TableCell>
                   <TableCell className="pr-6 text-right">
                     {'isProcessing' in tx ? (

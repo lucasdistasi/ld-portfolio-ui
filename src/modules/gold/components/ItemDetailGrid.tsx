@@ -1,4 +1,5 @@
 import type { AurumResponse } from '../types/responses/aurumResponse';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 interface Props {
   response: AurumResponse;
@@ -21,12 +22,16 @@ export function ItemDetailGrid({ response }: Props) {
       </div>
       <div className="flex flex-col gap-1">
         <p className="text-muted-foreground text-xs">Grams</p>
-        <p className="text-sm font-semibold">{response.grams}g</p>
+        <p className="text-sm font-semibold">
+          <SensitiveValue>{response.grams}g</SensitiveValue>
+        </p>
       </div>
       <div className="flex flex-col gap-1">
         <p className="text-muted-foreground text-xs">Price</p>
         <p className="text-sm font-semibold">
-          ${Number(response.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+          <SensitiveValue>
+            ${Number(response.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+          </SensitiveValue>
         </p>
       </div>
       <div className="flex flex-col gap-1">

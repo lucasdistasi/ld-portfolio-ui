@@ -1,7 +1,7 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse, delay } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PageResponse } from '@/shared/types/pageResponse';
 import type { AurumResponse } from '@/modules/gold/types/responses/aurumResponse';
 import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse';
@@ -9,6 +9,7 @@ import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { selectOptionWithKeyboard } from '@/test/selectOptionWithKeyboard';
 import { server } from '@/test/server';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import { ItemsPage } from './ItemsPage';
 
 const AURUM_URL = `${env.api.aurumBalanceTrackerApiBaseUrl}/v1/aurum`;
@@ -101,6 +102,18 @@ async function submitGoldItemForm(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('Gold ItemsPage', () => {
+  beforeEach(() => {
+    localStorage.removeItem('privacy-mode');
+    localStorage.removeItem('balances-hidden');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('privacy-mode');
+    localStorage.removeItem('balances-hidden');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
   it('announces loading and renders item details and PnL from the API', async () => {
     server.use(
       http.get(AURUM_URL, async () => {
@@ -157,6 +170,21 @@ describe('Gold ItemsPage', () => {
     expect(missingPnlRow).not.toBeNull();
     expect(within(missingPnlRow!).getByText('—')).toBeInTheDocument();
     expect(screen.queryByRole('status', { name: 'Loading gold items' })).not.toBeInTheDocument();
+  });
+
+  it('masks item weight, valuation, and dollar PnL while leaving percentage PnL visible', async () => {
+    registerPagedItems([item()]);
+    usePrivacyMode.getState().toggle();
+
+    renderWithQueryClient(<ItemsPage />);
+
+    const row = (await screen.findByRole('cell', { name: 'Gold bar 10 g' })).closest('tr');
+    expect(row).not.toBeNull();
+    expect(within(row!).getAllByText('••••••')).toHaveLength(3);
+    expect(within(row!).queryByText('10.00g')).not.toBeInTheDocument();
+    expect(within(row!).queryByText('$1,250.50')).not.toBeInTheDocument();
+    expect(within(row!).queryByText('+$50.00')).not.toBeInTheDocument();
+    expect(within(row!).getByText('+4.00%')).toBeInTheDocument();
   });
 
   it('paginates items and resets to the first page when the page size changes', async () => {
