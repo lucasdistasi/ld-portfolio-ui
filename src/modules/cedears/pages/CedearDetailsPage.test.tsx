@@ -1,11 +1,12 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import { CedearDetailsPage } from './CedearDetailsPage';
 import CedearsPage from './CedearsPage';
 
@@ -91,6 +92,16 @@ function renderCedearRoutes(initialEntry: string) {
 }
 
 describe('CedearDetailsPage', () => {
+  beforeEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
   it('opens from the CEDEAR list, loads normalized ticker details, and switches broker distribution currency', async () => {
     const user = userEvent.setup();
     const detailRequests: URL[] = [];
@@ -155,6 +166,19 @@ describe('CedearDetailsPage', () => {
 
     expect(screen.getByRole('link', { name: 'Back to CEDEARs' })).toHaveAttribute('href', '/cedears');
     expect(screen.getByText('60.0%')).toBeInTheDocument();
+
+    act(() => usePrivacyMode.getState().toggle());
+
+    expect(screen.queryByText('AR$ 1.000.000,00')).not.toBeInTheDocument();
+    expect(screen.queryByText('U$D 2,500.00')).not.toBeInTheDocument();
+    expect(screen.getByText('AR$ 125.000,00')).toBeInTheDocument();
+    expect(screen.getByText('U$D 125.00')).toBeInTheDocument();
+
+    expect(within(quantityCard as HTMLElement).getByText('••••••')).toBeInTheDocument();
+    const maskedIolRow = screen.getByRole('cell', { name: 'IOL' }).closest('tr');
+    expect(maskedIolRow).not.toBeNull();
+    expect(within(maskedIolRow!).getAllByText('••••••')).toHaveLength(3);
+    expect(within(maskedIolRow!).getByText('61.0%')).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: 'Back to CEDEARs' }));
     expect(await screen.findByRole('heading', { name: 'CEDEARs' })).toBeInTheDocument();

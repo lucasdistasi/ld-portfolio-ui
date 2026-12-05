@@ -13,6 +13,7 @@ import { AddTransactionDialog } from '@/modules/cedears/components/AddTransactio
 import type { TransactionForm } from '@/modules/cedears/schemas/transaction.schema';
 import type { CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
 import { sortByBalance } from '@/modules/cedears/utils/sortByBalance';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { Eye } from 'lucide-react';
 
 const amountColumnClass = 'min-w-[9rem] text-center';
@@ -23,6 +24,9 @@ const formatPrice = (val: string | null | undefined, locale: string) =>
 
 const formatBalance = (val: string | null | undefined, locale: string) =>
   val != null && val.trim() !== '' ? `$${Number(val).toLocaleString(locale, { minimumFractionDigits: 2 })}` : '-';
+
+const formatSensitivePnl = (val: string | null | undefined, locale: string) =>
+  val != null && val.trim() !== '' ? <SensitiveValue>{formatPrice(val, locale)}</SensitiveValue> : '-';
 
 const changeColor = (val: number) =>
   val > 0 ? 'text-emerald-400' : val < 0 ? 'text-red-400' : 'text-muted-foreground';
@@ -201,9 +205,11 @@ const CedearsPage = () => {
                         <TableCell className="text-muted-foreground text-center">
                           {cedear.percentage[currencyKey].toFixed(1)}%
                         </TableCell>
-                        <TableCell className="text-muted-foreground text-center">{cedear.quantity}</TableCell>
+                        <TableCell className="text-muted-foreground text-center">
+                          <SensitiveValue>{cedear.quantity}</SensitiveValue>
+                        </TableCell>
                         <TableCell className={`${amountColumnClass} font-semibold`}>
-                          {formatBalance(cedear.balance[currencyKey], locale)}
+                          <SensitiveValue>{formatBalance(cedear.balance[currencyKey], locale)}</SensitiveValue>
                         </TableCell>
                         <TableCell className={`${amountColumnClass} border-border border-l`}>
                           {formatPrice(cedear.currentPrice[currencyKey], locale)}
@@ -221,7 +227,7 @@ const CedearsPage = () => {
                         <TableCell className={amountColumnClass}>
                           <div className="flex flex-col items-center">
                             <span className={`font-medium ${formatPnlColor(historicalPnl?.realizedNet)}`}>
-                              {formatPrice(historicalPnl?.realizedNet, locale)}
+                              {formatSensitivePnl(historicalPnl?.realizedNet, locale)}
                             </span>
                             <span className="text-muted-foreground text-xs">
                               {formatPercentage(historicalPnl?.realizedPct, locale)}
@@ -231,7 +237,7 @@ const CedearsPage = () => {
                         <TableCell className={amountColumnClass}>
                           <div className="flex flex-col items-center">
                             <span className={`font-medium ${formatPnlColor(historicalPnl?.unrealizedNet)}`}>
-                              {formatPrice(historicalPnl?.unrealizedNet, locale)}
+                              {formatSensitivePnl(historicalPnl?.unrealizedNet, locale)}
                             </span>
                             <span className="text-muted-foreground text-xs">
                               {formatPercentage(historicalPnl?.unrealizedPct, locale)}

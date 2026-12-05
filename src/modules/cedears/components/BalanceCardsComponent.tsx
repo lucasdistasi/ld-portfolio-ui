@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { TrendBadge } from '@/shared/components/TrendBadge';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { useGetBalanceSummary } from '@/modules/cedears/hooks/useGetBalanceSummary';
 
 export const BalanceCardsComponent = () => {
@@ -85,17 +86,21 @@ export const BalanceCardsComponent = () => {
           <div>
             <p className="text-muted-foreground text-xs">Balance</p>
             <p className="text-2xl font-semibold text-blue-400">
-              $
-              {Number(arsBalance).toLocaleString('es-AR', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
+              <SensitiveValue>
+                $
+                {Number(arsBalance).toLocaleString('es-AR', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </SensitiveValue>
             </p>
           </div>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-muted-foreground text-xs">Net 24h</p>
-              <TrendBadge value={arsMoneyChange} prefix="$" />
+              <SensitiveValue>
+                <TrendBadge value={arsMoneyChange} prefix="$" />
+              </SensitiveValue>
             </div>
             <div className="text-right">
               <p className="text-muted-foreground text-xs">% 24h</p>
@@ -114,17 +119,21 @@ export const BalanceCardsComponent = () => {
           <div>
             <p className="text-muted-foreground text-xs">Balance</p>
             <p className="text-2xl font-semibold text-emerald-400">
-              $
-              {Number(usdBalance).toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
+              <SensitiveValue>
+                $
+                {Number(usdBalance).toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </SensitiveValue>
             </p>
           </div>
           <div className="flex items-center justify-between">
             <div>
               <p className="text-muted-foreground text-xs">Net 24h</p>
-              <TrendBadge value={usdMoneyChange} prefix="$" />
+              <SensitiveValue>
+                <TrendBadge value={usdMoneyChange} prefix="$" />
+              </SensitiveValue>
             </div>
             <div className="text-right">
               <p className="text-muted-foreground text-xs">% 24h</p>

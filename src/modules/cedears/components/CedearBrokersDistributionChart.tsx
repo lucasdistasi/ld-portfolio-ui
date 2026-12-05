@@ -3,6 +3,7 @@ import { Pie, PieChart, Tooltip } from 'recharts';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { Button } from '@/shared/shadcn/components/ui/button';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import type { CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
 
 interface BrokerAllocation {
@@ -44,7 +45,9 @@ function BrokerTooltip({ active, payload, currency }: TooltipProps) {
     <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
       <p className="text-muted-foreground text-xs">{item.name}</p>
       <p className="text-foreground text-sm font-semibold">{item.value.toFixed(1)}%</p>
-      <p className="text-muted-foreground text-xs">{formatBalance(item.payload.balance, currency)}</p>
+      <p className="text-muted-foreground text-xs">
+        <SensitiveValue>{formatBalance(item.payload.balance, currency)}</SensitiveValue>
+      </p>
     </div>
   );
 }
@@ -123,7 +126,9 @@ export const CedearBrokersDistributionChart = ({ brokers }: CedearBrokersDistrib
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-foreground text-sm font-semibold">{entry.value.toFixed(1)}%</p>
-                    <p className="text-muted-foreground text-xs">{formatBalance(entry.balance, currency)}</p>
+                    <p className="text-muted-foreground text-xs">
+                      <SensitiveValue>{formatBalance(entry.balance, currency)}</SensitiveValue>
+                    </p>
                   </div>
                 </div>
               ))}

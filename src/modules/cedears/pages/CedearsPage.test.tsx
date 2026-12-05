@@ -1,12 +1,13 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { http, HttpResponse, delay } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { selectOptionWithKeyboard } from '@/test/selectOptionWithKeyboard';
 import { server } from '@/test/server';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import CedearsPage from './CedearsPage';
 
 const CEDEARS_INSIGHTS_URL = `${env.api.cedearsBalanceTrackerApiBaseUrl}/v1/insights/cedears`;
@@ -64,6 +65,16 @@ function cedear(ticker: string) {
 }
 
 describe('CedearsPage', () => {
+  beforeEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
   it('shows a loading skeleton before CEDEAR data arrives', async () => {
     server.use(
       http.get(CEDEARS_INSIGHTS_URL, async () => {
@@ -134,6 +145,20 @@ describe('CedearsPage', () => {
 
     await user.clear(search);
     expect(screen.queryByText('No cedears match your search')).not.toBeInTheDocument();
+
+    act(() => usePrivacyMode.getState().toggle());
+
+    const privateUsdRow = screen.getByRole('cell', { name: 'SPY' }).closest('tr');
+    expect(privateUsdRow).not.toBeNull();
+    expect(within(privateUsdRow!).getAllByText('••••••')).toHaveLength(4);
+    expect(within(privateUsdRow!).queryByText('$12.00')).not.toBeInTheDocument();
+    expect(within(privateUsdRow!).queryByText('$10.10')).not.toBeInTheDocument();
+    expect(within(privateUsdRow!).queryByText('$11.11')).not.toBeInTheDocument();
+    expect(within(privateUsdRow!).getByText('$6.00')).toBeInTheDocument();
+    expect(within(privateUsdRow!).getByText('$5.00')).toBeInTheDocument();
+    expect(within(privateUsdRow!).getByText('$7.77')).toBeInTheDocument();
+    expect(within(privateUsdRow!).getByText('+1.50%')).toBeInTheDocument();
+    expect(within(privateUsdRow!).getByText('+2.50%')).toBeInTheDocument();
   });
 
   it('renders the empty state when the selected currency has no CEDEARs', async () => {

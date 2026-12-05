@@ -1,7 +1,7 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse, delay } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PageResponse } from '@/shared/types/pageResponse';
 import type { CedearTransactionResponse } from '@/modules/transactions/types/responses/cedearTransactionResponse';
 import { env } from '@/shared/config/env';
@@ -10,6 +10,7 @@ import { server } from '@/test/server';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { selectOptionWithKeyboard } from '@/test/selectOptionWithKeyboard';
 import { TransactionsPage } from './TransactionsPage';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 
 const TRANSACTIONS_URL = `${env.api.transactionServiceApiBaseUrl}/v1/cedear-transactions`;
 const CEDEARS_TRANSACTIONS_URL = `${env.api.cedearsBalanceTrackerApiBaseUrl}/v1/transactions`;
@@ -104,6 +105,16 @@ async function applyTransactionFilters(
 }
 
 describe('Cedears TransactionsPage', () => {
+  beforeEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
   it('announces loading and then renders transactions returned by the API', async () => {
     const spy = transaction({ ticker: 'SPY' });
     server.use(
@@ -150,6 +161,15 @@ describe('Cedears TransactionsPage', () => {
     expect(within(transactionRow!).getByText('1,000.00')).toBeInTheDocument();
     expect(within(transactionRow!).getByText('IOL')).toBeInTheDocument();
     expect(within(transactionRow!).getByText('Yes')).toBeInTheDocument();
+
+    act(() => usePrivacyMode.getState().toggle());
+
+    const maskedTransactionRow = screen.getByRole('cell', { name: 'SPY' }).closest('tr');
+    expect(maskedTransactionRow).not.toBeNull();
+    expect(within(maskedTransactionRow!).getAllByText('••••••')).toHaveLength(3);
+    expect(within(maskedTransactionRow!).queryByText('5,000.00')).not.toBeInTheDocument();
+    expect(within(maskedTransactionRow!).queryByText('50.00')).not.toBeInTheDocument();
+    expect(within(maskedTransactionRow!).getByText('1,000.00')).toBeInTheDocument();
 
     const appliedRequest = requests.at(-1);
     expect(appliedRequest).toBeDefined();
