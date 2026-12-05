@@ -12,6 +12,8 @@ import { AddTransactionDialog } from '@/modules/crypto/components/AddTransaction
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Pencil, ArrowLeftRight, CircleHelp } from 'lucide-react';
 import { cryptoPlatforms } from '@/modules/mocks/data/crypto.ts';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 
 interface CryptoRow {
   name: string;
@@ -79,6 +81,7 @@ const TOTAL_BTC = TOTAL_USD / BTC_PRICE;
 
 export const PlatformDetailsPage = () => {
   const { id = 'unknown' } = useParams<{ id: string }>();
+  const isPrivacyModeEnabled = usePrivacyMode((state) => state.isHidden);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCrypto, setEditingCrypto] = useState<CryptoRow | null>(null);
   const [editQuantity, setEditQuantity] = useState('');
@@ -169,11 +172,13 @@ export const PlatformDetailsPage = () => {
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-semibold">
-              $
-              {TOTAL_USD.toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
+              <SensitiveValue>
+                $
+                {TOTAL_USD.toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </SensitiveValue>
             </p>
           </CardContent>
         </Card>
@@ -185,7 +190,9 @@ export const PlatformDetailsPage = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">₿ {TOTAL_BTC.toFixed(4)}</p>
+            <p className="text-2xl font-semibold">
+              <SensitiveValue>₿ {TOTAL_BTC.toFixed(4)}</SensitiveValue>
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -220,18 +227,24 @@ export const PlatformDetailsPage = () => {
                   </div>
                 </TableCell>
                 <TableCell className="text-right font-mono text-sm">
-                  {row.quantity > 0
-                    ? row.quantity.toLocaleString('en-US', {
+                  {row.quantity > 0 ? (
+                    <SensitiveValue>
+                      {row.quantity.toLocaleString('en-US', {
                         maximumFractionDigits: 4,
-                      })
-                    : '—'}
+                      })}
+                    </SensitiveValue>
+                  ) : (
+                    '—'
+                  )}
                 </TableCell>
                 <TableCell className="text-muted-foreground text-right">{row.percentage.toFixed(1)}%</TableCell>
                 <TableCell className="text-right font-semibold">
-                  $
-                  {row.usdBalance.toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                  })}
+                  <SensitiveValue>
+                    $
+                    {row.usdBalance.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                    })}
+                  </SensitiveValue>
                 </TableCell>
                 <TableCell className="pr-6 text-right">
                   <div className="flex items-center justify-end gap-2">
@@ -287,8 +300,9 @@ export const PlatformDetailsPage = () => {
                 </label>
                 <Input
                   id="edit-crypto-quantity"
-                  type="number"
-                  step="any"
+                  type={isPrivacyModeEnabled ? 'password' : 'number'}
+                  inputMode={isPrivacyModeEnabled ? 'decimal' : undefined}
+                  step={isPrivacyModeEnabled ? undefined : 'any'}
                   value={editQuantity}
                   onChange={(event) => setEditQuantity(event.target.value)}
                   className="bg-background border-border"
@@ -338,10 +352,11 @@ export const PlatformDetailsPage = () => {
                 </div>
                 <Input
                   id="transfer-quantity"
-                  type="number"
-                  min="0"
-                  max={transferringCrypto.quantity}
-                  step="any"
+                  type={isPrivacyModeEnabled ? 'password' : 'number'}
+                  inputMode={isPrivacyModeEnabled ? 'decimal' : undefined}
+                  min={isPrivacyModeEnabled ? undefined : '0'}
+                  max={isPrivacyModeEnabled ? undefined : transferringCrypto.quantity}
+                  step={isPrivacyModeEnabled ? undefined : 'any'}
                   value={transferQuantity}
                   onChange={(event) => setTransferQuantity(event.target.value)}
                   aria-invalid={transferQuantity.trim() !== '' && !isTransferQuantityValid}
@@ -349,7 +364,10 @@ export const PlatformDetailsPage = () => {
                   className="bg-background border-border"
                 />
                 <p id="transfer-quantity-hint" className="text-muted-foreground text-xs">
-                  Available: {transferringCrypto.quantity.toLocaleString('en-US', { maximumFractionDigits: 4 })}
+                  Available:{' '}
+                  <SensitiveValue>
+                    {transferringCrypto.quantity.toLocaleString('en-US', { maximumFractionDigits: 4 })}
+                  </SensitiveValue>
                 </p>
                 {transferQuantity.trim() !== '' && !isTransferQuantityValid && (
                   <p className="text-xs text-red-400">
@@ -362,9 +380,10 @@ export const PlatformDetailsPage = () => {
                 <div className="flex gap-2">
                   <Input
                     id="transfer-network-fee"
-                    type="number"
-                    min="0"
-                    step="any"
+                    type={isPrivacyModeEnabled ? 'password' : 'number'}
+                    inputMode={isPrivacyModeEnabled ? 'decimal' : undefined}
+                    min={isPrivacyModeEnabled ? undefined : '0'}
+                    step={isPrivacyModeEnabled ? undefined : 'any'}
                     value={networkFee}
                     onChange={(event) => setNetworkFee(event.target.value)}
                     required

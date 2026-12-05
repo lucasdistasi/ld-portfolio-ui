@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { CryptoResponse } from '@/modules/crypto/types/CryptoResponse.ts';
 import { Eye } from 'lucide-react';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 const ALL_CRYPTOS: CryptoResponse[] = [
   {
@@ -421,14 +422,16 @@ const CryptosPage = () => {
                       {portfolioBalance > 0 ? ((crypto.balance / portfolioBalance) * 100).toFixed(2) : '0.00'}%
                     </TableCell>
                     <TableCell className="text-center font-semibold tabular-nums">
-                      $
-                      {crypto.balance.toLocaleString('en-US', {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}
+                      <SensitiveValue>
+                        $
+                        {crypto.balance.toLocaleString('en-US', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </SensitiveValue>
                     </TableCell>
                     <TableCell className="text-center tabular-nums">
-                      {quantity.toLocaleString('en-US', { maximumFractionDigits: 8 })}
+                      <SensitiveValue>{quantity.toLocaleString('en-US', { maximumFractionDigits: 8 })}</SensitiveValue>
                     </TableCell>
                     <TableCell className="border-border border-l text-center tabular-nums">
                       $
@@ -455,7 +458,7 @@ const CryptosPage = () => {
                     <TableCell className="text-center">
                       <div className="flex flex-col items-center">
                         <span className={`font-medium tabular-nums ${changeClass(crypto.realizedPnl)}`}>
-                          {formatCurrency(crypto.realizedPnl)}
+                          <SensitiveValue>{formatCurrency(crypto.realizedPnl)}</SensitiveValue>
                         </span>
                         <span className="text-muted-foreground text-xs">
                           {formatChange(crypto.realizedPnlPercentage)}
@@ -465,7 +468,7 @@ const CryptosPage = () => {
                     <TableCell className="text-center">
                       <div className="flex flex-col items-center">
                         <span className={`font-medium tabular-nums ${changeClass(unrealizedPnl)}`}>
-                          {formatCurrency(unrealizedPnl)}
+                          <SensitiveValue>{formatCurrency(unrealizedPnl)}</SensitiveValue>
                         </span>
                         <span className="text-muted-foreground text-xs">{formatChange(unrealizedPnlPercentage)}</span>
                       </div>

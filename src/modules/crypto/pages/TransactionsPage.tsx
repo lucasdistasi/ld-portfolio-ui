@@ -16,6 +16,7 @@ import {
   type TransactionSort,
 } from '@/modules/crypto/utils/filterAndSortTransactions';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 // ── mock data ────────────────────────────────────────────────────────────────
 const ALL_TRANSACTIONS: Transaction[] = [
@@ -472,7 +473,9 @@ export const TransactionsPage = () => {
                       {tx.type}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right font-semibold">${fmt(tx.netAmount)}</TableCell>
+                  <TableCell className="text-right font-semibold">
+                    <SensitiveValue>${fmt(tx.netAmount)}</SensitiveValue>
+                  </TableCell>
                   <TableCell className="text-muted-foreground pr-6">{tx.exchange}</TableCell>
                 </TableRow>
               ))
