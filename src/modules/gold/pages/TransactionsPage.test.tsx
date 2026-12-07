@@ -79,13 +79,11 @@ async function fillItemForm(user: ReturnType<typeof userEvent.setup>, dialog: HT
 describe('Gold TransactionsPage', () => {
   beforeEach(() => {
     localStorage.removeItem('privacy-mode');
-    localStorage.removeItem('balances-hidden');
     act(() => usePrivacyMode.setState({ isHidden: false }));
   });
 
   afterEach(() => {
     localStorage.removeItem('privacy-mode');
-    localStorage.removeItem('balances-hidden');
     act(() => usePrivacyMode.setState({ isHidden: false }));
   });
 

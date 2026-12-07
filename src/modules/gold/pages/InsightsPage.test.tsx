@@ -17,13 +17,11 @@ const TROY_OUNCE_URL = `${GOLD_API_URL}/v1/gold/troy-ounce`;
 
 beforeEach(() => {
   localStorage.removeItem('privacy-mode');
-  localStorage.removeItem('balances-hidden');
   act(() => usePrivacyMode.setState({ isHidden: false }));
 });
 
 afterEach(() => {
   localStorage.removeItem('privacy-mode');
-  localStorage.removeItem('balances-hidden');
   act(() => usePrivacyMode.setState({ isHidden: false }));
 });
 

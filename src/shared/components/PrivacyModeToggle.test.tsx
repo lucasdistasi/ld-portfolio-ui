@@ -7,13 +7,11 @@ import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 describe('PrivacyModeToggle', () => {
   beforeEach(() => {
     localStorage.removeItem('privacy-mode');
-    localStorage.removeItem('balances-hidden');
     act(() => usePrivacyMode.setState({ isHidden: false }));
   });
 
   afterEach(() => {
     localStorage.removeItem('privacy-mode');
-    localStorage.removeItem('balances-hidden');
     act(() => usePrivacyMode.setState({ isHidden: false }));
   });
 

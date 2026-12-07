@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 
 const STORAGE_KEY = 'privacy-mode';
-const LEGACY_STORAGE_KEY = 'balances-hidden';
 
 interface PrivacyModeState {
   isHidden: boolean;
@@ -10,15 +9,7 @@ interface PrivacyModeState {
 
 function getInitialIsHidden() {
   const storedValue = localStorage.getItem(STORAGE_KEY);
-  if (storedValue != null) return storedValue === 'true';
-
-  const legacyValue = localStorage.getItem(LEGACY_STORAGE_KEY);
-  if (legacyValue === 'true') {
-    localStorage.setItem(STORAGE_KEY, legacyValue);
-    return true;
-  }
-
-  return false;
+  return storedValue === 'true';
 }
 
 export const usePrivacyMode = create<PrivacyModeState>()((set) => ({
@@ -28,7 +19,6 @@ export const usePrivacyMode = create<PrivacyModeState>()((set) => ({
     set((state) => {
       const isHidden = !state.isHidden;
       localStorage.setItem(STORAGE_KEY, String(isHidden));
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
 
       return { isHidden };
     }),

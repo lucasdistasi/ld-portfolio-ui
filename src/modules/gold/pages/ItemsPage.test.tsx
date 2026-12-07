@@ -104,13 +104,11 @@ async function submitGoldItemForm(user: ReturnType<typeof userEvent.setup>) {
 describe('Gold ItemsPage', () => {
   beforeEach(() => {
     localStorage.removeItem('privacy-mode');
-    localStorage.removeItem('balances-hidden');
     act(() => usePrivacyMode.setState({ isHidden: false }));
   });
 
   afterEach(() => {
     localStorage.removeItem('privacy-mode');
-    localStorage.removeItem('balances-hidden');
     act(() => usePrivacyMode.setState({ isHidden: false }));
   });
 
