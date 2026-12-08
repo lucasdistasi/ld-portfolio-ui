@@ -253,8 +253,17 @@ describe('PortfolioHomePage', () => {
     expect(within(rangeControls).getByRole('button', { name: '1M' })).toHaveAttribute('aria-pressed', 'true');
     expect(balanceHistory).toHaveTextContent('Balance — Last Month');
 
-    expect(screen.getByRole('group', { name: 'Crypto Fear & Greed Index' })).toHaveTextContent('65');
-    expect(screen.getByRole('group', { name: 'Stocks Fear & Greed Index' })).toHaveTextContent('45');
+    const cryptoFearGreed = screen.getByRole('group', { name: 'Crypto Fear & Greed Index' });
+    expect(cryptoFearGreed).toHaveTextContent('CoinGecko');
+    expect(cryptoFearGreed).toHaveTextContent('12');
+    expect(cryptoFearGreed).toHaveTextContent('CoinMarketCap');
+    expect(cryptoFearGreed).toHaveTextContent('4');
+    expect(cryptoFearGreed).toHaveTextContent('Alternative.me');
+    expect(cryptoFearGreed).toHaveTextContent('7');
+
+    const stocksFearGreed = screen.getByRole('group', { name: 'Stocks Fear & Greed Index' });
+    expect(stocksFearGreed).toHaveTextContent('45');
+    expect(stocksFearGreed).toHaveTextContent('Source: FearGreedMeter');
     expect(screen.getByRole('group', { name: 'Portfolio allocation' })).toHaveTextContent('50%');
     expect(screen.getByRole('group', { name: 'Top assets allocation' })).toHaveTextContent('BTC');
 

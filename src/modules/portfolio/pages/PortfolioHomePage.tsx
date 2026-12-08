@@ -1,6 +1,7 @@
 import { PortfolioCard } from '@/modules/portfolio/components/PortfolioCard';
 import { DatesBalanceChart } from '@/modules/portfolio/components/DatesBalanceChart.tsx';
 import { FearGreedCard } from '@/modules/portfolio/components/FearGreedCard';
+import { FearGreedComparisonCard } from '@/modules/portfolio/components/FearGreedComparisonCard';
 import { AllocationChart } from '@/modules/portfolio/components/AllocationChart';
 import { TopAssetsChart } from '@/modules/portfolio/components/TopAssetsChart';
 import { LatestTransactions } from '@/modules/portfolio/components/LatestTransactions.tsx';
@@ -13,6 +14,12 @@ import type { TotalBalancesResponse } from '@/modules/portfolio/types/responses/
 import { StockTicker } from '@/modules/portfolio/components/StockTicker.tsx';
 import { useGetAssetChanges } from '@/modules/portfolio/hooks/useGetAssetChanges.ts';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+
+const cryptoFearGreedIndexes = [
+  { source: 'CoinGecko', value: 12 },
+  { source: 'CoinMarketCap', value: 4 },
+  { source: 'Alternative.me', value: 7 },
+];
 
 const toCardProps = (asset: TotalBalancesResponse['data']['all'] | undefined, title: string): PortfolioCardProps => ({
   title,
@@ -31,11 +38,6 @@ const PortfolioHomePage = () => {
     error: totalBalancesError,
   } = useGetTotalBalancesSummary();
   const { data: assetChangesResponse } = useGetAssetChanges();
-
-  const cryptoData = fgData?.crypto ?? {
-    value: 0,
-    description: 'Unknown',
-  };
   const stocksData = fgData?.stock ?? { value: 0, description: 'Unknown' };
 
   return (
@@ -111,8 +113,8 @@ const PortfolioHomePage = () => {
             </Card>
           ) : (
             <>
-              <FearGreedCard title="Crypto Fear & Greed Index" value={cryptoData.value} />
-              <FearGreedCard title="Stocks Fear & Greed Index" value={stocksData.value} />
+              <FearGreedComparisonCard title="Crypto Fear & Greed Index" indexes={cryptoFearGreedIndexes} />
+              <FearGreedCard title="Stocks Fear & Greed Index" source="FearGreedMeter" value={stocksData.value} />
             </>
           )}
         </div>
