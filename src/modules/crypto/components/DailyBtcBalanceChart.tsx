@@ -6,6 +6,8 @@ import { Button } from '@/shared/shadcn/components/ui/button';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { type RangeKey, RANGES } from '@/shared/types/date-range.ts';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 
 interface DataPoint {
   label: string;
@@ -138,7 +140,9 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   return (
     <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
       <p className="text-muted-foreground mb-1 text-xs">{label}</p>
-      <p className="text-sm font-semibold text-amber-400">₿ {Number(payload[0].value).toFixed(4)}</p>
+      <p className="text-sm font-semibold text-amber-400">
+        <SensitiveValue>₿ {Number(payload[0].value).toFixed(4)}</SensitiveValue>
+      </p>
     </div>
   );
 }
@@ -146,6 +150,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 export function DailyBtcBalanceChart() {
   const [range, setRange] = useState<RangeKey>('1W');
   const data = MOCK_DATA[range];
+  const isPrivacyModeEnabled = usePrivacyMode((state) => state.isHidden);
 
   const net = data[data.length - 1].btc - data[0].btc;
   const pct = (net / data[0].btc) * 100;
@@ -160,7 +165,9 @@ export function DailyBtcBalanceChart() {
           <CardTitle className="text-foreground text-base font-semibold">{RANGE_LABELS[range]}</CardTitle>
           <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
             <TrendIcon className="h-4 w-4" />
-            {positive ? '+' : ''}₿{Math.abs(net).toFixed(4)}
+            <SensitiveValue>
+              {positive ? '+' : ''}₿{Math.abs(net).toFixed(4)}
+            </SensitiveValue>
             <span className="text-xs opacity-75">
               ({positive ? '+' : ''}
               {pct.toFixed(2)}%)
@@ -222,7 +229,7 @@ export function DailyBtcBalanceChart() {
               tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
               axisLine={false}
               tickLine={false}
-              tickFormatter={(v: number) => `₿${v.toFixed(3)}`}
+              tickFormatter={(value: number) => (isPrivacyModeEnabled ? '••••••' : `₿${value.toFixed(3)}`)}
               width={64}
             />
             <Tooltip content={<CustomTooltip />} />

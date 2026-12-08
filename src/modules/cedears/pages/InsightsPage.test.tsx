@@ -1,10 +1,11 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import { InsightsPage } from './InsightsPage';
 
 const CEDEARS_API_URL = env.api.cedearsBalanceTrackerApiBaseUrl;
@@ -15,6 +16,16 @@ const TOP_CEDEARS_URL = `${CEDEARS_API_URL}/v1/insights/top-cedears`;
 const INSIGHTS_BROKERS_URL = `${CEDEARS_API_URL}/v1/insights/brokers`;
 
 describe('Cedears InsightsPage', () => {
+  beforeEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
   it('renders insight data and requests a new balance-history range when selected', async () => {
     const user = userEvent.setup();
     const historyRequests: URL[] = [];
@@ -186,6 +197,24 @@ describe('Cedears InsightsPage', () => {
       expect(historyRequests.some((url) => url.searchParams.get('dateRange') === 'THREE_MONTHS')).toBe(true);
     });
     expect(within(arsHistoryChart).getByText('ARS Balance — Last Month')).toBeInTheDocument();
+
+    act(() => usePrivacyMode.getState().toggle());
+
+    expect(screen.queryByText('$1.000.000,00')).not.toBeInTheDocument();
+    expect(screen.queryByText('$2,500.50')).not.toBeInTheDocument();
+    expect(screen.queryByText('+$1,234.56')).not.toBeInTheDocument();
+    expect(screen.queryByText('+$12.34')).not.toBeInTheDocument();
+    expect(screen.getByText('+1.20%')).toBeInTheDocument();
+    expect(screen.getByText('-0.50%')).toBeInTheDocument();
+    expect(screen.getByText('ARS 1.500')).toBeInTheDocument();
+    expect(screen.getByText('$ 99.95')).toBeInTheDocument();
+
+    expect(within(cedearsDistribution).queryByText('$100,000.00')).not.toBeInTheDocument();
+    expect(within(cedearsDistribution).getByText('72.00%')).toBeInTheDocument();
+    expect(within(brokersDistribution).queryByText('$1,500.00')).not.toBeInTheDocument();
+    expect(within(brokersDistribution).getByText('55.00%')).toBeInTheDocument();
+    expect(arsHistoryChart).toHaveTextContent('••••••');
+    expect(arsHistoryChart).not.toHaveTextContent('10.000,00');
   });
 
   it('shows a range-specific history error without affecting the other currency chart', async () => {

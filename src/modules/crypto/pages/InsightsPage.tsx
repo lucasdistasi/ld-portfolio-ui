@@ -4,6 +4,7 @@ import { DailyBalanceChart } from '@/modules/crypto/components/DailyBalanceChart
 import { DailyBtcBalanceChart } from '@/modules/crypto/components/DailyBtcBalanceChart';
 import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 const TOTAL_HOLDINGS = {
   balance: 18_200.4,
@@ -97,22 +98,26 @@ export const InsightsPage = () => {
             <div>
               <p className="text-muted-foreground text-xs">Balance</p>
               <p className="text-2xl font-semibold">
-                $
-                {TOTAL_HOLDINGS.balance.toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+                <SensitiveValue>
+                  $
+                  {TOTAL_HOLDINGS.balance.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </SensitiveValue>
               </p>
             </div>
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-muted-foreground text-xs">Net 24h</p>
                 <p className={`text-sm font-medium ${holdingsTrendColor}`}>
-                  {TOTAL_HOLDINGS.netChange24h >= 0 ? '+' : ''}$
-                  {Math.abs(TOTAL_HOLDINGS.netChange24h).toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
+                  <SensitiveValue>
+                    {TOTAL_HOLDINGS.netChange24h >= 0 ? '+' : ''}$
+                    {Math.abs(TOTAL_HOLDINGS.netChange24h).toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </SensitiveValue>
                 </p>
               </div>
               <div className="text-right">
@@ -137,12 +142,16 @@ export const InsightsPage = () => {
           <CardContent className="space-y-3">
             <div>
               <p className="text-muted-foreground text-xs">BTC equivalent</p>
-              <p className="text-2xl font-semibold">₿ {BTC_VALUE.btc.toFixed(4)}</p>
+              <p className="text-2xl font-semibold">
+                <SensitiveValue>₿ {BTC_VALUE.btc.toFixed(4)}</SensitiveValue>
+              </p>
             </div>
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-muted-foreground text-xs">Net 24h</p>
-                <TrendBadge value={BTC_VALUE.netChange24h} prefix="₿" />
+                <SensitiveValue>
+                  <TrendBadge value={BTC_VALUE.netChange24h} prefix="₿" />
+                </SensitiveValue>
               </div>
               <div className="text-right">
                 <p className="text-muted-foreground text-xs">% 24h</p>
@@ -163,17 +172,21 @@ export const InsightsPage = () => {
             <div>
               <p className="text-muted-foreground text-xs">Total (USDT + USDC)</p>
               <p className="text-2xl font-semibold">
-                $
-                {LIQUIDITY.total.toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+                <SensitiveValue>
+                  $
+                  {LIQUIDITY.total.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </SensitiveValue>
               </p>
             </div>
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-muted-foreground text-xs">Net 24h</p>
-                <TrendBadge value={LIQUIDITY.netChange24h} prefix="$" />
+                <SensitiveValue>
+                  <TrendBadge value={LIQUIDITY.netChange24h} prefix="$" />
+                </SensitiveValue>
               </div>
               <div className="text-right">
                 <p className="text-muted-foreground text-xs">% 24h</p>

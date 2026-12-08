@@ -1,0 +1,134 @@
+import { act, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { renderWithQueryClient } from '@/test/renderWithQueryClient';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
+import CryptosPage from './CryptosPage';
+import { InsightsPage } from './InsightsPage';
+import { CryptoDetailsPage } from './CryptoDetailsPage';
+import { PlatformDetailsPage } from './PlatformDetailsPage';
+import { TransactionsPage } from './TransactionsPage';
+
+function enablePrivacyMode() {
+  act(() => usePrivacyMode.setState({ isHidden: true }));
+}
+
+function renderCryptoDetails(path: string) {
+  return renderWithQueryClient(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="/cryptos/:id" element={<CryptoDetailsPage />} />
+        <Route path="/cryptos/platforms/:id" element={<PlatformDetailsPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+}
+
+describe('Crypto privacy mode', () => {
+  beforeEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
+  it('masks crypto balances, holdings, and dollar PnL while leaving prices and percentages visible', () => {
+    enablePrivacyMode();
+    renderWithQueryClient(
+      <MemoryRouter>
+        <CryptosPage />
+      </MemoryRouter>,
+    );
+
+    const bitcoinRow = screen.getByText('Bitcoin').closest('tr');
+    expect(bitcoinRow).not.toBeNull();
+    expect(within(bitcoinRow!).getAllByText('••••••')).toHaveLength(4);
+    expect(bitcoinRow).not.toHaveTextContent('$15,600.00');
+    expect(bitcoinRow).not.toHaveTextContent('$1,850.00');
+    expect(bitcoinRow).not.toHaveTextContent('$1,050.00');
+    expect(within(bitcoinRow!).getByText('$62,400.00')).toBeInTheDocument();
+    expect(within(bitcoinRow!).getByText('$58,200.00')).toBeInTheDocument();
+    expect(within(bitcoinRow!).getByText('+12.45%')).toBeInTheDocument();
+  });
+
+  it('masks crypto insight amounts and chart scales while preserving percentages and public market changes', () => {
+    enablePrivacyMode();
+    renderWithQueryClient(<InsightsPage />);
+
+    expect(screen.queryByText('$18,200.40')).not.toBeInTheDocument();
+    expect(screen.queryByText('-$206.50')).not.toBeInTheDocument();
+    expect(screen.queryByText('₿ 0.2917')).not.toBeInTheDocument();
+    expect(screen.queryByText('+₿0.0031')).not.toBeInTheDocument();
+    expect(screen.queryByText('$2,100.50')).not.toBeInTheDocument();
+    expect(screen.queryByText('+$55.20')).not.toBeInTheDocument();
+    expect(screen.getByText('-1.12%')).toBeInTheDocument();
+    expect(screen.getByText('+1.07')).toBeInTheDocument();
+    expect(screen.getByText('+2.70')).toBeInTheDocument();
+    expect(screen.getByText('+$7.81')).toBeInTheDocument();
+
+    const dollarHistory = screen.getByText('Daily Balance - Last Week').closest('[data-slot="card"]');
+    expect(dollarHistory).not.toBeNull();
+    expect(dollarHistory).toHaveTextContent('••••••');
+    expect(dollarHistory).not.toHaveTextContent('$2,300.00');
+    expect(dollarHistory).toHaveTextContent('-11.22%');
+
+    const btcHistory = screen.getByText('BTC Balance - Last Week').closest('[data-slot="card"]');
+    expect(btcHistory).not.toBeNull();
+    expect(btcHistory).toHaveTextContent('••••••');
+    expect(btcHistory).not.toHaveTextContent('0.0308');
+    expect(btcHistory).toHaveTextContent('-9.55%');
+  });
+
+  it('masks crypto detail position values', () => {
+    enablePrivacyMode();
+    renderCryptoDetails('/cryptos/bitcoin');
+
+    expect(screen.queryByText('$18,202.40')).not.toBeInTheDocument();
+    expect(screen.queryByText('₿ 0.2917')).not.toBeInTheDocument();
+
+    const binanceRow = screen.getByRole('cell', { name: 'Binance' }).closest('tr');
+    expect(binanceRow).not.toBeNull();
+    expect(within(binanceRow!).getAllByText('••••••')).toHaveLength(3);
+    expect(within(binanceRow!).getByText('42.5%')).toBeInTheDocument();
+  });
+
+  it('masks platform balances, holdings, and available transfer quantity', async () => {
+    const user = userEvent.setup();
+    enablePrivacyMode();
+    renderCryptoDetails('/cryptos/platforms/3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60');
+
+    expect(screen.queryByText('$47,676.40')).not.toBeInTheDocument();
+    expect(screen.queryByText('₿ 0.7640')).not.toBeInTheDocument();
+
+    const bitcoinRow = screen.getByText('Bitcoin').closest('tr');
+    expect(bitcoinRow).not.toBeNull();
+    expect(within(bitcoinRow!).getAllByText('••••••')).toHaveLength(2);
+    expect(within(bitcoinRow!).getByText('38.2%')).toBeInTheDocument();
+
+    await user.click(within(bitcoinRow!).getByRole('button', { name: 'Transfer' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('••••••')).toBeInTheDocument();
+    expect(within(dialog).queryByText('0.2917')).not.toBeInTheDocument();
+    expect(within(dialog).getByLabelText('Quantity to transfer')).toHaveAttribute('type', 'password');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    const updatedBitcoinRow = screen.getByText('Bitcoin').closest('tr');
+    expect(updatedBitcoinRow).not.toBeNull();
+    await user.click(within(updatedBitcoinRow!).getByRole('button', { name: 'Edit' }));
+    expect(screen.getByLabelText('Quantity')).toHaveAttribute('type', 'password');
+  });
+
+  it('masks net amounts in crypto transaction history', () => {
+    enablePrivacyMode();
+    renderWithQueryClient(<TransactionsPage />);
+
+    const bitcoinRow = screen.getByText('Bitcoin').closest('tr');
+    expect(bitcoinRow).not.toBeNull();
+    expect(within(bitcoinRow!).getByText('••••••')).toBeInTheDocument();
+    expect(bitcoinRow).not.toHaveTextContent('$3,120.00');
+  });
+});

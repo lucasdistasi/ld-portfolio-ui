@@ -7,6 +7,7 @@ import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { useGetBrokersDistribution } from '@/modules/cedears/hooks/useGetBrokersDistribution';
 import type { BrokerBalanceResponse } from '@/modules/cedears/types/responses/brokerBalanceResponse';
 import { sortByBalance } from '@/modules/cedears/utils/sortByBalance';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { DistributionChartTooltip } from './DistributionChartTooltip';
 
 const OTHERS_COLOR = '#6b7280';
@@ -148,11 +149,13 @@ export const BrokersDistributionChart = () => {
                 <span className="text-foreground text-sm font-semibold">{entry.percentage.toFixed(2)}%</span>
               </div>
               <p className="text-muted-foreground pl-6 text-xs">
-                $
-                {Number(entry.balance).toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+                <SensitiveValue>
+                  $
+                  {Number(entry.balance).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </SensitiveValue>
               </p>
             </div>
           ))}

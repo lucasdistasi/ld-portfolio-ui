@@ -13,6 +13,7 @@ import { AddTransactionDialog } from '../components/AddTransactionDialog.tsx';
 import { ItemTransactionsDialog } from '../components/ItemTransactionsDialog';
 import { UnrealizedPnlValue } from '../components/UnrealizedPnlValue';
 import type { AurumResponse } from '../types/responses/aurumResponse';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 export const ItemsPage = () => {
   useDocumentTitle('Gold | Items');
@@ -88,9 +89,13 @@ export const ItemsPage = () => {
                   <TableCell className="max-w-[400px] truncate pl-6 font-medium">{item.description}</TableCell>
                   <TableCell className="text-muted-foreground text-center">{item.type}</TableCell>
                   <TableCell className="text-muted-foreground text-center">{item.karat}k</TableCell>
-                  <TableCell className="text-right">{item.grams}g</TableCell>
+                  <TableCell className="text-right">
+                    <SensitiveValue>{item.grams}g</SensitiveValue>
+                  </TableCell>
                   <TableCell className="text-right font-semibold">
-                    ${Number(item.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    <SensitiveValue>
+                      ${Number(item.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                    </SensitiveValue>
                   </TableCell>
                   <TableCell className="text-right">
                     <UnrealizedPnlValue value={item.unrealizedPnl} />

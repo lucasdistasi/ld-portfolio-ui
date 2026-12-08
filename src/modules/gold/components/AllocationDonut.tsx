@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/compon
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { useGetBalanceByType } from '@/modules/gold/hooks/useGetBalanceByType';
 import type { BalanceByTypeResponse } from '@/modules/gold/types/responses/balanceByTypeResponse';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 const allocationConfig = {
   Bars: { label: 'Bars', color: '#f59e0b' },
@@ -24,7 +25,9 @@ function AllocTooltip({ active, payload }: AllocTooltipProps) {
       <p className="text-muted-foreground text-xs">{item.name}</p>
       <p className="text-foreground text-sm font-semibold">{item.value}%</p>
       <p className="text-muted-foreground text-xs">
-        ${Number(item.payload.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+        <SensitiveValue>
+          ${Number(item.payload.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+        </SensitiveValue>
       </p>
     </div>
   );
@@ -107,14 +110,18 @@ export const AllocationDonut = () => {
                 <span className="text-foreground text-sm font-semibold">{entry.value}%</span>
               </div>
               <p className="text-muted-foreground pl-6 text-xs">
-                ${Number(entry.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                <SensitiveValue>
+                  ${Number(entry.balance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                </SensitiveValue>
               </p>
             </div>
           ))}
           <div className="border-border border-t pt-2">
             <p className="text-muted-foreground text-xs">Total</p>
             <p className="text-foreground text-sm font-semibold">
-              ${Number(balanceByType.totalBalance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              <SensitiveValue>
+                ${Number(balanceByType.totalBalance).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              </SensitiveValue>
             </p>
           </div>
         </div>

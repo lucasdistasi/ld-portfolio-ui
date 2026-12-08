@@ -10,6 +10,8 @@ import { formatDate } from '@/shared/utils/utils.ts';
 import { getTrend } from '@/shared/hooks/useTrend';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton.tsx';
 import { RANGE_LABELS, RANGE_TO_DATE_RANGE, type RangeKey, RANGES } from '@/shared/types/date-range.ts';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 
 const chartConfig = {
   balance: { label: 'Balance', color: '#60a5fa' },
@@ -28,10 +30,12 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
     <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
       <p className="text-muted-foreground mb-1 text-xs">{label}</p>
       <p className="text-sm font-semibold text-blue-400">
-        $
-        {Number(payload[0].value).toLocaleString('en-US', {
-          minimumFractionDigits: 2,
-        })}
+        <SensitiveValue>
+          $
+          {Number(payload[0].value).toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+          })}
+        </SensitiveValue>
       </p>
     </div>
   );
@@ -40,6 +44,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 export function DatesBalanceChart() {
   const [range, setRange] = useState<RangeKey>('1W');
   const [isSmallScreen, setIsSmallScreen] = useState(() => window.innerWidth < 1536);
+  const isBalanceHidden = usePrivacyMode((state) => state.isHidden);
 
   useEffect(() => {
     const handler = () => setIsSmallScreen(window.innerWidth < 1536);
@@ -68,11 +73,13 @@ export function DatesBalanceChart() {
             <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
               {trend === 'up' && <TrendingUp className="h-4 w-4" />}
               {trend === 'down' && <TrendingDown className="h-4 w-4" />}
-              {trend === 'up' ? '+' : ''}$
-              {Math.abs(Number(absoluteChange)).toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
+              <SensitiveValue>
+                {trend === 'up' ? '+' : ''}$
+                {Math.abs(Number(absoluteChange)).toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </SensitiveValue>
               <span className="text-xs opacity-75">
                 ({trend === 'up' ? '+' : ''}
                 {percentChange.toFixed(2)}%)
@@ -154,7 +161,7 @@ export function DatesBalanceChart() {
                 tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(v) => `$${(v / 1000).toFixed(1)}k`}
+                tickFormatter={(v) => (isBalanceHidden ? '••••••' : `$${(v / 1000).toFixed(1)}k`)}
                 width={56}
               />
               <Tooltip content={<CustomTooltip />} />

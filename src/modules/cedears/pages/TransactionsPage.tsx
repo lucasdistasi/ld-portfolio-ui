@@ -15,6 +15,7 @@ import { AddTransactionDialog } from '@/modules/cedears/components/AddTransactio
 import type { CedearSortBy, GetCedearTransactionsParams } from '@/modules/transactions/api/getCedearTransactions';
 import { useQueryClient } from '@tanstack/react-query';
 import { getRangeFilterErrors } from '@/shared/utils/getRangeFilterErrors';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 type SortField = CedearSortBy;
 type SortDir = 'asc' | 'desc';
@@ -405,12 +406,16 @@ export const TransactionsPage = () => {
                       {tx.transactionType}
                     </span>
                   </TableCell>
-                  <TableCell className="text-right font-semibold">{tx.quantity}</TableCell>
                   <TableCell className="text-right font-semibold">
-                    <span className="text-blue-400">ARS</span> {fmtCurrency(tx.arsCostBasis)}
+                    <SensitiveValue>{tx.quantity}</SensitiveValue>
                   </TableCell>
                   <TableCell className="text-right font-semibold">
-                    <span className="text-emerald-400">USD</span> {fmtCurrency(tx.usdCostBasis)}
+                    <span className="text-blue-400">ARS</span>{' '}
+                    <SensitiveValue>{fmtCurrency(tx.arsCostBasis)}</SensitiveValue>
+                  </TableCell>
+                  <TableCell className="text-right font-semibold">
+                    <span className="text-emerald-400">USD</span>{' '}
+                    <SensitiveValue>{fmtCurrency(tx.usdCostBasis)}</SensitiveValue>
                   </TableCell>
                   <TableCell className="text-right font-semibold">{fmtCurrency(tx.ccl)}</TableCell>
                   <TableCell className="text-muted-foreground">{tx.broker}</TableCell>

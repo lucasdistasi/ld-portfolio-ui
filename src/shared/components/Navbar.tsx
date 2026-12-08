@@ -9,6 +9,7 @@ import {
 } from '@/shared/shadcn/components/ui/dropdown-menu';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { DarkModeToggle } from '@/shared/components/DarkModeToggle';
+import { PrivacyModeToggle } from '@/shared/components/PrivacyModeToggle';
 
 interface NavChild {
   label: string;
@@ -102,11 +103,13 @@ export function Navbar() {
               </DropdownMenu>
             ),
           )}
+          <PrivacyModeToggle />
           <DarkModeToggle />
         </div>
 
-        {/* Mobile: dark toggle + hamburger */}
+        {/* Mobile: privacy toggle, theme toggle, and hamburger */}
         <div className="flex items-center gap-2 sm:hidden">
+          <PrivacyModeToggle />
           <DarkModeToggle />
           <button
             onClick={() => setMenuOpen((open) => !open)}

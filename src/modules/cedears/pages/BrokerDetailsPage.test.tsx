@@ -1,13 +1,14 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { BrokerDetailsResponse } from '@/modules/cedears/types/responses/brokerDetailsResponse';
 import type { BrokerResponse } from '@/modules/cedears/types/responses/brokerResponse';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import { BrokerDetailsPage } from './BrokerDetailsPage';
 import { BrokersPage } from './BrokersPage';
 
@@ -70,6 +71,16 @@ function renderBrokerRoutes(initialEntry: string) {
 }
 
 describe('BrokerDetailsPage', () => {
+  beforeEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
   it('opens from the brokers list, displays the broker portfolio, and switches allocation currency', async () => {
     const user = userEvent.setup();
     const detailRequests: URL[] = [];
@@ -119,6 +130,15 @@ describe('BrokerDetailsPage', () => {
     expect(screen.getByRole('columnheader', { name: '% (USD)' })).toBeInTheDocument();
     expect(within(aaplRow!).getByText('60.0%')).toBeInTheDocument();
     expect(within(msftRow!).getByText('40.0%')).toBeInTheDocument();
+
+    act(() => usePrivacyMode.getState().toggle());
+
+    expect(screen.queryByText('AR$900,000.25')).not.toBeInTheDocument();
+    expect(screen.queryByText('U$D1,800.75')).not.toBeInTheDocument();
+    const maskedAaplRow = screen.getByRole('cell', { name: 'AAPL' }).closest('tr');
+    expect(maskedAaplRow).not.toBeNull();
+    expect(within(maskedAaplRow!).getAllByText('••••••')).toHaveLength(2);
+    expect(within(maskedAaplRow!).getByText('60.0%')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to Brokers' })).toHaveAttribute('href', '/cedears/brokers');
   });
 

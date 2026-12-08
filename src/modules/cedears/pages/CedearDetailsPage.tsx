@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/compon
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { CedearBrokersDistributionChart } from '@/modules/cedears/components/CedearBrokersDistributionChart';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 const formatAmount = (value: string, locale: string) =>
   Number(value).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -68,7 +69,9 @@ export const CedearDetailsPage = () => {
               </CardHeader>
               <CardContent>
                 <p className="text-2xl font-semibold">
-                  {details.brokers.reduce((sum, broker) => sum + broker.quantity, 0).toLocaleString('en-US')}
+                  <SensitiveValue>
+                    {details.brokers.reduce((sum, broker) => sum + broker.quantity, 0).toLocaleString('en-US')}
+                  </SensitiveValue>
                 </p>
               </CardContent>
             </Card>
@@ -77,7 +80,9 @@ export const CedearDetailsPage = () => {
                 <CardTitle className="text-muted-foreground text-sm font-medium">ARS Balance</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-semibold">AR$ {formatAmount(details.balance.ars, 'es-AR')}</p>
+                <p className="text-2xl font-semibold">
+                  <SensitiveValue>AR$ {formatAmount(details.balance.ars, 'es-AR')}</SensitiveValue>
+                </p>
               </CardContent>
             </Card>
             <Card className="bg-card border-border text-card-foreground">
@@ -85,7 +90,9 @@ export const CedearDetailsPage = () => {
                 <CardTitle className="text-muted-foreground text-sm font-medium">USD Balance</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-2xl font-semibold">U$D {formatAmount(details.balance.usd, 'en-US')}</p>
+                <p className="text-2xl font-semibold">
+                  <SensitiveValue>U$D {formatAmount(details.balance.usd, 'en-US')}</SensitiveValue>
+                </p>
               </CardContent>
             </Card>
             <Card className="bg-card border-border text-card-foreground">
@@ -148,13 +155,13 @@ export const CedearDetailsPage = () => {
                     <TableRow key={broker.name} className="border-border hover:bg-accent/50">
                       <TableCell className="pl-6 font-medium">{broker.name}</TableCell>
                       <TableCell className="text-muted-foreground text-center">
-                        {broker.quantity.toLocaleString('en-US')}
+                        <SensitiveValue>{broker.quantity.toLocaleString('en-US')}</SensitiveValue>
                       </TableCell>
                       <TableCell className="bg-blue-500/5 text-center font-semibold">
-                        AR$ {formatAmount(broker.balance.ars, 'es-AR')}
+                        <SensitiveValue>AR$ {formatAmount(broker.balance.ars, 'es-AR')}</SensitiveValue>
                       </TableCell>
                       <TableCell className="bg-emerald-500/5 text-center font-semibold">
-                        U$D {formatAmount(broker.balance.usd, 'en-US')}
+                        <SensitiveValue>U$D {formatAmount(broker.balance.usd, 'en-US')}</SensitiveValue>
                       </TableCell>
                       <TableCell className="text-muted-foreground pr-6 text-center">
                         {broker.percentage.toFixed(1)}%

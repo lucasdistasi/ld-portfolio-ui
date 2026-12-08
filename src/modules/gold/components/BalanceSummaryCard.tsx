@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { TrendBadge } from '@/shared/components/TrendBadge';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { useGetTotalBalance } from '@/modules/gold/hooks/useGetTotalBalance';
 
 export const BalanceSummaryCard = () => {
@@ -32,13 +33,15 @@ export const BalanceSummaryCard = () => {
             <div>
               <p className="text-muted-foreground text-xs">Balance</p>
               <p className="text-2xl font-semibold">
-                ${balanceValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                <SensitiveValue>${balanceValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</SensitiveValue>
               </p>
             </div>
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-muted-foreground text-xs">Net 24h Change</p>
-                <TrendBadge value={netChangeValue} prefix="$" />
+                <SensitiveValue>
+                  <TrendBadge value={netChangeValue} prefix="$" />
+                </SensitiveValue>
               </div>
               <div className="text-right">
                 <p className="text-muted-foreground text-xs">% 24h Change</p>

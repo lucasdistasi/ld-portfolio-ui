@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
@@ -11,11 +12,12 @@ import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import type { CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 const formatAmount = (value: string) =>
   Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const StatCard = ({ title, value }: { title: string; value: string }) => (
+const StatCard = ({ title, value }: { title: string; value: ReactNode }) => (
   <Card className="bg-card border-border text-card-foreground">
     <CardHeader className="pb-2">
       <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">{title}</CardTitle>
@@ -68,8 +70,14 @@ export const BrokerDetailsPage = () => {
       ) : (
         <>
           <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
-            <StatCard title="Total Value (ARS)" value={`AR$${formatAmount(details?.balance.ars ?? '0.00')}`} />
-            <StatCard title="Total Value (USD)" value={`U$D${formatAmount(details?.balance.usd ?? '0.00')}`} />
+            <StatCard
+              title="Total Value (ARS)"
+              value={<SensitiveValue>AR${formatAmount(details?.balance.ars ?? '0.00')}</SensitiveValue>}
+            />
+            <StatCard
+              title="Total Value (USD)"
+              value={<SensitiveValue>U$D{formatAmount(details?.balance.usd ?? '0.00')}</SensitiveValue>}
+            />
           </div>
 
           {details === null ? (

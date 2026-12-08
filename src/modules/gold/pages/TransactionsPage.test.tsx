@@ -1,7 +1,7 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse, delay } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PageResponse } from '@/shared/types/pageResponse';
 import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse';
 import type { AurumResponse } from '@/modules/gold/types/responses/aurumResponse';
@@ -9,6 +9,7 @@ import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { selectOptionWithKeyboard } from '@/test/selectOptionWithKeyboard';
 import { server } from '@/test/server';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import { TransactionsPage } from './TransactionsPage';
 
 const TRANSACTIONS_URL = `${env.api.transactionServiceApiBaseUrl}/v1/gold-transactions`;
@@ -76,6 +77,16 @@ async function fillItemForm(user: ReturnType<typeof userEvent.setup>, dialog: HT
 }
 
 describe('Gold TransactionsPage', () => {
+  beforeEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
   it('announces loading and renders transaction values from the API', async () => {
     server.use(
       http.get(TRANSACTIONS_URL, async () => {
@@ -98,6 +109,19 @@ describe('Gold TransactionsPage', () => {
     expect(cells[3]).toHaveTextContent('ARS 1,250,000.50');
     expect(cells[4]).toHaveTextContent('USD 1,250.50');
     expect(screen.queryByRole('status', { name: 'Loading gold transactions' })).not.toBeInTheDocument();
+  });
+
+  it('masks personal transaction amounts in the list', async () => {
+    registerTransactionsHandler(() => pageResponse([transaction()], 0, 10));
+    usePrivacyMode.getState().toggle();
+
+    renderWithQueryClient(<TransactionsPage />);
+
+    const row = (await screen.findByRole('cell', { name: 'October 9, 2026' })).closest('tr');
+    expect(row).not.toBeNull();
+    expect(within(row!).getAllByText('••••••')).toHaveLength(2);
+    expect(row).not.toHaveTextContent('1,250,000.50');
+    expect(row).not.toHaveTextContent('1,250.50');
   });
 
   it('applies price, currency, date, and sorting filters as query parameters', async () => {
@@ -240,6 +264,41 @@ describe('Gold TransactionsPage', () => {
 
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Transaction Details' })).not.toBeInTheDocument());
+  });
+
+  it('masks private values in transaction details while preserving PnL percentage', async () => {
+    const user = userEvent.setup();
+    const goldItem: AurumResponse = {
+      id: 'gold-1',
+      price: '1250.50',
+      grams: '10.00',
+      karat: 24,
+      type: 'BAR',
+      description: 'Gold bar 10 g',
+      supplier: 'Casa de Moneda',
+      vault: HOME_VAULT,
+      unrealizedPnl: {
+        netUnrealizedPnl: '50.00',
+        percentageUnrealizedPnl: '4.0000',
+      },
+    };
+
+    server.use(
+      http.get(TRANSACTIONS_URL, () => HttpResponse.json(pageResponse([transaction()], 0, 10))),
+      http.get(`${AURUM_URL}/:itemId`, () => HttpResponse.json(goldItem)),
+    );
+    usePrivacyMode.getState().toggle();
+
+    renderWithQueryClient(<TransactionsPage />);
+    await screen.findByRole('cell', { name: 'October 9, 2026' });
+    await user.click(screen.getByRole('button', { name: 'View transaction gold-tx-1' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Transaction Details' });
+    expect(await within(dialog).findAllByText('••••••')).toHaveLength(5);
+    expect(dialog).not.toHaveTextContent('1,250,000.50');
+    expect(dialog).not.toHaveTextContent('1,250.50');
+    expect(dialog).not.toHaveTextContent('+$50.00');
+    expect(dialog).toHaveTextContent('+4.00%');
   });
 
   it('keeps transaction details open and shows an item API error', async () => {

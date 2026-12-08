@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
 import type { BrokerDetailsResponse } from '@/modules/cedears/types/responses/brokerDetailsResponse';
 import { sortByBalance } from '@/modules/cedears/utils/sortByBalance';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 type BrokerCedear = BrokerDetailsResponse['cedears'][number];
 type TableCurrency = CedearsCurrency | 'ALL';
@@ -131,7 +132,7 @@ export const BrokerHoldingsTable = ({ cedears, colorByTicker }: Props) => {
                 </div>
               </TableCell>
               <TableCell className="text-center font-mono text-sm">
-                {cedear.quantity.toLocaleString('en-US', { maximumFractionDigits: 4 })}
+                <SensitiveValue>{cedear.quantity.toLocaleString('en-US', { maximumFractionDigits: 4 })}</SensitiveValue>
               </TableCell>
               {visibleColumns.map(({ key, prefix, accentColor }, index) => {
                 const accent = ACCENT_CLASSES[accentColor];
@@ -146,8 +147,10 @@ export const BrokerHoldingsTable = ({ cedears, colorByTicker }: Props) => {
                     <TableCell
                       className={`${showCurrencyColors ? accent.cellBg : ''} text-center font-semibold ${paddingRight}`}
                     >
-                      {prefix}
-                      {formatAmount(cedear.balance[key])}
+                      <SensitiveValue>
+                        {prefix}
+                        {formatAmount(cedear.balance[key])}
+                      </SensitiveValue>
                     </TableCell>
                   </Fragment>
                 );

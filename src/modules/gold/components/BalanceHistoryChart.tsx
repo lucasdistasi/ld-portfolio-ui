@@ -10,6 +10,8 @@ import { TrendingDown, TrendingUp } from 'lucide-react';
 import { type RangeKey, RANGES, RANGE_TO_DATE_RANGE, RANGE_LABELS } from '@/shared/types/date-range';
 import { getTrend } from '@/shared/hooks/useTrend';
 import { useGetBalanceHistory } from '@/modules/gold/hooks/useGetBalanceHistory';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 
 const ACCENT = '#f59e0b';
 const chartConfig = { balance: { label: 'Balance', color: ACCENT } };
@@ -25,7 +27,7 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
     <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
       <p className="text-muted-foreground mb-1 text-xs">{label}</p>
       <p className="text-sm font-semibold" style={{ color: ACCENT }}>
-        ${Number(item.value).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+        <SensitiveValue>${Number(item.value).toLocaleString('en-US', { minimumFractionDigits: 2 })}</SensitiveValue>
       </p>
     </div>
   );
@@ -35,6 +37,7 @@ export const BalanceHistoryChart = () => {
   const [range, setRange] = useState<RangeKey>('1W');
   const dateRange = RANGE_TO_DATE_RANGE[range];
   const { data, isLoading, error } = useGetBalanceHistory(dateRange);
+  const isBalanceHidden = usePrivacyMode((state) => state.isHidden);
 
   const percentageChange = data?.percentageChange;
   const absoluteChange = data?.absoluteChange;
@@ -49,10 +52,15 @@ export const BalanceHistoryChart = () => {
             <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
               {trend === 'up' && <TrendingUp className="h-4 w-4" />}
               {trend === 'down' && <TrendingDown className="h-4 w-4" />}
-              {trend === 'up' ? '+' : ''}
-              {absoluteChange != null
-                ? `$${Number(absoluteChange).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-                : ''}
+              <SensitiveValue>
+                {trend === 'up' ? '+' : ''}
+                {absoluteChange != null
+                  ? `$${Number(absoluteChange).toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}`
+                  : ''}
+              </SensitiveValue>
               <span className="text-xs opacity-75">
                 ({trend === 'up' ? '+' : ''}
                 {percentageChange?.toFixed(2)}%)
@@ -136,7 +144,7 @@ export const BalanceHistoryChart = () => {
                 tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(v: number) => `$${(v / 1_000).toFixed(1)}k`}
+                tickFormatter={(v: number) => (isBalanceHidden ? '••••••' : `$${(v / 1_000).toFixed(1)}k`)}
                 width={56}
               />
               <Tooltip content={<ChartTooltip />} />

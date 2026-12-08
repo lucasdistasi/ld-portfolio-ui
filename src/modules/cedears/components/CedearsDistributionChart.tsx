@@ -7,6 +7,7 @@ import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { useGetTopCedears } from '@/modules/cedears/hooks/useGetTopCedears';
 import type { TopCedearResponse, CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
 import { sortByBalance } from '@/modules/cedears/utils/sortByBalance';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { DistributionChartTooltip } from './DistributionChartTooltip';
 
 const OTHERS_COLOR = '#6b7280';
@@ -151,11 +152,13 @@ export const CedearsDistributionChart = () => {
                 <span className="text-foreground text-sm font-semibold">{entry.percentage.toFixed(2)}%</span>
               </div>
               <p className={`pl-6 text-xs ${balanceColor}`}>
-                {prefix}
-                {Number(entry.balance).toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+                <SensitiveValue>
+                  {prefix}
+                  {Number(entry.balance).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </SensitiveValue>
               </p>
             </div>
           ))}

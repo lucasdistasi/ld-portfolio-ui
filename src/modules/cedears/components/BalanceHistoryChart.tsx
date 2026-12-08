@@ -10,6 +10,8 @@ import { TrendingUp, TrendingDown } from 'lucide-react';
 import { type RangeKey, RANGES, RANGE_TO_DATE_RANGE } from '@/shared/types/date-range.ts';
 import { getTrend } from '@/shared/hooks/useTrend';
 import { useGetBalanceHistory } from '@/modules/cedears/hooks/useGetBalanceHistory';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 
 type BalanceCurrency = 'ARS' | 'USD';
 
@@ -80,8 +82,10 @@ function ChartTooltipInner({
     <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
       <p className="text-muted-foreground mb-1 text-xs">{label}</p>
       <p className="text-sm font-semibold" style={{ color: cfg.accent }}>
-        {cfg.prefix}
-        {cfg.formatAmount(Number(item.value))}
+        <SensitiveValue>
+          {cfg.prefix}
+          {cfg.formatAmount(Number(item.value))}
+        </SensitiveValue>
       </p>
     </div>
   );
@@ -92,6 +96,7 @@ export function BalanceHistoryChart({ currency }: Props) {
   const [range, setRange] = useState<RangeKey>('1W');
   const dateRange = RANGE_TO_DATE_RANGE[range];
   const { data, isLoading, error } = useGetBalanceHistory(dateRange);
+  const isBalanceHidden = usePrivacyMode((state) => state.isHidden);
 
   const percentageChange = data?.change?.[config.changeField];
   const absoluteChange = data?.priceDifference?.[config.priceDiffField];
@@ -112,9 +117,11 @@ export function BalanceHistoryChart({ currency }: Props) {
             <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
               {trend === 'up' && <TrendingUp className="h-4 w-4" />}
               {trend === 'down' && <TrendingDown className="h-4 w-4" />}
-              {trend === 'up' ? '+' : ''}
-              {config.prefix}
-              {absoluteChange != null ? config.formatAmount(Math.abs(Number(absoluteChange))) : ''}
+              <SensitiveValue>
+                {trend === 'up' ? '+' : ''}
+                {config.prefix}
+                {absoluteChange != null ? config.formatAmount(Math.abs(Number(absoluteChange))) : ''}
+              </SensitiveValue>
               <span className="text-xs opacity-75">
                 ({trend === 'up' ? '+' : ''}
                 {percentageChange?.toFixed(2)}%)
@@ -205,7 +212,7 @@ export function BalanceHistoryChart({ currency }: Props) {
                 tick={{ fill: 'var(--color-muted-foreground)', fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={config.yAxisFormatter}
+                tickFormatter={(value: number) => (isBalanceHidden ? '••••••' : config.yAxisFormatter(value))}
                 width={56}
               />
               <Tooltip content={<ChartTooltipInner currency={currency} />} />

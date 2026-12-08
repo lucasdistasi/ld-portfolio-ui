@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/compon
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 // ── mock data ────────────────────────────────────────────────────────────────
 interface PlatformRow {
@@ -79,11 +80,13 @@ export const CryptoDetailsPage = () => {
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-semibold">
-              $
-              {TOTAL_USD.toLocaleString('en-US', {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
-              })}
+              <SensitiveValue>
+                $
+                {TOTAL_USD.toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
+              </SensitiveValue>
             </p>
           </CardContent>
         </Card>
@@ -95,7 +98,9 @@ export const CryptoDetailsPage = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-2xl font-semibold">₿ {TOTAL_BTC.toFixed(4)}</p>
+            <p className="text-2xl font-semibold">
+              <SensitiveValue>₿ {TOTAL_BTC.toFixed(4)}</SensitiveValue>
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -126,15 +131,21 @@ export const CryptoDetailsPage = () => {
                     <span className="font-medium">{row.platform}</span>
                   </div>
                 </TableCell>
-                <TableCell className="text-right font-mono text-sm">{row.quantity.toFixed(4)}</TableCell>
+                <TableCell className="text-right font-mono text-sm">
+                  <SensitiveValue>{row.quantity.toFixed(4)}</SensitiveValue>
+                </TableCell>
                 <TableCell className="text-muted-foreground text-right">{row.percentage.toFixed(1)}%</TableCell>
                 <TableCell className="text-right font-semibold">
-                  $
-                  {row.usdBalance.toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                  })}
+                  <SensitiveValue>
+                    $
+                    {row.usdBalance.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                    })}
+                  </SensitiveValue>
                 </TableCell>
-                <TableCell className="text-muted-foreground pr-6 text-right">₿ {row.btcBalance.toFixed(4)}</TableCell>
+                <TableCell className="text-muted-foreground pr-6 text-right">
+                  <SensitiveValue>₿ {row.btcBalance.toFixed(4)}</SensitiveValue>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
