@@ -147,7 +147,7 @@ describe('Cedears InsightsPage', () => {
     expect(screen.getByText('-0.50%')).toBeInTheDocument();
     expect(await screen.findByText('ARS-GAINER')).toBeInTheDocument();
     expect(screen.getByText('USD-GAINER')).toBeInTheDocument();
-    expect(screen.getByText('ARS 1.500')).toBeInTheDocument();
+    expect(screen.getByText('$ 1.500')).toBeInTheDocument();
     expect(screen.getByText('$ 99.95')).toBeInTheDocument();
     expect(screen.getByText('+$32.10')).toBeInTheDocument();
     expect(screen.getByText('+$1.50')).toBeInTheDocument();
@@ -206,7 +206,7 @@ describe('Cedears InsightsPage', () => {
     expect(screen.queryByText('+$12.34')).not.toBeInTheDocument();
     expect(screen.getByText('+1.20%')).toBeInTheDocument();
     expect(screen.getByText('-0.50%')).toBeInTheDocument();
-    expect(screen.getByText('ARS 1.500')).toBeInTheDocument();
+    expect(screen.getByText('$ 1.500')).toBeInTheDocument();
     expect(screen.getByText('$ 99.95')).toBeInTheDocument();
 
     expect(within(cedearsDistribution).queryByText('$100,000.00')).not.toBeInTheDocument();

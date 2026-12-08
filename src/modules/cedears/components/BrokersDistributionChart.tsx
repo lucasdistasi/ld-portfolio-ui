@@ -94,6 +94,7 @@ export const BrokersDistributionChart = () => {
 
   const enriched = enrichData(currentData, currencyKey);
   const chartConfig = Object.fromEntries(enriched.map((e) => [e.name, { label: e.name, color: e.color }]));
+  const balanceColor = currency === 'ARS' ? 'text-blue-400' : 'text-emerald-400';
 
   return (
     <Card role="group" aria-label="Brokers distribution" className="bg-card border-border text-card-foreground flex-1">
@@ -148,7 +149,7 @@ export const BrokersDistributionChart = () => {
                 <span className="text-foreground/80 w-20 truncate text-sm">{entry.name}</span>
                 <span className="text-foreground text-sm font-semibold">{entry.percentage.toFixed(2)}%</span>
               </div>
-              <p className="text-muted-foreground pl-6 text-xs">
+              <p className={`pl-6 text-xs ${balanceColor}`}>
                 <SensitiveValue>
                   $
                   {Number(entry.balance).toLocaleString('en-US', {
