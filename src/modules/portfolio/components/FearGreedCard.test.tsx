@@ -14,8 +14,10 @@ describe('FearGreedCard classifications', () => {
     [74, 'Greed'],
     [75, 'Extreme Greed'],
   ])('classifies a value of %i as %s', (value, classification) => {
-    render(<FearGreedCard title="Market mood" value={value} />);
+    render(<FearGreedCard title="Market mood" source="Test source" value={value} />);
 
-    expect(screen.getByRole('group', { name: 'Market mood' })).toHaveTextContent(classification);
+    const card = screen.getByRole('group', { name: 'Market mood' });
+    expect(card).toHaveTextContent('Source: Test source');
+    expect(card).toHaveTextContent(classification);
   });
 });
