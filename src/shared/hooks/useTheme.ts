@@ -23,3 +23,13 @@ export const useTheme = create<ThemeState>()((set) => ({
       return { isDark: next };
     }),
 }));
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== 'color-theme' && event.key !== null) return;
+
+    const isDark = event.newValue !== 'light';
+    document.documentElement.classList.toggle('dark', isDark);
+    useTheme.setState({ isDark });
+  });
+}
