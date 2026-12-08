@@ -12,7 +12,7 @@ export const TopGainerCardsComponent = () => {
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
             <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
-              Top Gainer 24h (ARS)
+              Top Gainer 24h
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -36,7 +36,7 @@ export const TopGainerCardsComponent = () => {
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
             <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
-              Top Gainer 24h (USD)
+              Top Gainer 24h
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -67,7 +67,7 @@ export const TopGainerCardsComponent = () => {
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
             <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
-              Top Gainer 24h (ARS)
+              Top Gainer 24h
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -79,7 +79,7 @@ export const TopGainerCardsComponent = () => {
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
             <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
-              Top Gainer 24h (USD)
+              Top Gainer 24h
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -100,7 +100,7 @@ export const TopGainerCardsComponent = () => {
       <Card className="bg-card border-border text-card-foreground">
         <CardHeader className="pb-2">
           <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
-            Top Gainer 24h (ARS)
+            Top Gainer 24h
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-1 flex-col justify-center space-y-3">
@@ -110,8 +110,8 @@ export const TopGainerCardsComponent = () => {
           <div className="grid grid-cols-3 gap-2">
             <div>
               <p className="text-muted-foreground text-xs">Price</p>
-              <p className="text-sm font-medium">
-                ARS {arsGainer ? Number(arsGainer.price).toLocaleString('es-AR', { maximumFractionDigits: 0 }) : '-'}
+              <p className="text-sm font-medium text-blue-400">
+                $ {arsGainer ? Number(arsGainer.price).toLocaleString('es-AR', { maximumFractionDigits: 0 }) : '-'}
               </p>
             </div>
             <div>
@@ -140,7 +140,7 @@ export const TopGainerCardsComponent = () => {
       <Card className="bg-card border-border text-card-foreground">
         <CardHeader className="pb-2">
           <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
-            Top Gainer 24h (USD)
+            Top Gainer 24h
           </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-1 flex-col justify-center space-y-3">
@@ -150,7 +150,7 @@ export const TopGainerCardsComponent = () => {
           <div className="grid grid-cols-3 gap-2">
             <div>
               <p className="text-muted-foreground text-xs">Price</p>
-              <p className="text-sm font-medium">
+              <p className="text-sm font-medium text-emerald-400">
                 ${' '}
                 {usdGainer
                   ? Number(usdGainer.price).toLocaleString('en-US', {

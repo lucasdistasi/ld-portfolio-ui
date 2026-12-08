@@ -27,6 +27,10 @@ const LIQUIDITY = {
   percentChange24h: 2.7,
 };
 
+const BTC_IMAGE_URL = 'https://assets.coingecko.com/coins/images/1/standard/bitcoin.png?1696501400';
+const USDT_IMAGE_URL = 'https://assets.coingecko.com/coins/images/325/standard/Tether.png?1696501661';
+const USDC_IMAGE_URL = 'https://assets.coingecko.com/coins/images/6319/standard/USDC.png?1769615602';
+
 const TOP_GAINER = {
   name: 'Dogecoin',
   ticker: 'DOGE',
@@ -140,11 +144,14 @@ export const InsightsPage = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div>
-              <p className="text-muted-foreground text-xs">BTC equivalent</p>
-              <p className="text-2xl font-semibold">
-                <SensitiveValue>₿ {BTC_VALUE.btc.toFixed(4)}</SensitiveValue>
-              </p>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-muted-foreground text-xs">BTC equivalent</p>
+                <p className="text-2xl font-semibold">
+                  <SensitiveValue>₿ {BTC_VALUE.btc.toFixed(4)}</SensitiveValue>
+                </p>
+              </div>
+              <img src={BTC_IMAGE_URL} alt="Bitcoin" className="h-10 w-10 shrink-0 rounded-full object-contain" />
             </div>
             <div className="flex items-center justify-between">
               <div>
@@ -169,17 +176,31 @@ export const InsightsPage = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div>
-              <p className="text-muted-foreground text-xs">Total (USDT + USDC)</p>
-              <p className="text-2xl font-semibold">
-                <SensitiveValue>
-                  $
-                  {LIQUIDITY.total.toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}
-                </SensitiveValue>
-              </p>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-muted-foreground text-xs">Total (USDT + USDC)</p>
+                <p className="text-2xl font-semibold">
+                  <SensitiveValue>
+                    $
+                    {LIQUIDITY.total.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </SensitiveValue>
+                </p>
+              </div>
+              <div className="relative h-10 w-[68px] shrink-0" aria-label="USDT and USDC">
+                <img
+                  src={USDC_IMAGE_URL}
+                  alt="USDC"
+                  className="absolute top-0 right-0 h-10 w-10 rounded-full object-contain opacity-70"
+                />
+                <img
+                  src={USDT_IMAGE_URL}
+                  alt="USDT"
+                  className="absolute top-0 left-0 z-10 h-10 w-10 rounded-full object-contain"
+                />
+              </div>
             </div>
             <div className="flex items-center justify-between">
               <div>

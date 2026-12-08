@@ -365,7 +365,7 @@ const CryptosPage = () => {
 
       {/* Table */}
       <div className="border-border bg-card overflow-hidden rounded-lg border">
-        <Table>
+        <Table className="min-w-[1400px] table-fixed">
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
               <TableHead className="text-muted-foreground w-12 pl-6 text-center">#</TableHead>

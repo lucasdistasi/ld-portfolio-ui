@@ -40,6 +40,12 @@ class ResizeObserverMock implements ResizeObserver {
     const rect = target.getBoundingClientRect();
     const width = rect.width || 320;
     const height = rect.height || 200;
+
+    Object.defineProperties(target, {
+      clientWidth: { configurable: true, value: width },
+      clientHeight: { configurable: true, value: height },
+    });
+
     const size = { inlineSize: width, blockSize: height };
     const contentRect = {
       x: rect.x,

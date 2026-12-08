@@ -152,7 +152,7 @@ const CedearsPage = () => {
           <div
             className={`border-border bg-card overflow-hidden rounded-lg border ${isFetching && data ? 'opacity-60 transition-opacity duration-200' : ''}`}
           >
-            <Table>
+            <Table className="min-w-[1360px] table-fixed">
               <TableHeader>
                 <TableRow className="border-border hover:bg-transparent">
                   <TableHead className="text-muted-foreground w-8 pl-6 text-center">#</TableHead>

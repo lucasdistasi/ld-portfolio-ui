@@ -62,7 +62,7 @@ export function Navbar() {
   const close = () => setMenuOpen(false);
 
   return (
-    <header className="border-border bg-card text-card-foreground border-b">
+    <header className="border-border bg-card text-card-foreground sticky top-0 z-50 border-b">
       {/* Top bar */}
       <div className="flex h-16 items-center justify-between px-4 sm:px-6">
         <span className="text-foreground text-lg font-semibold">Portfolio</span>

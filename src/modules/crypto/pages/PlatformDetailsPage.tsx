@@ -204,14 +204,14 @@ export const PlatformDetailsPage = () => {
 
       {/* ── Crypto table ───────────────────────────────────────── */}
       <div className="border-border bg-card overflow-hidden rounded-lg border">
-        <Table>
+        <Table className="min-w-[760px] table-fixed">
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="text-muted-foreground pl-6">Crypto</TableHead>
-              <TableHead className="text-muted-foreground text-right">Quantity</TableHead>
-              <TableHead className="text-muted-foreground text-right">%</TableHead>
-              <TableHead className="text-muted-foreground text-right">Balance</TableHead>
-              <TableHead className="text-muted-foreground pr-6 text-right" />
+              <TableHead className="text-muted-foreground w-[24%] pl-6">Crypto</TableHead>
+              <TableHead className="text-muted-foreground w-[14%] text-right">Quantity</TableHead>
+              <TableHead className="text-muted-foreground w-[9%] text-right">%</TableHead>
+              <TableHead className="text-muted-foreground w-[17%] text-right">Balance</TableHead>
+              <TableHead className="text-muted-foreground w-[36%] pr-6 text-right" />
             </TableRow>
           </TableHeader>
           <TableBody>
