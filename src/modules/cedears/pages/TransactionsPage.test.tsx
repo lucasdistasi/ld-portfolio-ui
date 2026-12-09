@@ -131,6 +131,31 @@ describe('Cedears TransactionsPage', () => {
     expect(screen.queryByRole('status', { name: 'Loading transactions' })).not.toBeInTheDocument();
   });
 
+  it('opens transaction details from a row View button', async () => {
+    const user = userEvent.setup();
+    const cedearTransaction = transaction({ transactionType: 'SELL', splitAdjusted: true });
+    server.use(http.get(TRANSACTIONS_URL, () => HttpResponse.json(pageResponse([cedearTransaction], 0, 10))));
+
+    renderWithQueryClient(<TransactionsPage />);
+    await screen.findByRole('cell', { name: 'SPY' });
+    await user.click(screen.getByRole('button', { name: 'View transaction transaction-1' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Transaction Details' });
+    expect(within(dialog).getByText('transaction-1')).toBeInTheDocument();
+    expect(within(dialog).getByText(/January 15, 2026/)).toBeInTheDocument();
+    expect(within(dialog).getByText('SPY')).toBeInTheDocument();
+    expect(within(dialog).getByText('SELL')).toBeInTheDocument();
+    expect(within(dialog).getByText('5')).toBeInTheDocument();
+    expect(within(dialog).getByText('ARS Cost Basis').parentElement).toHaveTextContent('ARS 5,000.00');
+    expect(within(dialog).getByText('USD Cost Basis').parentElement).toHaveTextContent('USD 50.00');
+    expect(within(dialog).getByText('1,000.00')).toBeInTheDocument();
+    expect(within(dialog).getByText('IOL')).toBeInTheDocument();
+    expect(within(dialog).getByText('Yes')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Transaction Details' })).not.toBeInTheDocument());
+  });
+
   it('submits the applied filters as query parameters and renders the matching rows', async () => {
     const user = userEvent.setup();
     const matchingTransaction = transaction({ ticker: 'SPY', transactionType: 'SELL', splitAdjusted: true });
