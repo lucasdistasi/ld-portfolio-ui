@@ -26,4 +26,80 @@ export const cryptoPlatforms: PlatformResponse[] = [
     name: 'Ledger',
     type: 'COLD_WALLET',
   },
+  {
+    id: '0dc03957-81f4-44fd-b089-85857a468d01',
+    name: 'Kraken',
+    type: 'CEX',
+  },
+  {
+    id: 'd5e9d911-3b85-4df8-ac97-72ae36e51878',
+    name: 'OKX',
+    type: 'CEX',
+  },
+];
+
+export interface MockCryptoHolding {
+  name: string;
+  ticker: string;
+  coingeckoId?: string;
+  quantity: number;
+  percentage: number;
+  usdBalance: number;
+  color: string;
+}
+
+export const mockCryptoHoldings: MockCryptoHolding[] = [
+  {
+    name: 'Bitcoin',
+    ticker: 'BTC',
+    coingeckoId: 'bitcoin',
+    quantity: 0.2917,
+    percentage: 38.2,
+    usdBalance: 18_202.4,
+    color: '#f59e0b',
+  },
+  {
+    name: 'Ethereum',
+    ticker: 'ETH',
+    coingeckoId: 'ethereum',
+    quantity: 4.12,
+    percentage: 24.6,
+    usdBalance: 11_731.0,
+    color: '#60a5fa',
+  },
+  {
+    name: 'Solana',
+    ticker: 'SOL',
+    coingeckoId: 'solana',
+    quantity: 35.8,
+    percentage: 14.1,
+    usdBalance: 6_726.0,
+    color: '#a78bfa',
+  },
+  {
+    name: 'BNB',
+    ticker: 'BNB',
+    coingeckoId: 'binancecoin',
+    quantity: 12.4,
+    percentage: 10.3,
+    usdBalance: 4_912.0,
+    color: '#fbbf24',
+  },
+  {
+    name: 'Dogecoin',
+    ticker: 'DOGE',
+    coingeckoId: 'dogecoin',
+    quantity: 8_400,
+    percentage: 7.9,
+    usdBalance: 3_768.0,
+    color: '#34d399',
+  },
+  {
+    name: 'Others',
+    ticker: '',
+    quantity: 0,
+    percentage: 4.9,
+    usdBalance: 2_337.0,
+    color: '#6b7280',
+  },
 ];

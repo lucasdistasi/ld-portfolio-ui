@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { AddTransactionDialog } from '@/modules/crypto/components/AddTransactionDialog';
+import { CryptoTransactionDetailDialog } from '@/modules/crypto/components/CryptoTransactionDetailDialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
@@ -17,6 +18,7 @@ import {
 } from '@/modules/crypto/utils/filterAndSortTransactions';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
+import { Eye } from 'lucide-react';
 
 // ── mock data ────────────────────────────────────────────────────────────────
 const ALL_TRANSACTIONS: Transaction[] = [
@@ -215,7 +217,6 @@ const EMPTY_FILTERS: TransactionFilters = {
   dateTo: '',
 };
 
-// ── helpers ──────────────────────────────────────────────────────────────────
 function fmt(value: number) {
   return value.toLocaleString('en-US', {
     minimumFractionDigits: 2,
@@ -223,22 +224,18 @@ function fmt(value: number) {
   });
 }
 
-// ── component ────────────────────────────────────────────────────────────────
 export const TransactionsPage = () => {
   useDocumentTitle('Cryptos | Transactions');
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   const [visible, setVisible] = useState(PAGE_SIZE);
-
-  // sort (applied on button click)
   const [sortField, setSortField] = useState<SortField>('date');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [applied, setApplied] = useState<TransactionSort>({
     field: 'date',
     dir: 'desc',
   });
-
-  // filters (applied on button click)
   const [ticker, setTicker] = useState('');
   const [name, setName] = useState('');
   const [type, setType] = useState<TransactionType | 'ALL'>('ALL');
@@ -247,8 +244,6 @@ export const TransactionsPage = () => {
   const [exchange, setExchange] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
-
-  // applied filter snapshot
   const [appliedFilters, setAppliedFilters] = useState<TransactionFilters>(EMPTY_FILTERS);
 
   const handleApply = () => {
@@ -290,8 +285,8 @@ export const TransactionsPage = () => {
   return (
     <>
       <AddTransactionDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
+      <CryptoTransactionDetailDialog transaction={selectedTransaction} onClose={() => setSelectedTransaction(null)} />
 
-      {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Transactions</h1>
         <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
@@ -299,9 +294,7 @@ export const TransactionsPage = () => {
         </Button>
       </div>
 
-      {/* Filters */}
       <div className="border-border bg-card mb-4 space-y-4 rounded-lg border p-4">
-        {/* Row 1 – text filters */}
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
             <span className="text-muted-foreground text-xs">Ticker</span>
@@ -348,7 +341,6 @@ export const TransactionsPage = () => {
           </div>
         </div>
 
-        {/* Row 2 – amount + date range */}
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1">
             <span className="text-muted-foreground text-xs">Net amount ≥</span>
@@ -393,7 +385,6 @@ export const TransactionsPage = () => {
           </div>
         </div>
 
-        {/* Row 3 – sort + apply */}
         <div className="border-border flex flex-wrap items-end gap-3 border-t pt-4">
           <div className="flex flex-col gap-1">
             <span className="text-muted-foreground text-xs">Sort by</span>
@@ -438,7 +429,6 @@ export const TransactionsPage = () => {
         </div>
       </div>
 
-      {/* Table */}
       <div className="border-border bg-card overflow-hidden rounded-lg border">
         <Table>
           <TableHeader>
@@ -449,12 +439,13 @@ export const TransactionsPage = () => {
               <TableHead className="text-muted-foreground">Type</TableHead>
               <TableHead className="text-muted-foreground text-right">Net Amount</TableHead>
               <TableHead className="text-muted-foreground pr-6">Exchange</TableHead>
+              <TableHead className="text-muted-foreground pr-6 text-right" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {shown.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-muted-foreground py-10 text-center">
+                <TableCell colSpan={7} className="text-muted-foreground py-10 text-center">
                   No transactions found.
                 </TableCell>
               </TableRow>
@@ -476,7 +467,20 @@ export const TransactionsPage = () => {
                   <TableCell className="text-right font-semibold">
                     <SensitiveValue>${fmt(tx.netAmount)}</SensitiveValue>
                   </TableCell>
-                  <TableCell className="text-muted-foreground pr-6">{tx.exchange}</TableCell>
+                  <TableCell className="text-muted-foreground">{tx.exchange}</TableCell>
+                  <TableCell className="pr-6 text-right">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`View ${tx.name} transaction details`}
+                      className="hover:bg-accent gap-1 text-blue-400 hover:text-blue-300"
+                      onClick={() => setSelectedTransaction(tx)}
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      View
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))
             )}

@@ -12,10 +12,13 @@ import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useGetCedearTransactions } from '@/modules/transactions/hooks/useGetCedearTransactions';
 import { usePostTransaction } from '@/modules/cedears/hooks/usePostTransaction';
 import { AddTransactionDialog } from '@/modules/cedears/components/AddTransactionDialog';
+import { CedearTransactionDetailDialog } from '@/modules/cedears/components/CedearTransactionDetailDialog';
 import type { CedearSortBy, GetCedearTransactionsParams } from '@/modules/transactions/api/getCedearTransactions';
+import type { CedearTransactionResponse } from '@/modules/transactions/types/responses/cedearTransactionResponse';
 import { useQueryClient } from '@tanstack/react-query';
 import { getRangeFilterErrors } from '@/shared/utils/getRangeFilterErrors';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
+import { Eye } from 'lucide-react';
 
 type SortField = CedearSortBy;
 type SortDir = 'asc' | 'desc';
@@ -42,6 +45,7 @@ export const TransactionsPage = () => {
   useDocumentTitle('Cedears | Transactions');
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [selectedTransaction, setSelectedTransaction] = useState<CedearTransactionResponse | null>(null);
   const queryClient = useQueryClient();
   const { mutateAsync: addTransaction } = usePostTransaction();
 
@@ -144,6 +148,7 @@ export const TransactionsPage = () => {
           void queryClient.invalidateQueries({ queryKey: ['getCedearTransactions'] });
         }}
       />
+      <CedearTransactionDetailDialog transaction={selectedTransaction} onClose={() => setSelectedTransaction(null)} />
 
       <div className="border-border bg-card mb-4 space-y-4 rounded-lg border p-4">
         <div className="flex flex-wrap items-end gap-3">
@@ -387,7 +392,8 @@ export const TransactionsPage = () => {
                 <TableHead className="text-muted-foreground w-36 text-right">USD Cost Basis</TableHead>
                 <TableHead className="text-muted-foreground w-28 text-right">CCL</TableHead>
                 <TableHead className="text-muted-foreground w-28">Broker</TableHead>
-                <TableHead className="text-muted-foreground w-24 pr-6 text-center">Split Adj.</TableHead>
+                <TableHead className="text-muted-foreground w-24 text-center">Split Adj.</TableHead>
+                <TableHead className="text-muted-foreground w-24 pr-6 text-center">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -419,7 +425,7 @@ export const TransactionsPage = () => {
                   </TableCell>
                   <TableCell className="text-right font-semibold">{fmtCurrency(tx.ccl)}</TableCell>
                   <TableCell className="text-muted-foreground">{tx.broker}</TableCell>
-                  <TableCell className="pr-6 text-center">
+                  <TableCell className="text-center">
                     <span
                       className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
                         tx.splitAdjusted ? 'bg-amber-400/10 text-amber-400' : 'bg-muted text-muted-foreground'
@@ -427,6 +433,18 @@ export const TransactionsPage = () => {
                     >
                       {tx.splitAdjusted ? 'Yes' : 'No'}
                     </span>
+                  </TableCell>
+                  <TableCell className="pr-6 text-center">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`View transaction ${tx.id}`}
+                      className="hover:bg-accent gap-1 text-blue-400 hover:text-blue-300"
+                      onClick={() => setSelectedTransaction(tx)}
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                      View
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
