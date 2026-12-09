@@ -7,6 +7,7 @@ import { DistributionChart, type DistributionEntry } from '@/modules/crypto/comp
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { Eye } from 'lucide-react';
+import { mockCryptoHoldings } from '@/modules/mocks/data/crypto';
 
 // ── mock data ────────────────────────────────────────────────────────────────
 interface PlatformRow {
@@ -60,11 +61,11 @@ const MOCK_PLATFORMS: PlatformRow[] = [
 
 const TOTAL_USD = MOCK_PLATFORMS.reduce((s, p) => s + p.usdBalance, 0);
 const TOTAL_BTC = MOCK_PLATFORMS.reduce((s, p) => s + p.btcBalance, 0);
-// ─────────────────────────────────────────────────────────────────────────────
 
 export const CryptoDetailsPage = () => {
   const { id = 'unknown' } = useParams<{ id: string }>();
   const title = id.charAt(0).toUpperCase() + id.slice(1);
+  const selectedCrypto = mockCryptoHoldings.find((crypto) => crypto.coingeckoId === id);
   useDocumentTitle(`Cryptos | ${title}`);
 
   const distributionData: DistributionEntry[] = MOCK_PLATFORMS.map((p) => ({
@@ -158,7 +159,11 @@ export const CryptoDetailsPage = () => {
                 <TableCell className="pr-6 text-right">
                   <div className="flex items-center justify-end gap-2">
                     <CryptoPositionActions
-                      position={{ name: title, ticker: 'BTC', quantity: row.quantity }}
+                      position={{
+                        name: selectedCrypto?.name ?? title,
+                        ticker: selectedCrypto?.ticker ?? '',
+                        quantity: row.quantity,
+                      }}
                       platformId={row.platformId}
                       platformName={row.platform}
                     />

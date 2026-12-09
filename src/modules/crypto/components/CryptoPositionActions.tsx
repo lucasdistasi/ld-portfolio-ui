@@ -75,7 +75,9 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
     Number.isFinite(transferQuantityValue) &&
     transferQuantityValue > 0 &&
     transferQuantityValue <= position.quantity;
-  const isNetworkFeeValid = networkFee.trim() !== '' && Number.isFinite(networkFeeValue) && networkFeeValue >= 0;
+  const hasNetworkFee = networkFee.trim() !== '';
+  const isNetworkFeeValid =
+    !hasNetworkFee || (Number.isFinite(networkFeeValue) && networkFeeValue >= 0 && networkFeeCryptoTicker !== '');
   const isTransferValid = isTransferQuantityValid && isNetworkFeeValid && destinationPlatformId !== '';
 
   const handleTransferSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -216,7 +218,6 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                   step={isPrivacyModeEnabled ? undefined : 'any'}
                   value={networkFee}
                   onChange={(event) => setNetworkFee(event.target.value)}
-                  required
                   aria-label="Network fee amount"
                   className="bg-background border-border min-w-0 flex-1"
                 />
