@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { server } from '@/test/server';
+import { getPlatformsBalanceInsights } from '@/modules/crypto/api/getPlatformsBalanceInsights';
 import { getPlatforms } from '@/modules/crypto/api/getPlatforms';
 import { postPlatform } from '@/modules/crypto/api/postPlatform';
 import type { PlatformRequest } from '@/modules/crypto/types/requests/platformRequest';
@@ -8,6 +9,27 @@ import { cryptoHandlers } from './crypto';
 describe('crypto platform mock handlers', () => {
   beforeEach(() => {
     server.use(...cryptoHandlers);
+  });
+
+  it('returns illustrative platform balance insights in balance order', async () => {
+    const response = await getPlatformsBalanceInsights();
+
+    expect(response.platforms.map(({ name }) => name)).toEqual([
+      'Binance',
+      'Coinbase',
+      'Kraken',
+      'OKX',
+      'Uniswap',
+      'MetaMask',
+      'Ledger',
+    ]);
+    expect(response.platforms[0]).toMatchObject({
+      balances: { usd: '40000.00' },
+      allocationPercentage: 40,
+    });
+    expect(response.platforms.reduce((total, { allocationPercentage }) => total + (allocationPercentage ?? 0), 0)).toBe(
+      100,
+    );
   });
 
   it('returns a created platform without persisting it in the mock list', async () => {

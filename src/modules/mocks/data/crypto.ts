@@ -1,4 +1,5 @@
 import type { PlatformResponse } from '@/modules/crypto/types/responses/platformResponse.ts';
+import type { PlatformsBalanceInsightsResponse } from '@/modules/crypto/types/responses/platformsBalanceInsightsResponse.ts';
 
 export const cryptoPlatforms: PlatformResponse[] = [
   {
@@ -37,6 +38,60 @@ export const cryptoPlatforms: PlatformResponse[] = [
     type: 'CEX',
   },
 ];
+
+export const cryptoPlatformBalanceInsights: PlatformsBalanceInsightsResponse = {
+  platforms: [
+    {
+      id: '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60',
+      name: 'Binance',
+      type: 'CEX',
+      balances: { usd: '40000.00' },
+      allocationPercentage: 40,
+    },
+    {
+      id: '8a2c6f10-7d3e-4b91-a5c8-2f6e9d1b4a73',
+      name: 'Coinbase',
+      type: 'CEX',
+      balances: { usd: '25000.00' },
+      allocationPercentage: 25,
+    },
+    {
+      id: '0dc03957-81f4-44fd-b089-85857a468d01',
+      name: 'Kraken',
+      type: 'CEX',
+      balances: { usd: '15000.00' },
+      allocationPercentage: 15,
+    },
+    {
+      id: 'd5e9d911-3b85-4df8-ac97-72ae36e51878',
+      name: 'OKX',
+      type: 'CEX',
+      balances: { usd: '10000.00' },
+      allocationPercentage: 10,
+    },
+    {
+      id: 'c5e9a2d4-1b7f-4a63-8d0c-6f3b2e9a1d85',
+      name: 'Uniswap',
+      type: 'DEX',
+      balances: { usd: '5000.00' },
+      allocationPercentage: 5,
+    },
+    {
+      id: '1d7b3f9a-6c2e-48d5-b1a4-9e8f0c3d7a62',
+      name: 'MetaMask',
+      type: 'HOT_WALLET',
+      balances: { usd: '4000.00' },
+      allocationPercentage: 4,
+    },
+    {
+      id: 'a4f8c2e6-9d1b-47a3-8c5f-2e6d0b9a1f74',
+      name: 'Ledger',
+      type: 'COLD_WALLET',
+      balances: { usd: '1000.00' },
+      allocationPercentage: 1,
+    },
+  ],
+};
 
 export interface MockCryptoHolding {
   name: string;
