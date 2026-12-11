@@ -8,6 +8,7 @@ export function usePostPlatform() {
     mutationFn: postPlatform,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['getPlatforms'] });
+      void queryClient.invalidateQueries({ queryKey: ['getPlatformsBalanceInsights'] });
     },
   });
 }

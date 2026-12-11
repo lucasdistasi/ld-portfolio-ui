@@ -6,19 +6,34 @@ import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { BarChart2, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AddPlatformDialog, type NewPlatform } from '@/modules/crypto/components/AddPlatformDialog';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { usePostPlatform } from '@/modules/crypto/hooks/usePostPlatform';
-import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
+import { useGetPlatformsBalanceInsights } from '@/modules/crypto/hooks/useGetPlatformsBalanceInsights';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+
+const formatUsdBalance = (usdBalance: string | null) => {
+  if (usdBalance === null) return '—';
+
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(usdBalance));
+};
+
+const formatAllocation = (allocationPercentage: number | null) =>
+  allocationPercentage === null ? '—' : `${allocationPercentage.toFixed(2)}%`;
 
 export const PlatformsPage = () => {
   useDocumentTitle('Cryptos | Platforms');
 
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const { mutateAsync } = usePostPlatform();
-  const { data, isLoading, error } = useGetPlatforms();
-  const platforms = data ?? [];
+  const { data, isLoading, error } = useGetPlatformsBalanceInsights();
+  const platforms = data?.platforms ?? [];
 
   const handleAddPlatform = async (platform: NewPlatform) => {
     await mutateAsync(platform);
@@ -52,6 +67,8 @@ export const PlatformsPage = () => {
                 <TableRow className="border-border hover:bg-transparent">
                   <TableHead className="text-muted-foreground pl-6">Name</TableHead>
                   <TableHead className="text-muted-foreground">Type</TableHead>
+                  <TableHead className="text-muted-foreground text-right">Balance (USD)</TableHead>
+                  <TableHead className="text-muted-foreground text-right">Allocation</TableHead>
                   <TableHead className="text-muted-foreground pr-6 text-right" />
                 </TableRow>
               </TableHeader>
@@ -60,6 +77,12 @@ export const PlatformsPage = () => {
                   <TableRow key={platform.id} className="border-border hover:bg-accent/50">
                     <TableCell className="pl-6 font-medium">{platform.name}</TableCell>
                     <TableCell className="text-muted-foreground text-xs">{platform.type.replace(/_/g, ' ')}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      <SensitiveValue>{formatUsdBalance(platform.balances.usd)}</SensitiveValue>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {formatAllocation(platform.allocationPercentage)}
+                    </TableCell>
                     <TableCell className="pr-6 text-right">
                       <div className="flex items-center justify-end gap-2">
                         <Button
