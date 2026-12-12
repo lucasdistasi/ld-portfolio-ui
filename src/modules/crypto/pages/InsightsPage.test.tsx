@@ -5,15 +5,17 @@ import { describe, expect, it } from 'vitest';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
-import { cryptoBalanceDistribution, cryptoPlatformDistribution } from '@/modules/mocks/data/crypto';
+import { cryptoBalanceDistribution, cryptoDatesBalance, cryptoPlatformDistribution } from '@/modules/mocks/data/crypto';
 import { InsightsPage } from './InsightsPage';
 
 const INSIGHTS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights`;
+const CRYPTO_DATES_BALANCE_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/dates-balances`;
 const CRYPTO_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/cryptos/balances`;
 const PLATFORM_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/platforms/balances`;
 
 const renderInsightsPage = () => {
   server.use(
+    http.get(CRYPTO_DATES_BALANCE_URL, () => HttpResponse.json(cryptoDatesBalance)),
     http.get(CRYPTO_DISTRIBUTION_URL, () => HttpResponse.json(cryptoBalanceDistribution)),
     http.get(PLATFORM_DISTRIBUTION_URL, () => HttpResponse.json(cryptoPlatformDistribution)),
   );

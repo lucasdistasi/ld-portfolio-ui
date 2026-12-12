@@ -12,6 +12,7 @@ import {
   cryptoPlatformDistribution,
   cryptoPlatforms,
   cryptoUnpricedDetails,
+  cryptoDatesBalance,
 } from '../data/crypto.ts';
 
 const api = env.api.cryptoBalanceTrackerApiBaseUrl;
@@ -40,6 +41,7 @@ function badRequest(detail: string, errors = [detail]) {
 
 export const cryptoHandlers = [
   http.get(`${api}/v1/insights`, () => HttpResponse.json(cryptoInsightsSummary)),
+  http.get(`${api}/v1/insights/dates-balances`, () => HttpResponse.json(cryptoDatesBalance)),
   http.get(`${api}/v1/insights/cryptos/balances`, () => HttpResponse.json(cryptoBalanceDistribution)),
   http.get(`${api}/v1/insights/cryptos/:coingeckoCryptoId`, ({ params }) => {
     const detailsById = {
