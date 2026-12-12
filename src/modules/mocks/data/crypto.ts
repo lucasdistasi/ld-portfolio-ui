@@ -1,5 +1,52 @@
 import type { PlatformResponse } from '@/modules/crypto/types/responses/platformResponse.ts';
 import type { PlatformsBalanceInsightsResponse } from '@/modules/crypto/types/responses/platformsBalanceInsightsResponse.ts';
+import type { CryptoInsightsSummaryResponse } from '@/modules/crypto/types/responses/cryptoInsightsSummaryResponse.ts';
+
+export const cryptoInsightsSummary: CryptoInsightsSummaryResponse = {
+  balances: {
+    total: {
+      usd: '18200.40',
+      btc: '0.2917',
+    },
+    liquidity: '2100.50',
+  },
+  change24h: {
+    usd: {
+      amount: '-206.50',
+      percentage: -1.12,
+    },
+    btc: {
+      amount: '0.0031',
+      percentage: 1.07,
+    },
+  },
+  topPerformers24h: {
+    best: {
+      id: 'dogecoin',
+      name: 'Dogecoin',
+      symbol: 'DOGE',
+      image: 'https://assets.coingecko.com/coins/images/5/small/dogecoin.png',
+      price: {
+        usd: '0.1602',
+      },
+      change24h: {
+        percentage: 4.88,
+      },
+    },
+    worst: {
+      id: 'ethereum',
+      name: 'Ethereum',
+      symbol: 'ETH',
+      image: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png',
+      price: {
+        usd: '3120.40',
+      },
+      change24h: {
+        percentage: -1.42,
+      },
+    },
+  },
+};
 
 export const cryptoPlatforms: PlatformResponse[] = [
   {

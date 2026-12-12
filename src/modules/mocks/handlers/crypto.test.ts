@@ -1,14 +1,24 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { server } from '@/test/server';
+import { getCryptoInsightsSummary } from '@/modules/crypto/api/getCryptoInsightsSummary';
 import { getPlatformsBalanceInsights } from '@/modules/crypto/api/getPlatformsBalanceInsights';
 import { getPlatforms } from '@/modules/crypto/api/getPlatforms';
 import { postPlatform } from '@/modules/crypto/api/postPlatform';
 import type { PlatformRequest } from '@/modules/crypto/types/requests/platformRequest';
 import { cryptoHandlers } from './crypto';
 
-describe('crypto platform mock handlers', () => {
+describe('crypto mock handlers', () => {
   beforeEach(() => {
     server.use(...cryptoHandlers);
+  });
+
+  it('returns BTC metrics and best/worst performers in the insights summary mock', async () => {
+    const response = await getCryptoInsightsSummary();
+
+    expect(response.balances.total.btc).toBe('0.2917');
+    expect(response.change24h.btc).toEqual({ amount: '0.0031', percentage: 1.07 });
+    expect(response.topPerformers24h.best?.name).toBe('Dogecoin');
+    expect(response.topPerformers24h.worst?.name).toBe('Ethereum');
   });
 
   it('returns illustrative platform balance insights in balance order', async () => {

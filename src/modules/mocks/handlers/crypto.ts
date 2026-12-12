@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw/http';
 import { env } from '@/shared/config/env.ts';
 import type { PlatformType } from '@/modules/crypto/types/requests/platformRequest.ts';
-import { cryptoPlatformBalanceInsights, cryptoPlatforms } from '../data/crypto.ts';
+import { cryptoInsightsSummary, cryptoPlatformBalanceInsights, cryptoPlatforms } from '../data/crypto.ts';
 
 const api = env.api.cryptoBalanceTrackerApiBaseUrl;
 const allowedPlatformTypes: PlatformType[] = ['HOT_WALLET', 'COLD_WALLET', 'CEX', 'DEX'];
@@ -28,6 +28,7 @@ function badRequest(detail: string, errors = [detail]) {
 }
 
 export const cryptoHandlers = [
+  http.get(`${api}/v1/insights`, () => HttpResponse.json(cryptoInsightsSummary)),
   http.get(`${api}/v1/insights/platforms`, () => HttpResponse.json(cryptoPlatformBalanceInsights)),
   http.get(`${api}/v1/platforms`, () => HttpResponse.json(cryptoPlatforms)),
   http.get(`${api}/v1/cryptos/transaction-holdings`, ({ request }) => {
