@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { server } from '@/test/server';
 import { getCryptoDetails } from '@/modules/crypto/api/getCryptoDetails';
+import { getPlatformDetails } from '@/modules/crypto/api/getPlatformDetails';
 import { getCryptoDistribution } from '@/modules/crypto/api/getCryptoDistribution';
 import { getCryptoInsightsSummary } from '@/modules/crypto/api/getCryptoInsightsSummary';
 import { getPlatformDistribution } from '@/modules/crypto/api/getPlatformDistribution';
@@ -9,6 +10,7 @@ import { getPlatforms } from '@/modules/crypto/api/getPlatforms';
 import { postPlatform } from '@/modules/crypto/api/postPlatform';
 import type { PlatformRequest } from '@/modules/crypto/types/requests/platformRequest';
 import { cryptoHandlers } from './crypto';
+import { cryptoPlatformDetails, cryptoPlatformDetailsUnpriced } from '../data/crypto';
 
 describe('crypto mock handlers', () => {
   beforeEach(() => {
@@ -76,6 +78,52 @@ describe('crypto mock handlers', () => {
 
     expect(response.cryptoInfo.coingeckoId).toBe('ethereum');
     expect(response.platforms).toHaveLength(2);
+    expect(response.others).toBeNull();
+  });
+
+  it('returns complete platform details using the platform UUID path parameter', async () => {
+    const response = await getPlatformDetails(cryptoPlatformDetails.platformInfo.id);
+
+    expect(response.platformInfo).toEqual(cryptoPlatformDetails.platformInfo);
+    expect(response.balances).toEqual(cryptoPlatformDetails.balances);
+    expect(response.topCryptosLimit).toBe(10);
+    expect(response.cryptos).toHaveLength(12);
+    expect(response.cryptos[0]).toMatchObject({
+      holdingId: cryptoPlatformDetails.cryptos[0].holdingId,
+      coingeckoId: 'bitcoin',
+      name: 'Bitcoin',
+      symbol: 'BTC',
+      quantity: '0.2917',
+      balances: {
+        usd: '18202.40',
+      },
+      allocationPercentage: 38.18,
+    });
+    expect(response.others).toEqual({
+      name: 'Others',
+      balances: {
+        usd: '337.00',
+      },
+      allocationPercentage: 0.71,
+      cryptoCount: 2,
+    });
+  });
+
+  it('returns platform details with nullable valuation fields and others null', async () => {
+    const response = await getPlatformDetails(cryptoPlatformDetailsUnpriced.platformInfo.id);
+
+    expect(response.balances.usd).toBeNull();
+    expect(response.valuation).toEqual({ complete: false, unpricedCryptoCount: 1 });
+    expect(response.cryptos[0]).toMatchObject({
+      name: null,
+      symbol: null,
+      image: null,
+      balances: {
+        usd: null,
+      },
+      allocationPercentage: null,
+      valuationStatus: 'UNAVAILABLE',
+    });
     expect(response.others).toBeNull();
   });
 

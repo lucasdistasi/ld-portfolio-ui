@@ -1,6 +1,7 @@
 import type { DistributionEntry } from '@/modules/crypto/components/DistributionChart.tsx';
 import type { CryptoDetailsResponse } from '@/modules/crypto/types/responses/cryptoDetailsResponse.ts';
 import type { CryptoDistributionResponse } from '@/modules/crypto/types/responses/cryptoDistributionResponse.ts';
+import type { PlatformDetailsResponse } from '@/modules/crypto/types/responses/platformDetailsResponse.ts';
 import type { PlatformDistributionResponse } from '@/modules/crypto/types/responses/platformDistributionResponse.ts';
 
 const DISTRIBUTION_COLORS = [
@@ -95,5 +96,18 @@ export function toCryptoDetailsPlatformDistributionEntries(details: CryptoDetail
     details.others,
     (platform) => ({ id: platform.platformId, name: platform.platformName }),
     (others) => others.platformCount,
+  );
+}
+
+export function toPlatformDetailsCryptoDistributionEntries(details: PlatformDetailsResponse): DistributionEntry[] {
+  return mapDistributionEntries(
+    details.cryptos.slice(0, details.topCryptosLimit),
+    details.others,
+    (crypto) => ({
+      id: crypto.holdingId,
+      name: crypto.name ?? crypto.coingeckoId,
+      ...(crypto.symbol ? { ticker: crypto.symbol } : {}),
+    }),
+    (others) => others.cryptoCount,
   );
 }

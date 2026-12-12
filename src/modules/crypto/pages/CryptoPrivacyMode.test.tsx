@@ -116,6 +116,7 @@ describe('Crypto privacy mode', () => {
     enablePrivacyMode();
     renderCryptoDetails('/cryptos/platforms/3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60');
 
+    await screen.findByText('Bitcoin');
     expect(screen.queryByText('$47,676.40')).not.toBeInTheDocument();
     expect(screen.queryByText('₿ 0.7640')).not.toBeInTheDocument();
 

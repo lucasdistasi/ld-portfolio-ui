@@ -3,30 +3,26 @@ import { Link, useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { Button } from '@/shared/shadcn/components/ui/button';
-import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
+import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
+import { DistributionChart } from '@/modules/crypto/components/DistributionChart';
 import { AddTransactionDialog } from '@/modules/crypto/components/AddTransactionDialog';
 import { CryptoPositionActions } from '@/modules/crypto/components/CryptoPositionActions';
+import { useGetPlatformDetails } from '@/modules/crypto/hooks/useGetPlatformDetails';
+import { toPlatformDetailsCryptoDistributionEntries } from '@/modules/crypto/utils/distributionAdapters';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { ErrorCard } from '@/shared/components/ErrorCard';
+import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { Eye } from 'lucide-react';
-import { cryptoPlatforms, mockCryptoHoldings } from '@/modules/mocks/data/crypto.ts';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
-
-const TOTAL_USD = mockCryptoHoldings.reduce((sum, crypto) => sum + crypto.usdBalance, 0);
-const BTC_PRICE = 62_400;
-const TOTAL_BTC = TOTAL_USD / BTC_PRICE;
+import type { PlatformDetailsResponse } from '@/modules/crypto/types/responses/platformDetailsResponse';
 
 export const PlatformDetailsPage = () => {
-  const { id = 'unknown' } = useParams<{ id: string }>();
+  const { id = '' } = useParams<{ id: string }>();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const { data, isLoading, error } = useGetPlatformDetails(id);
 
-  const platformName = cryptoPlatforms.find((platform) => platform.id === id)?.name ?? 'Unknown platform';
+  const platformName = data?.platformInfo.name ?? 'Platform details';
   useDocumentTitle(`Cryptos | ${platformName}`);
-
-  const distributionData: DistributionEntry[] = mockCryptoHoldings.map((crypto) => ({
-    name: crypto.ticker || crypto.name,
-    value: crypto.percentage,
-    color: crypto.color,
-  }));
 
   return (
     <>
@@ -37,6 +33,52 @@ export const PlatformDetailsPage = () => {
         </Button>
       </div>
 
+      {isLoading && !data ? (
+        <div role="status" aria-label="Loading platform details" className="space-y-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <Skeleton className="h-28 w-full rounded-lg" />
+            <Skeleton className="h-28 w-full rounded-lg" />
+          </div>
+          <Skeleton className="h-[26rem] w-full rounded-lg" />
+          <Skeleton className="h-72 w-full rounded-lg" />
+        </div>
+      ) : error && !data ? (
+        <ErrorCard {...getErrorProps(error)} />
+      ) : data ? (
+        <PlatformDetailsContent details={data} platformId={id} platformName={platformName} />
+      ) : null}
+
+      <AddTransactionDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
+    </>
+  );
+};
+
+function formatUsdBalance(value: string) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(value));
+}
+
+function formatAllocation(value: number | null) {
+  return value === null ? '—' : `${value.toFixed(1)}%`;
+}
+
+function PlatformDetailsContent({
+  details,
+  platformId,
+  platformName,
+}: {
+  details: PlatformDetailsResponse;
+  platformId: string;
+  platformName: string;
+}) {
+  const distributionData = toPlatformDetailsCryptoDistributionEntries(details);
+
+  return (
+    <>
       <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
@@ -46,13 +88,11 @@ export const PlatformDetailsPage = () => {
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-semibold">
-              <SensitiveValue>
-                $
-                {TOTAL_USD.toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </SensitiveValue>
+              {details.balances.usd === null ? (
+                '—'
+              ) : (
+                <SensitiveValue>{formatUsdBalance(details.balances.usd)}</SensitiveValue>
+              )}
             </p>
           </CardContent>
         </Card>
@@ -65,7 +105,12 @@ export const PlatformDetailsPage = () => {
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-semibold">
-              <SensitiveValue>₿ {TOTAL_BTC.toFixed(4)}</SensitiveValue>
+              {/* TODO: Read the BTC balance when the platform insights endpoint adds it to the response. */}
+              {details.balances.btc == null ? (
+                '—'
+              ) : (
+                <SensitiveValue>₿ {Number(details.balances.btc).toFixed(4)}</SensitiveValue>
+              )}
             </p>
           </CardContent>
         </Card>
@@ -87,73 +132,68 @@ export const PlatformDetailsPage = () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {mockCryptoHoldings
-              .filter((row) => row.name !== 'Others')
-              .map((row) => (
-                <TableRow key={row.ticker || row.name} className="border-border hover:bg-accent/50">
+            {details.cryptos.map((row) => {
+              const cryptoName = row.name ?? row.symbol ?? row.coingeckoId;
+
+              return (
+                <TableRow key={row.holdingId} className="border-border hover:bg-accent/50">
                   <TableCell className="pl-6">
                     <div className="flex items-center gap-2">
                       <img
-                        src="/crypto-placeholder.svg"
+                        src={row.image ?? '/crypto-placeholder.svg'}
                         alt=""
                         className="h-9 w-9 shrink-0 rounded-full object-cover"
                       />
                       <div>
-                        <p className="leading-tight font-medium">{row.name}</p>
-                        {row.ticker && <p className="text-muted-foreground text-xs">{row.ticker}</p>}
+                        <p className="leading-tight font-medium">{cryptoName}</p>
+                        {row.symbol && <p className="text-muted-foreground text-xs">{row.symbol}</p>}
                       </div>
                     </div>
                   </TableCell>
                   <TableCell className="text-right font-mono text-sm">
-                    {row.quantity > 0 ? (
-                      <SensitiveValue>
-                        {row.quantity.toLocaleString('en-US', {
-                          maximumFractionDigits: 4,
-                        })}
-                      </SensitiveValue>
-                    ) : (
-                      '—'
-                    )}
+                    <SensitiveValue>{row.quantity}</SensitiveValue>
                   </TableCell>
-                  <TableCell className="text-muted-foreground text-right">{row.percentage.toFixed(1)}%</TableCell>
+                  <TableCell className="text-muted-foreground text-right">
+                    {formatAllocation(row.allocationPercentage)}
+                  </TableCell>
                   <TableCell className="text-right font-semibold">
-                    <SensitiveValue>
-                      $
-                      {row.usdBalance.toLocaleString('en-US', {
-                        minimumFractionDigits: 2,
-                      })}
-                    </SensitiveValue>
+                    {row.balances.usd === null ? (
+                      '—'
+                    ) : (
+                      <SensitiveValue>{formatUsdBalance(row.balances.usd)}</SensitiveValue>
+                    )}
                   </TableCell>
                   <TableCell className="pr-6 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <CryptoPositionActions
-                        position={{ name: row.name, ticker: row.ticker, quantity: row.quantity }}
-                        platformId={id}
+                        position={{
+                          name: cryptoName,
+                          ticker: row.symbol ?? '',
+                          quantity: Number(row.quantity),
+                        }}
+                        platformId={platformId}
                         platformName={platformName}
                       />
-                      {row.coingeckoId && (
-                        <Button
-                          asChild
-                          size="sm"
-                          variant="ghost"
-                          aria-label={`View ${row.name} details`}
-                          className="hover:bg-accent cursor-pointer gap-1 text-blue-400 hover:text-blue-300"
-                        >
-                          <Link to={`/cryptos/${row.coingeckoId}`}>
-                            <Eye className="h-3.5 w-3.5" />
-                            View
-                          </Link>
-                        </Button>
-                      )}
+                      <Button
+                        asChild
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`View ${cryptoName} details`}
+                        className="hover:bg-accent cursor-pointer gap-1 text-blue-400 hover:text-blue-300"
+                      >
+                        <Link to={`/cryptos/${row.coingeckoId}`}>
+                          <Eye className="h-3.5 w-3.5" />
+                          View
+                        </Link>
+                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>
-              ))}
+              );
+            })}
           </TableBody>
         </Table>
       </div>
-
-      <AddTransactionDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
     </>
   );
-};
+}
