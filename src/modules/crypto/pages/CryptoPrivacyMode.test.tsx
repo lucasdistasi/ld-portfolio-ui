@@ -1,14 +1,20 @@
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { cryptoInsightsSummary } from '@/modules/mocks/data/crypto';
+import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
+import { server } from '@/test/server';
 import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import CryptosPage from './CryptosPage';
 import { InsightsPage } from './InsightsPage';
 import { CryptoDetailsPage } from './CryptoDetailsPage';
 import { PlatformDetailsPage } from './PlatformDetailsPage';
 import { TransactionsPage } from './TransactionsPage';
+
+const INSIGHTS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights`;
 
 function enablePrivacyMode() {
   act(() => usePrivacyMode.setState({ isHidden: true }));
@@ -55,20 +61,23 @@ describe('Crypto privacy mode', () => {
     expect(within(bitcoinRow!).getByText('+12.45%')).toBeInTheDocument();
   });
 
-  it('masks crypto insight amounts and chart scales while preserving percentages and public market changes', () => {
+  it('masks crypto insight amounts and chart scales while preserving percentages and public market changes', async () => {
+    server.use(http.get(INSIGHTS_URL, () => HttpResponse.json(cryptoInsightsSummary)));
     enablePrivacyMode();
     renderWithQueryClient(<InsightsPage />);
 
+    await screen.findByText('Total Holdings');
     expect(screen.queryByText('$18,200.40')).not.toBeInTheDocument();
     expect(screen.queryByText('-$206.50')).not.toBeInTheDocument();
     expect(screen.queryByText('₿ 0.2917')).not.toBeInTheDocument();
     expect(screen.queryByText('+₿0.0031')).not.toBeInTheDocument();
     expect(screen.queryByText('$2,100.50')).not.toBeInTheDocument();
     expect(screen.queryByText('+$55.20')).not.toBeInTheDocument();
-    expect(screen.getByText('-1.12%')).toBeInTheDocument();
-    expect(screen.getByText('+1.07')).toBeInTheDocument();
-    expect(screen.getByText('+2.70')).toBeInTheDocument();
-    expect(screen.getByText('+$7.81')).toBeInTheDocument();
+    expect(await screen.findByText('-1.12%')).toBeInTheDocument();
+    expect(screen.getByText('+1.07%')).toBeInTheDocument();
+    expect(screen.queryByText('+2.70')).not.toBeInTheDocument();
+    expect(screen.getByText('$0.16')).toBeInTheDocument();
+    expect(screen.getByText('+4.88%')).toBeInTheDocument();
 
     const dollarHistory = screen.getByText('Daily Balance - Last Week').closest('[data-slot="card"]');
     expect(dollarHistory).not.toBeNull();

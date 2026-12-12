@@ -1,0 +1,146 @@
+import { screen, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
+import { env } from '@/shared/config/env';
+import { renderWithQueryClient } from '@/test/renderWithQueryClient';
+import { server } from '@/test/server';
+import { InsightsPage } from './InsightsPage';
+
+const INSIGHTS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights`;
+
+const renderInsightsPage = () =>
+  renderWithQueryClient(
+    <MemoryRouter>
+      <InsightsPage />
+    </MemoryRouter>,
+  );
+
+describe('Crypto InsightsPage', () => {
+  it('renders summary cards from the insights endpoint, including best and worst performers', async () => {
+    server.use(
+      http.get(INSIGHTS_URL, () =>
+        HttpResponse.json({
+          balances: {
+            total: {
+              usd: '5125230',
+              btc: '0.0025',
+            },
+            liquidity: '8450.00',
+          },
+          change24h: {
+            usd: {
+              amount: '25.00',
+              percentage: 8.47,
+            },
+            btc: {
+              amount: '0.0001',
+              percentage: 1.07,
+            },
+          },
+          topPerformers24h: {
+            best: {
+              id: 'solana',
+              name: 'Solana',
+              symbol: 'SOL',
+              image: 'https://example.com/sol.png',
+              price: {
+                usd: '142.50',
+              },
+              change24h: {
+                percentage: 5.65,
+              },
+            },
+            worst: {
+              id: 'ethereum',
+              name: 'Ethereum',
+              symbol: 'ETH',
+              image: 'https://example.com/eth.png',
+              price: {
+                usd: '3120.40',
+              },
+              change24h: {
+                percentage: -1.42,
+              },
+            },
+          },
+        }),
+      ),
+    );
+
+    renderInsightsPage();
+
+    const totalHoldingsCard = (await screen.findByText('Total Holdings')).closest<HTMLElement>('[data-slot="card"]');
+    expect(totalHoldingsCard).not.toBeNull();
+    expect(totalHoldingsCard!.parentElement).toHaveClass('xl:grid-cols-5');
+    expect(totalHoldingsCard!.parentElement?.children).toHaveLength(5);
+    expect(within(totalHoldingsCard!).getByText('$5,125,230.00')).toBeInTheDocument();
+    expect(within(totalHoldingsCard!).getByText('+$25.00')).toBeInTheDocument();
+    expect(within(totalHoldingsCard!).getByText('+8.47%')).toBeInTheDocument();
+
+    const btcCard = screen.getByText('Value in BTC').closest<HTMLElement>('[data-slot="card"]');
+    expect(btcCard).not.toBeNull();
+    expect(within(btcCard!).getByText('₿ 0.0025')).toBeInTheDocument();
+    expect(within(btcCard!).getByText('+₿0.0001')).toBeInTheDocument();
+
+    const liquidityCard = screen.getByText('Liquidity').closest<HTMLElement>('[data-slot="card"]');
+    expect(liquidityCard).not.toBeNull();
+    expect(within(liquidityCard!).getByText('$8,450.00')).toBeInTheDocument();
+    expect(within(liquidityCard!).queryByText('Net 24h')).not.toBeInTheDocument();
+
+    const bestCard = screen.getByText('Best 24h Performer').closest<HTMLElement>('[data-slot="card"]');
+    expect(bestCard).not.toBeNull();
+    expect(within(bestCard!).getByText('Solana')).toBeInTheDocument();
+    expect(within(bestCard!).getByText('$142.50')).toBeInTheDocument();
+    expect(within(bestCard!).getByText('+5.65%')).toBeInTheDocument();
+
+    const worstCard = screen.getByText('Worst 24h Performer').closest<HTMLElement>('[data-slot="card"]');
+    expect(worstCard).not.toBeNull();
+    expect(bestCard!.parentElement).toBe(totalHoldingsCard!.parentElement);
+    expect(worstCard!.parentElement).toBe(totalHoldingsCard!.parentElement);
+    expect(within(worstCard!).getByText('Ethereum')).toBeInTheDocument();
+    expect(within(worstCard!).getByText('$3,120.40')).toBeInTheDocument();
+    expect(within(worstCard!).getByText('-1.42%')).toBeInTheDocument();
+  });
+
+  it('shows placeholders when BTC metrics and performers are unavailable', async () => {
+    server.use(
+      http.get(INSIGHTS_URL, () =>
+        HttpResponse.json({
+          balances: {
+            total: {
+              usd: null,
+              btc: null,
+            },
+            liquidity: null,
+          },
+          change24h: {
+            usd: null,
+            btc: null,
+          },
+          topPerformers24h: {
+            best: null,
+            worst: null,
+          },
+        }),
+      ),
+    );
+
+    renderInsightsPage();
+
+    const totalHoldingsCard = (await screen.findByText('Total Holdings')).closest<HTMLElement>('[data-slot="card"]');
+    expect(totalHoldingsCard).not.toBeNull();
+    expect(within(totalHoldingsCard!).getAllByText('—')).toHaveLength(3);
+
+    const btcCard = screen.getByText('Value in BTC').closest<HTMLElement>('[data-slot="card"]');
+    expect(btcCard).not.toBeNull();
+    expect(within(btcCard!).getAllByText('—')).toHaveLength(3);
+
+    const bestCard = screen.getByText('Best 24h Performer').closest<HTMLElement>('[data-slot="card"]');
+    const worstCard = screen.getByText('Worst 24h Performer').closest<HTMLElement>('[data-slot="card"]');
+    expect(bestCard).not.toBeNull();
+    expect(worstCard).not.toBeNull();
+    expect(within(bestCard!).getByText('—')).toBeInTheDocument();
+    expect(within(worstCard!).getByText('—')).toBeInTheDocument();
+  });
+});
