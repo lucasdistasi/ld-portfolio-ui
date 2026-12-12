@@ -2,6 +2,7 @@ import type { PlatformResponse } from '@/modules/crypto/types/responses/platform
 import type { PlatformsBalanceInsightsResponse } from '@/modules/crypto/types/responses/platformsBalanceInsightsResponse.ts';
 import type { CryptoInsightsSummaryResponse } from '@/modules/crypto/types/responses/cryptoInsightsSummaryResponse.ts';
 import type { CryptoDistributionResponse } from '@/modules/crypto/types/responses/cryptoDistributionResponse.ts';
+import type { PlatformDistributionResponse } from '@/modules/crypto/types/responses/platformDistributionResponse.ts';
 
 export const cryptoInsightsSummary: CryptoInsightsSummaryResponse = {
   balances: {
@@ -165,6 +166,117 @@ export const cryptoBalanceDistribution: CryptoDistributionResponse = {
     },
     allocationPercentage: 7.5,
     cryptoCount: 4,
+  },
+};
+
+export const cryptoPlatformDistribution: PlatformDistributionResponse = {
+  balances: {
+    usd: '20000.00',
+  },
+  valuation: {
+    complete: true,
+    unpricedCryptoCount: 0,
+  },
+  topPlatformsLimit: 10,
+  platforms: [
+    {
+      id: '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60',
+      name: 'Binance',
+      type: 'CEX',
+      balances: {
+        usd: '6000.00',
+      },
+      allocationPercentage: 30,
+    },
+    {
+      id: '8a2c6f10-7d3e-4b91-a5c8-2f6e9d1b4a73',
+      name: 'Coinbase',
+      type: 'CEX',
+      balances: {
+        usd: '4000.00',
+      },
+      allocationPercentage: 20,
+    },
+    {
+      id: '0dc03957-81f4-44fd-b089-85857a468d01',
+      name: 'Kraken',
+      type: 'CEX',
+      balances: {
+        usd: '2400.00',
+      },
+      allocationPercentage: 12,
+    },
+    {
+      id: 'd5e9d911-3b85-4df8-ac97-72ae36e51878',
+      name: 'OKX',
+      type: 'CEX',
+      balances: {
+        usd: '1600.00',
+      },
+      allocationPercentage: 8,
+    },
+    {
+      id: 'c5e9a2d4-1b7f-4a63-8d0c-6f3b2e9a1d85',
+      name: 'Uniswap',
+      type: 'DEX',
+      balances: {
+        usd: '1200.00',
+      },
+      allocationPercentage: 6,
+    },
+    {
+      id: '1d7b3f9a-6c2e-48d5-b1a4-9e8f0c3d7a62',
+      name: 'MetaMask',
+      type: 'HOT_WALLET',
+      balances: {
+        usd: '1000.00',
+      },
+      allocationPercentage: 5,
+    },
+    {
+      id: 'a4f8c2e6-9d1b-47a3-8c5f-2e6d0b9a1f74',
+      name: 'Ledger',
+      type: 'COLD_WALLET',
+      balances: {
+        usd: '800.00',
+      },
+      allocationPercentage: 4,
+    },
+    {
+      id: '2b1f3a9d-5c7e-4a61-8d2f-9b6e0c3a7f51',
+      name: 'Bybit',
+      type: 'CEX',
+      balances: {
+        usd: '600.00',
+      },
+      allocationPercentage: 3,
+    },
+    {
+      id: '6a4d8c2f-1e7b-4a93-b5d0-3f9c2e6a1b74',
+      name: 'Bitget',
+      type: 'CEX',
+      balances: {
+        usd: '400.00',
+      },
+      allocationPercentage: 2,
+    },
+    {
+      id: '9c3e7a1b-5d2f-4b86-a0c4-8e1f6b3d7a92',
+      name: 'KuCoin',
+      type: 'CEX',
+      balances: {
+        usd: '200.00',
+      },
+      allocationPercentage: 1,
+    },
+  ],
+  others: {
+    name: 'Others',
+    balances: {
+      usd: '1800.00',
+    },
+    allocationPercentage: 9,
+    platformCount: 4,
   },
 };
 

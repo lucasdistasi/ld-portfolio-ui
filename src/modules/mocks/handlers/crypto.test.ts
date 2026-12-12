@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { server } from '@/test/server';
 import { getCryptoDistribution } from '@/modules/crypto/api/getCryptoDistribution';
 import { getCryptoInsightsSummary } from '@/modules/crypto/api/getCryptoInsightsSummary';
+import { getPlatformDistribution } from '@/modules/crypto/api/getPlatformDistribution';
 import { getPlatformsBalanceInsights } from '@/modules/crypto/api/getPlatformsBalanceInsights';
 import { getPlatforms } from '@/modules/crypto/api/getPlatforms';
 import { postPlatform } from '@/modules/crypto/api/postPlatform';
@@ -43,6 +44,29 @@ describe('crypto mock handlers', () => {
       },
       allocationPercentage: 7.5,
       cryptoCount: 4,
+    });
+  });
+
+  it('returns top platform distribution data with an Others aggregate', async () => {
+    const response = await getPlatformDistribution();
+
+    expect(response.topPlatformsLimit).toBe(10);
+    expect(response.platforms).toHaveLength(10);
+    expect(response.platforms[0]).toMatchObject({
+      name: 'Binance',
+      type: 'CEX',
+      balances: {
+        usd: '6000.00',
+      },
+      allocationPercentage: 30,
+    });
+    expect(response.others).toEqual({
+      name: 'Others',
+      balances: {
+        usd: '1800.00',
+      },
+      allocationPercentage: 9,
+      platformCount: 4,
     });
   });
 

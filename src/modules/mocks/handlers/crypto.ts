@@ -5,6 +5,7 @@ import {
   cryptoBalanceDistribution,
   cryptoInsightsSummary,
   cryptoPlatformBalanceInsights,
+  cryptoPlatformDistribution,
   cryptoPlatforms,
 } from '../data/crypto.ts';
 
@@ -36,6 +37,7 @@ export const cryptoHandlers = [
   http.get(`${api}/v1/insights`, () => HttpResponse.json(cryptoInsightsSummary)),
   http.get(`${api}/v1/insights/cryptos/balances`, () => HttpResponse.json(cryptoBalanceDistribution)),
   http.get(`${api}/v1/insights/platforms`, () => HttpResponse.json(cryptoPlatformBalanceInsights)),
+  http.get(`${api}/v1/insights/platforms/balances`, () => HttpResponse.json(cryptoPlatformDistribution)),
   http.get(`${api}/v1/platforms`, () => HttpResponse.json(cryptoPlatforms)),
   http.get(`${api}/v1/cryptos/transaction-holdings`, ({ request }) => {
     const platformId = new URL(request.url).searchParams.get('platformId');

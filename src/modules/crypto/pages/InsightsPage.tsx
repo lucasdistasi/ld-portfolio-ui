@@ -7,11 +7,13 @@ import { DailyBtcBalanceChart } from '@/modules/crypto/components/DailyBtcBalanc
 import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
 import { useGetCryptoInsightsSummary } from '@/modules/crypto/hooks/useGetCryptoInsightsSummary';
 import { useGetCryptoDistribution } from '@/modules/crypto/hooks/useGetCryptoDistribution';
+import { useGetPlatformDistribution } from '@/modules/crypto/hooks/useGetPlatformDistribution';
 import type {
   CryptoInsightsSummaryResponse,
   TopPerformerResponse,
 } from '@/modules/crypto/types/responses/cryptoInsightsSummaryResponse';
 import type { CryptoDistributionResponse } from '@/modules/crypto/types/responses/cryptoDistributionResponse';
+import type { PlatformDistributionResponse } from '@/modules/crypto/types/responses/platformDistributionResponse';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
@@ -21,7 +23,7 @@ const BTC_IMAGE_URL = 'https://assets.coingecko.com/coins/images/1/standard/bitc
 const USDT_IMAGE_URL = 'https://assets.coingecko.com/coins/images/325/standard/Tether.png?1696501661';
 const USDC_IMAGE_URL = 'https://assets.coingecko.com/coins/images/6319/standard/USDC.png?1769615602';
 
-const CRYPTO_DISTRIBUTION_COLORS = [
+const DISTRIBUTION_COLORS = [
   '#f59e0b',
   '#60a5fa',
   '#a78bfa',
@@ -35,13 +37,6 @@ const CRYPTO_DISTRIBUTION_COLORS = [
 ];
 const OTHERS_DISTRIBUTION_COLOR = '#94a3b8';
 
-const PLATFORM_DISTRIBUTION: DistributionEntry[] = [
-  { name: 'Binance', value: 45, color: '#f59e0b' },
-  { name: 'Coinbase', value: 28, color: '#60a5fa' },
-  { name: 'Kraken', value: 17, color: '#a78bfa' },
-  { name: 'Others', value: 10, color: '#94a3b8' },
-];
-
 const MAX_AMOUNT_FONT_SIZE = 24;
 const MIN_AMOUNT_FONT_SIZE = 12;
 
@@ -52,7 +47,7 @@ function toCryptoDistributionEntries(distribution: CryptoDistributionResponse): 
     ticker: crypto.symbol,
     value: crypto.allocationPercentage,
     balanceUsd: crypto.balances.usd,
-    color: CRYPTO_DISTRIBUTION_COLORS[index % CRYPTO_DISTRIBUTION_COLORS.length],
+    color: DISTRIBUTION_COLORS[index % DISTRIBUTION_COLORS.length],
   }));
   const others = distribution.others
     ? [
@@ -61,13 +56,37 @@ function toCryptoDistributionEntries(distribution: CryptoDistributionResponse): 
           name: distribution.others.name,
           value: distribution.others.allocationPercentage,
           balanceUsd: distribution.others.balances.usd,
-          cryptoCount: distribution.others.cryptoCount,
+          aggregateCount: distribution.others.cryptoCount,
           color: OTHERS_DISTRIBUTION_COLOR,
         },
       ]
     : [];
 
   return [...cryptos, ...others];
+}
+
+function toPlatformDistributionEntries(distribution: PlatformDistributionResponse): DistributionEntry[] {
+  const platforms = distribution.platforms.map((platform, index) => ({
+    id: platform.id,
+    name: platform.name,
+    value: platform.allocationPercentage,
+    balanceUsd: platform.balances.usd,
+    color: DISTRIBUTION_COLORS[index % DISTRIBUTION_COLORS.length],
+  }));
+  const others = distribution.others
+    ? [
+        {
+          id: 'others',
+          name: distribution.others.name,
+          value: distribution.others.allocationPercentage,
+          balanceUsd: distribution.others.balances.usd,
+          aggregateCount: distribution.others.platformCount,
+          color: OTHERS_DISTRIBUTION_COLOR,
+        },
+      ]
+    : [];
+
+  return [...platforms, ...others];
 }
 
 function formatUsd(value: string | null) {
@@ -337,6 +356,7 @@ export const InsightsPage = () => {
 
   const { data: summary, isLoading, error } = useGetCryptoInsightsSummary();
   const cryptoDistributionQuery = useGetCryptoDistribution();
+  const platformDistributionQuery = useGetPlatformDistribution();
 
   return (
     <div className="space-y-6">
@@ -374,7 +394,16 @@ export const InsightsPage = () => {
         ) : cryptoDistributionQuery.error ? (
           <ErrorCard {...getErrorProps(cryptoDistributionQuery.error)} />
         ) : null}
-        <DistributionChart title="Platform Distribution" data={PLATFORM_DISTRIBUTION} />
+        {platformDistributionQuery.data ? (
+          <DistributionChart
+            title="Platform Distribution"
+            data={toPlatformDistributionEntries(platformDistributionQuery.data)}
+          />
+        ) : platformDistributionQuery.isLoading ? (
+          <Skeleton className="h-[26rem] flex-1 rounded-lg" />
+        ) : platformDistributionQuery.error ? (
+          <ErrorCard {...getErrorProps(platformDistributionQuery.error)} />
+        ) : null}
       </div>
     </div>
   );

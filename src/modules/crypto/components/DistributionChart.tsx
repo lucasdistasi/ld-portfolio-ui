@@ -11,7 +11,7 @@ export interface DistributionEntry {
   color: string;
   ticker?: string;
   balanceUsd?: string | null;
-  cryptoCount?: number;
+  aggregateCount?: number;
 }
 
 interface CustomTooltipProps {
@@ -27,13 +27,16 @@ function CustomTooltip({ active, payload }: CustomTooltipProps) {
     <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
       <p className="text-foreground text-sm font-semibold">
         {entry.name}
-        {entry.cryptoCount !== undefined && ` (${entry.cryptoCount})`}
+        {entry.aggregateCount !== undefined && ` (${entry.aggregateCount})`}
         {entry.ticker && <span className="text-muted-foreground ml-1 font-normal">({entry.ticker})</span>}
       </p>
       {entry.balanceUsd !== undefined && (
         <p className="text-foreground mt-1 text-sm font-semibold">
           <SensitiveValue>{formatUsd(entry.balanceUsd)}</SensitiveValue>
         </p>
+      )}
+      {entry.balanceUsd === undefined && (
+        <p className="text-foreground mt-1 text-sm font-semibold">{entry.value.toFixed(2)}%</p>
       )}
     </div>
   );
