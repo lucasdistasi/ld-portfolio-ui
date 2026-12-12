@@ -2,27 +2,50 @@ import type { ReactNode } from 'react';
 import { PieChart, Pie, Tooltip } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
+import { SensitiveValue } from '@/shared/components/SensitiveValue';
 
 export interface DistributionEntry {
+  id?: string;
   name: string;
   value: number;
   color: string;
+  ticker?: string;
+  balanceUsd?: string | null;
+  cryptoCount?: number;
 }
 
 interface CustomTooltipProps {
   active?: boolean;
-  payload?: { name: string; value: number }[];
+  payload?: { payload?: DistributionEntry }[];
 }
 
 function CustomTooltip({ active, payload }: CustomTooltipProps) {
-  if (!active || !payload?.length) return null;
-  const { name, value } = payload[0];
+  if (!active || !payload?.length || !payload[0].payload) return null;
+  const entry = payload[0].payload;
+
   return (
     <div className="border-border bg-popover rounded-lg border px-3 py-2 shadow-lg">
-      <p className="text-muted-foreground text-xs">{name}</p>
-      <p className="text-foreground text-sm font-semibold">{value}%</p>
+      <p className="text-foreground text-sm font-semibold">
+        {entry.name}
+        {entry.cryptoCount !== undefined && ` (${entry.cryptoCount})`}
+        {entry.ticker && <span className="text-muted-foreground ml-1 font-normal">({entry.ticker})</span>}
+      </p>
+      {entry.balanceUsd !== undefined && (
+        <p className="text-foreground mt-1 text-sm font-semibold">
+          <SensitiveValue>{formatUsd(entry.balanceUsd)}</SensitiveValue>
+        </p>
+      )}
     </div>
   );
+}
+
+function formatUsd(value: string | null) {
+  if (value === null) return '—';
+
+  return `$${Number(value).toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 }
 
 interface DistributionChartProps {
@@ -43,31 +66,43 @@ export function DistributionChart({ title, data, headerAction }: DistributionCha
         {headerAction}
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center">
-        <ChartContainer config={chartConfig} className="h-72 w-72 shrink-0">
-          <PieChart>
-            <Pie
-              data={enriched}
-              cx="50%"
-              cy="50%"
-              innerRadius="55%"
-              outerRadius="80%"
-              paddingAngle={3}
-              dataKey="value"
-              strokeWidth={0}
-            />
-            <Tooltip content={<CustomTooltip />} />
-          </PieChart>
-        </ChartContainer>
+        {enriched.length === 0 ? (
+          <p className="text-muted-foreground py-20 text-sm">No distribution data available.</p>
+        ) : (
+          <>
+            <ChartContainer config={chartConfig} className="h-72 w-72 shrink-0">
+              <PieChart>
+                <Pie
+                  data={enriched}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius="55%"
+                  outerRadius="80%"
+                  paddingAngle={3}
+                  dataKey="value"
+                  strokeWidth={0}
+                />
+                <Tooltip content={<CustomTooltip />} />
+              </PieChart>
+            </ChartContainer>
 
-        <div className="flex flex-col gap-2 min-[500px]:gap-3">
-          {enriched.map((entry) => (
-            <div key={entry.name} className="flex items-center gap-3">
-              <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
-              <span className="text-foreground/80 w-20 truncate text-sm">{entry.name}</span>
-              <span className="text-foreground text-sm font-semibold">{entry.value}%</span>
+            <div className="flex w-full min-w-0 flex-col gap-2 min-[500px]:w-auto min-[500px]:gap-3">
+              {enriched.map((entry) => (
+                <div key={entry.id ?? entry.name} className="flex min-w-0 items-center justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: entry.color }} />
+                    <div className="min-w-0">
+                      <p className="text-foreground/80 truncate text-sm">{entry.ticker ?? entry.name}</p>
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-foreground text-sm font-semibold">{entry.value.toFixed(2)}%</p>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </>
+        )}
       </CardContent>
     </Card>
   );

@@ -6,10 +6,12 @@ import { DailyBalanceChart } from '@/modules/crypto/components/DailyBalanceChart
 import { DailyBtcBalanceChart } from '@/modules/crypto/components/DailyBtcBalanceChart';
 import { DistributionChart, type DistributionEntry } from '@/modules/crypto/components/DistributionChart';
 import { useGetCryptoInsightsSummary } from '@/modules/crypto/hooks/useGetCryptoInsightsSummary';
+import { useGetCryptoDistribution } from '@/modules/crypto/hooks/useGetCryptoDistribution';
 import type {
   CryptoInsightsSummaryResponse,
   TopPerformerResponse,
 } from '@/modules/crypto/types/responses/cryptoInsightsSummaryResponse';
+import type { CryptoDistributionResponse } from '@/modules/crypto/types/responses/cryptoDistributionResponse';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
@@ -19,19 +21,19 @@ const BTC_IMAGE_URL = 'https://assets.coingecko.com/coins/images/1/standard/bitc
 const USDT_IMAGE_URL = 'https://assets.coingecko.com/coins/images/325/standard/Tether.png?1696501661';
 const USDC_IMAGE_URL = 'https://assets.coingecko.com/coins/images/6319/standard/USDC.png?1769615602';
 
-const CRYPTO_DISTRIBUTION: DistributionEntry[] = [
-  { name: 'BTC', value: 22, color: '#f59e0b' },
-  { name: 'ETH', value: 18, color: '#60a5fa' },
-  { name: 'SOL', value: 12, color: '#a78bfa' },
-  { name: 'BNB', value: 10, color: '#fbbf24' },
-  { name: 'DOGE', value: 8, color: '#34d399' },
-  { name: 'ADA', value: 7, color: '#38bdf8' },
-  { name: 'XRP', value: 6, color: '#fb923c' },
-  { name: 'AVAX', value: 5, color: '#f472b6' },
-  { name: 'DOT', value: 4, color: '#e879f9' },
-  { name: 'LINK', value: 3, color: '#2dd4bf' },
-  { name: 'Others', value: 5, color: '#94a3b8' },
+const CRYPTO_DISTRIBUTION_COLORS = [
+  '#f59e0b',
+  '#60a5fa',
+  '#a78bfa',
+  '#fbbf24',
+  '#34d399',
+  '#38bdf8',
+  '#fb923c',
+  '#f472b6',
+  '#e879f9',
+  '#2dd4bf',
 ];
+const OTHERS_DISTRIBUTION_COLOR = '#94a3b8';
 
 const PLATFORM_DISTRIBUTION: DistributionEntry[] = [
   { name: 'Binance', value: 45, color: '#f59e0b' },
@@ -42,6 +44,31 @@ const PLATFORM_DISTRIBUTION: DistributionEntry[] = [
 
 const MAX_AMOUNT_FONT_SIZE = 24;
 const MIN_AMOUNT_FONT_SIZE = 12;
+
+function toCryptoDistributionEntries(distribution: CryptoDistributionResponse): DistributionEntry[] {
+  const cryptos = distribution.cryptos.map((crypto, index) => ({
+    id: crypto.coingeckoId,
+    name: crypto.name,
+    ticker: crypto.symbol,
+    value: crypto.allocationPercentage,
+    balanceUsd: crypto.balances.usd,
+    color: CRYPTO_DISTRIBUTION_COLORS[index % CRYPTO_DISTRIBUTION_COLORS.length],
+  }));
+  const others = distribution.others
+    ? [
+        {
+          id: 'others',
+          name: distribution.others.name,
+          value: distribution.others.allocationPercentage,
+          balanceUsd: distribution.others.balances.usd,
+          cryptoCount: distribution.others.cryptoCount,
+          color: OTHERS_DISTRIBUTION_COLOR,
+        },
+      ]
+    : [];
+
+  return [...cryptos, ...others];
+}
 
 function formatUsd(value: string | null) {
   if (value === null) return '—';
@@ -309,6 +336,7 @@ export const InsightsPage = () => {
   useDocumentTitle('Cryptos | Insights');
 
   const { data: summary, isLoading, error } = useGetCryptoInsightsSummary();
+  const cryptoDistributionQuery = useGetCryptoDistribution();
 
   return (
     <div className="space-y-6">
@@ -336,7 +364,16 @@ export const InsightsPage = () => {
       <DailyBtcBalanceChart />
 
       <div className="flex flex-col gap-6 xl:flex-row">
-        <DistributionChart title="Crypto Distribution" data={CRYPTO_DISTRIBUTION} />
+        {cryptoDistributionQuery.data ? (
+          <DistributionChart
+            title="Crypto Distribution"
+            data={toCryptoDistributionEntries(cryptoDistributionQuery.data)}
+          />
+        ) : cryptoDistributionQuery.isLoading ? (
+          <Skeleton className="h-[26rem] flex-1 rounded-lg" />
+        ) : cryptoDistributionQuery.error ? (
+          <ErrorCard {...getErrorProps(cryptoDistributionQuery.error)} />
+        ) : null}
         <DistributionChart title="Platform Distribution" data={PLATFORM_DISTRIBUTION} />
       </div>
     </div>

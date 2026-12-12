@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { server } from '@/test/server';
+import { getCryptoDistribution } from '@/modules/crypto/api/getCryptoDistribution';
 import { getCryptoInsightsSummary } from '@/modules/crypto/api/getCryptoInsightsSummary';
 import { getPlatformsBalanceInsights } from '@/modules/crypto/api/getPlatformsBalanceInsights';
 import { getPlatforms } from '@/modules/crypto/api/getPlatforms';
@@ -21,6 +22,30 @@ describe('crypto mock handlers', () => {
     expect(response.topPerformers24h.worst?.name).toBe('Ethereum');
   });
 
+  it('returns top crypto distribution data with an Others aggregate', async () => {
+    const response = await getCryptoDistribution();
+
+    expect(response.topCryptosLimit).toBe(10);
+    expect(response.cryptos).toHaveLength(10);
+    expect(response.cryptos[0]).toMatchObject({
+      coingeckoId: 'bitcoin',
+      name: 'Bitcoin',
+      symbol: 'BTC',
+      balances: {
+        usd: '8000.00',
+      },
+      allocationPercentage: 40,
+    });
+    expect(response.others).toEqual({
+      name: 'Others',
+      balances: {
+        usd: '1500.00',
+      },
+      allocationPercentage: 7.5,
+      cryptoCount: 4,
+    });
+  });
+
   it('returns illustrative platform balance insights in balance order', async () => {
     const response = await getPlatformsBalanceInsights();
 
@@ -34,7 +59,9 @@ describe('crypto mock handlers', () => {
       'Ledger',
     ]);
     expect(response.platforms[0]).toMatchObject({
-      balances: { usd: '40000.00' },
+      balances: {
+        usd: '40000.00',
+      },
       allocationPercentage: 40,
     });
     expect(response.platforms.reduce((total, { allocationPercentage }) => total + (allocationPercentage ?? 0), 0)).toBe(

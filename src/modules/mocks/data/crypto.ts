@@ -1,6 +1,7 @@
 import type { PlatformResponse } from '@/modules/crypto/types/responses/platformResponse.ts';
 import type { PlatformsBalanceInsightsResponse } from '@/modules/crypto/types/responses/platformsBalanceInsightsResponse.ts';
 import type { CryptoInsightsSummaryResponse } from '@/modules/crypto/types/responses/cryptoInsightsSummaryResponse.ts';
+import type { CryptoDistributionResponse } from '@/modules/crypto/types/responses/cryptoDistributionResponse.ts';
 
 export const cryptoInsightsSummary: CryptoInsightsSummaryResponse = {
   balances: {
@@ -48,6 +49,125 @@ export const cryptoInsightsSummary: CryptoInsightsSummaryResponse = {
   },
 };
 
+export const cryptoBalanceDistribution: CryptoDistributionResponse = {
+  balances: { usd: '20000.00' },
+  valuation: {
+    complete: true,
+    unpricedCryptoCount: 0,
+  },
+  topCryptosLimit: 10,
+  cryptos: [
+    {
+      coingeckoId: 'bitcoin',
+      name: 'Bitcoin',
+      symbol: 'BTC',
+      image: 'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400',
+      balances: {
+        usd: '8000.00',
+      },
+      allocationPercentage: 40,
+    },
+    {
+      coingeckoId: 'ethereum',
+      name: 'Ethereum',
+      symbol: 'ETH',
+      image: 'https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628',
+      balances: {
+        usd: '4000.00',
+      },
+      allocationPercentage: 20,
+    },
+    {
+      coingeckoId: 'solana',
+      name: 'Solana',
+      symbol: 'SOL',
+      image: 'https://coin-images.coingecko.com/coins/images/4128/large/solana.png',
+      balances: {
+        usd: '2000.00',
+      },
+      allocationPercentage: 10,
+    },
+    {
+      coingeckoId: 'binancecoin',
+      name: 'BNB',
+      symbol: 'BNB',
+      image: 'https://coin-images.coingecko.com/coins/images/825/large/bnb-icon2_2x.png',
+      balances: {
+        usd: '1200.00',
+      },
+      allocationPercentage: 6,
+    },
+    {
+      coingeckoId: 'dogecoin',
+      name: 'Dogecoin',
+      symbol: 'DOGE',
+      image: 'https://coin-images.coingecko.com/coins/images/5/large/dogecoin.png',
+      balances: {
+        usd: '1000.00',
+      },
+      allocationPercentage: 5,
+    },
+    {
+      coingeckoId: 'cardano',
+      name: 'Cardano',
+      symbol: 'ADA',
+      image: 'https://coin-images.coingecko.com/coins/images/975/large/cardano.png',
+      balances: {
+        usd: '800.00',
+      },
+      allocationPercentage: 4,
+    },
+    {
+      coingeckoId: 'ripple',
+      name: 'XRP',
+      symbol: 'XRP',
+      image: 'https://coin-images.coingecko.com/coins/images/44/large/xrp-symbol-white-128.png',
+      balances: {
+        usd: '600.00',
+      },
+      allocationPercentage: 3,
+    },
+    {
+      coingeckoId: 'avalanche-2',
+      name: 'Avalanche',
+      symbol: 'AVAX',
+      image: 'https://coin-images.coingecko.com/coins/images/12559/large/Avalanche_Circle_RedWhite_Trans.png',
+      balances: {
+        usd: '400.00',
+      },
+      allocationPercentage: 2,
+    },
+    {
+      coingeckoId: 'polkadot',
+      name: 'Polkadot',
+      symbol: 'DOT',
+      image: 'https://coin-images.coingecko.com/coins/images/12171/large/polkadot.png',
+      balances: {
+        usd: '300.00',
+      },
+      allocationPercentage: 1.5,
+    },
+    {
+      coingeckoId: 'chainlink',
+      name: 'Chainlink',
+      symbol: 'LINK',
+      image: 'https://coin-images.coingecko.com/coins/images/877/large/chainlink-new-logo.png',
+      balances: {
+        usd: '200.00',
+      },
+      allocationPercentage: 1,
+    },
+  ],
+  others: {
+    name: 'Others',
+    balances: {
+      usd: '1500.00',
+    },
+    allocationPercentage: 7.5,
+    cryptoCount: 4,
+  },
+};
+
 export const cryptoPlatforms: PlatformResponse[] = [
   {
     id: '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60',
@@ -92,49 +212,63 @@ export const cryptoPlatformBalanceInsights: PlatformsBalanceInsightsResponse = {
       id: '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60',
       name: 'Binance',
       type: 'CEX',
-      balances: { usd: '40000.00' },
+      balances: {
+        usd: '40000.00',
+      },
       allocationPercentage: 40,
     },
     {
       id: '8a2c6f10-7d3e-4b91-a5c8-2f6e9d1b4a73',
       name: 'Coinbase',
       type: 'CEX',
-      balances: { usd: '25000.00' },
+      balances: {
+        usd: '25000.00',
+      },
       allocationPercentage: 25,
     },
     {
       id: '0dc03957-81f4-44fd-b089-85857a468d01',
       name: 'Kraken',
       type: 'CEX',
-      balances: { usd: '15000.00' },
+      balances: {
+        usd: '15000.00',
+      },
       allocationPercentage: 15,
     },
     {
       id: 'd5e9d911-3b85-4df8-ac97-72ae36e51878',
       name: 'OKX',
       type: 'CEX',
-      balances: { usd: '10000.00' },
+      balances: {
+        usd: '10000.00',
+      },
       allocationPercentage: 10,
     },
     {
       id: 'c5e9a2d4-1b7f-4a63-8d0c-6f3b2e9a1d85',
       name: 'Uniswap',
       type: 'DEX',
-      balances: { usd: '5000.00' },
+      balances: {
+        usd: '5000.00',
+      },
       allocationPercentage: 5,
     },
     {
       id: '1d7b3f9a-6c2e-48d5-b1a4-9e8f0c3d7a62',
       name: 'MetaMask',
       type: 'HOT_WALLET',
-      balances: { usd: '4000.00' },
+      balances: {
+        usd: '4000.00',
+      },
       allocationPercentage: 4,
     },
     {
       id: 'a4f8c2e6-9d1b-47a3-8c5f-2e6d0b9a1f74',
       name: 'Ledger',
       type: 'COLD_WALLET',
-      balances: { usd: '1000.00' },
+      balances: {
+        usd: '1000.00',
+      },
       allocationPercentage: 1,
     },
   ],
