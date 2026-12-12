@@ -4,6 +4,7 @@ import type { CryptoInsightsSummaryResponse } from '@/modules/crypto/types/respo
 import type { CryptoDistributionResponse } from '@/modules/crypto/types/responses/cryptoDistributionResponse.ts';
 import type { PlatformDistributionResponse } from '@/modules/crypto/types/responses/platformDistributionResponse.ts';
 import type { CryptoDetailsResponse } from '@/modules/crypto/types/responses/cryptoDetailsResponse.ts';
+import type { PlatformDetailsResponse } from '@/modules/crypto/types/responses/platformDetailsResponse.ts';
 
 export const cryptoInsightsSummary: CryptoInsightsSummaryResponse = {
   balances: {
@@ -484,6 +485,205 @@ export const cryptoUnpricedDetails: CryptoDetailsResponse = {
         usd: null,
       },
       allocationPercentage: null,
+    },
+  ],
+  others: null,
+};
+
+export const cryptoPlatformDetails: PlatformDetailsResponse = {
+  platformInfo: {
+    id: '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60',
+    name: 'Binance',
+    type: 'CEX',
+  },
+  balances: {
+    usd: '47676.40',
+    btc: '0.7640',
+  },
+  topCryptosLimit: 10,
+  cryptos: [
+    {
+      holdingId: '00000000-0000-4000-8000-000000000001',
+      coingeckoId: 'bitcoin',
+      name: 'Bitcoin',
+      symbol: 'BTC',
+      image: 'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400',
+      quantity: '0.2917',
+      balances: {
+        usd: '18202.40',
+      },
+      allocationPercentage: 38.18,
+    },
+    {
+      holdingId: '00000000-0000-4000-8000-000000000002',
+      coingeckoId: 'ethereum',
+      name: 'Ethereum',
+      symbol: 'ETH',
+      image: 'https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628',
+      quantity: '4.12',
+      balances: {
+        usd: '11731.00',
+      },
+      allocationPercentage: 24.6,
+    },
+    {
+      holdingId: '00000000-0000-4000-8000-000000000003',
+      coingeckoId: 'solana',
+      name: 'Solana',
+      symbol: 'SOL',
+      image: 'https://coin-images.coingecko.com/coins/images/4128/large/solana.png',
+      quantity: '35.8',
+      balances: {
+        usd: '6726.00',
+      },
+      allocationPercentage: 14.11,
+    },
+    {
+      holdingId: '00000000-0000-4000-8000-000000000004',
+      coingeckoId: 'binancecoin',
+      name: 'BNB',
+      symbol: 'BNB',
+      image: 'https://coin-images.coingecko.com/coins/images/825/large/bnb-icon2_2x.png',
+      quantity: '12.4',
+      balances: {
+        usd: '4912.00',
+      },
+      allocationPercentage: 10.3,
+    },
+    {
+      holdingId: '00000000-0000-4000-8000-000000000005',
+      coingeckoId: 'dogecoin',
+      name: 'Dogecoin',
+      symbol: 'DOGE',
+      image: 'https://coin-images.coingecko.com/coins/images/5/large/dogecoin.png',
+      quantity: '8400',
+      balances: {
+        usd: '3768.00',
+      },
+      allocationPercentage: 7.9,
+    },
+    {
+      holdingId: '00000000-0000-4000-8000-000000000006',
+      coingeckoId: 'avalanche-2',
+      name: 'Avalanche',
+      symbol: 'AVAX',
+      image: null,
+      quantity: '12',
+      balances: {
+        usd: '600.00',
+      },
+      allocationPercentage: 1.26,
+    },
+    {
+      holdingId: '00000000-0000-4000-8000-000000000007',
+      coingeckoId: 'ripple',
+      name: 'XRP',
+      symbol: 'XRP',
+      image: null,
+      quantity: '250',
+      balances: {
+        usd: '500.00',
+      },
+      allocationPercentage: 1.05,
+    },
+    {
+      holdingId: '00000000-0000-4000-8000-000000000008',
+      coingeckoId: 'cardano',
+      name: 'Cardano',
+      symbol: 'ADA',
+      image: null,
+      quantity: '500',
+      balances: {
+        usd: '400.00',
+      },
+      allocationPercentage: 0.84,
+    },
+    {
+      holdingId: '00000000-0000-4000-8000-000000000009',
+      coingeckoId: 'polkadot',
+      name: 'Polkadot',
+      symbol: 'DOT',
+      image: null,
+      quantity: '30',
+      balances: {
+        usd: '300.00',
+      },
+      allocationPercentage: 0.63,
+    },
+    {
+      holdingId: '00000000-0000-4000-8000-000000000010',
+      coingeckoId: 'chainlink',
+      name: 'Chainlink',
+      symbol: 'LINK',
+      image: null,
+      quantity: '20',
+      balances: {
+        usd: '200.00',
+      },
+      allocationPercentage: 0.42,
+    },
+    {
+      holdingId: '00000000-0000-4000-8000-000000000011',
+      coingeckoId: 'litecoin',
+      name: 'Litecoin',
+      symbol: 'LTC',
+      image: null,
+      quantity: '2',
+      balances: {
+        usd: '200.00',
+      },
+      allocationPercentage: 0.42,
+    },
+    {
+      holdingId: '00000000-0000-4000-8000-000000000012',
+      coingeckoId: 'stellar',
+      name: 'Stellar',
+      symbol: 'XLM',
+      image: null,
+      quantity: '100',
+      balances: {
+        usd: '137.00',
+      },
+      allocationPercentage: 0.29,
+    },
+  ],
+  others: {
+    name: 'Others',
+    balances: {
+      usd: '337.00',
+    },
+    allocationPercentage: 0.71,
+    cryptoCount: 2,
+  },
+};
+
+export const cryptoPlatformDetailsUnpriced: PlatformDetailsResponse = {
+  platformInfo: {
+    id: '8a2c6f10-7d3e-4b91-a5c8-2f6e9d1b4a73',
+    name: 'Coinbase',
+    type: 'CEX',
+  },
+  balances: {
+    usd: null,
+  },
+  valuation: {
+    complete: false,
+    unpricedCryptoCount: 1,
+  },
+  topCryptosLimit: 10,
+  cryptos: [
+    {
+      holdingId: '00000000-0000-4000-8000-000000000013',
+      coingeckoId: 'unpriced-crypto',
+      name: null,
+      symbol: null,
+      image: null,
+      quantity: '1.25',
+      balances: {
+        usd: null,
+      },
+      allocationPercentage: null,
+      valuationStatus: 'UNAVAILABLE',
     },
   ],
   others: null,

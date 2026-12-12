@@ -1,128 +1,168 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { cryptoPlatformDetails, cryptoPlatformDetailsUnpriced } from '@/modules/mocks/data/crypto';
+import { cryptoHandlers } from '@/modules/mocks/handlers/crypto';
+import { env } from '@/shared/config/env';
+import { renderWithQueryClient } from '@/test/renderWithQueryClient';
+import { server } from '@/test/server';
 import { PlatformDetailsPage } from './PlatformDetailsPage';
 
-const PLATFORM_ID = '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60';
+const PLATFORM_ID = cryptoPlatformDetails.platformInfo.id;
+const UNPRICED_PLATFORM_ID = cryptoPlatformDetailsUnpriced.platformInfo.id;
+const DETAILS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/platforms/:platformId`;
 
-const renderPlatformDetailsPage = () =>
-  render(
-    <MemoryRouter initialEntries={[`/cryptos/platforms/${PLATFORM_ID}`]}>
+function renderPlatformDetailsPage(platformId = PLATFORM_ID) {
+  return renderWithQueryClient(
+    <MemoryRouter initialEntries={[`/cryptos/platforms/${platformId}`]}>
       <Routes>
         <Route path="/cryptos/platforms/:id" element={<PlatformDetailsPage />} />
       </Routes>
     </MemoryRouter>,
   );
+}
 
 describe('PlatformDetailsPage', () => {
-  it('shows the mocked platform name instead of its ID', () => {
-    renderPlatformDetailsPage();
-
-    expect(screen.getByRole('heading', { name: 'Binance' })).toBeInTheDocument();
-    expect(screen.queryByText(PLATFORM_ID)).not.toBeInTheDocument();
+  beforeEach(() => {
+    server.use(...cryptoHandlers);
   });
 
-  it('closes the edit dialog without changing mock quantities or totals', async () => {
-    const user = userEvent.setup();
-    renderPlatformDetailsPage();
+  it('shows all crypto rows in the table and only the top limit plus backend Others in the chart', async () => {
+    const { queryClient } = renderPlatformDetailsPage();
 
-    const bitcoinRow = screen.getByText('Bitcoin').closest('tr');
-    expect(bitcoinRow).not.toBeNull();
-    await user.click(within(bitcoinRow!).getByRole('button', { name: 'Edit' }));
-
-    expect(screen.getByRole('heading', { name: 'Edit Bitcoin' })).toBeInTheDocument();
-    const platformField = screen.getByLabelText('Platform');
-    const quantityField = screen.getByLabelText('Quantity');
-    expect(platformField).toHaveValue('Binance');
-    expect(platformField).toHaveAttribute('readonly');
-    expect(quantityField).toHaveValue(0.2917);
-
-    await user.clear(quantityField);
-    await user.type(quantityField, '0.5');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(within(bitcoinRow!).getByText('0.2917')).toBeInTheDocument();
-    expect(within(bitcoinRow!).getByText('$18,202.40')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Binance' })).toBeInTheDocument();
+    expect(screen.getByText('Total Value (USD)')).toBeInTheDocument();
     expect(screen.getByText('$47,676.40')).toBeInTheDocument();
+    expect(screen.getByText('Total Value (BTC)')).toBeInTheDocument();
+    expect(screen.getByText('₿ 0.7640')).toBeInTheDocument();
+
+    const table = await screen.findByRole('table');
+    const tableRows = within(table).getAllByRole('row').slice(1);
+    expect(tableRows).toHaveLength(cryptoPlatformDetails.cryptos.length);
+    for (const crypto of cryptoPlatformDetails.cryptos) {
+      expect(within(table).getAllByText(crypto.name!).length).toBeGreaterThan(0);
+    }
+    expect(within(table).queryByText('Others')).not.toBeInTheDocument();
+
+    const chart = screen.getByText('Crypto Distribution').closest<HTMLElement>('[data-slot="card"]');
+    expect(chart).not.toBeNull();
+    expect(within(chart!).getAllByText(/^\d+\.\d{2}%$/)).toHaveLength(11);
+    for (const crypto of cryptoPlatformDetails.cryptos.slice(0, 10)) {
+      expect(within(chart!).getByText(crypto.symbol!)).toBeInTheDocument();
+    }
+    expect(within(chart!).getByText('Others')).toBeInTheDocument();
+    expect(within(chart!).queryByText('LTC')).not.toBeInTheDocument();
+    expect(within(chart!).queryByText('XLM')).not.toBeInTheDocument();
+    expect(queryClient.getQueryData(['getPlatformDetails', PLATFORM_ID])).toEqual(cryptoPlatformDetails);
   });
 
-  it('validates a mock transfer and closes without changing the holdings', async () => {
+  it('renders nullable valuation fields as unavailable and omits the chart aggregate when others is null', async () => {
+    const { queryClient } = renderPlatformDetailsPage(UNPRICED_PLATFORM_ID);
+
+    expect(await screen.findByRole('heading', { name: 'Coinbase' })).toBeInTheDocument();
+
+    const table = await screen.findByRole('table');
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(1);
+
+    const unpricedRow = within(table).getByText('unpriced-crypto').closest('tr');
+    expect(unpricedRow).not.toBeNull();
+    expect(within(unpricedRow!).getByText('1.25')).toBeInTheDocument();
+    expect(within(unpricedRow!).getAllByText('—')).toHaveLength(2);
+    expect(screen.queryByText('$0.00')).not.toBeInTheDocument();
+    expect(screen.getByText('No distribution data available.')).toBeInTheDocument();
+    expect(screen.queryByText('Others')).not.toBeInTheDocument();
+    expect(queryClient.getQueryData(['getPlatformDetails', UNPRICED_PLATFORM_ID])).toMatchObject({
+      balances: {
+        usd: null,
+      },
+      valuation: {
+        complete: false,
+        unpricedCryptoCount: 1,
+      },
+      cryptos: [
+        {
+          name: null,
+          symbol: null,
+          allocationPercentage: null,
+          valuationStatus: 'UNAVAILABLE',
+        },
+      ],
+      others: null,
+    });
+  });
+
+  it('shows an em dash for BTC when the backend has not added that balance yet', async () => {
+    const responseWithoutBtc = {
+      ...cryptoPlatformDetails,
+      balances: { usd: cryptoPlatformDetails.balances.usd },
+    };
+    server.use(http.get(DETAILS_URL, () => HttpResponse.json(responseWithoutBtc)));
+
+    renderPlatformDetailsPage();
+
+    await screen.findByRole('heading', { name: 'Binance' });
+    const btcCard = screen.getByText('Total Value (BTC)').closest<HTMLElement>('[data-slot="card"]');
+    expect(btcCard).not.toBeNull();
+    expect(btcCard).toHaveTextContent('—');
+    expect(btcCard).not.toHaveTextContent('₿ 0.7640');
+  });
+
+  it('keeps the existing Add Crypto Transaction action available', async () => {
     const user = userEvent.setup();
     renderPlatformDetailsPage();
 
-    const bitcoinRow = screen.getByText('Bitcoin').closest('tr');
-    expect(bitcoinRow).not.toBeNull();
-    await user.click(within(bitcoinRow!).getByRole('button', { name: 'Transfer' }));
+    await screen.findByRole('table');
+    await user.click(screen.getByRole('button', { name: 'Add Crypto Transaction' }));
 
-    const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByRole('heading', { name: 'Transfer Bitcoin' })).toBeInTheDocument();
-    expect(within(dialog).queryByLabelText('Crypto')).not.toBeInTheDocument();
-    expect(within(dialog).getByLabelText('From platform')).toHaveValue('Binance');
-    expect(within(dialog).getByLabelText('From platform')).toHaveAttribute('readonly');
-    expect(within(dialog).getByRole('separator')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Add Transaction' })).toBeInTheDocument();
+  });
 
-    const quantityField = within(dialog).getByLabelText('Quantity to transfer');
-    const feeField = within(dialog).getByLabelText('Network fee amount');
-    const feeCrypto = within(dialog).getByRole('combobox', { name: 'Network fee crypto' });
-    const transferButton = within(dialog).getByRole('button', { name: 'Transfer' });
-    const fullQuantityCheckbox = within(dialog).getByRole('checkbox', { name: 'Send full quantity' });
-    expect(quantityField).toHaveValue(null);
-    expect(feeField).toHaveValue(null);
-    expect(feeCrypto).toHaveTextContent('BTC — Bitcoin');
-    expect(fullQuantityCheckbox).not.toBeChecked();
-    expect(
-      within(dialog).getByRole('img', {
-        name: 'If checked, the receiver gets the full quantity entered and the network fee is added on top. If unchecked, the receiver gets the entered quantity minus the network fee.',
+  it('keeps the page action and heading visible while loading platform details', async () => {
+    let finishRequest!: () => void;
+    const pendingResponse = new Promise<void>((resolve) => {
+      finishRequest = resolve;
+    });
+    server.use(
+      http.get(DETAILS_URL, async () => {
+        await pendingResponse;
+        return HttpResponse.json(cryptoPlatformDetails);
       }),
-    ).toHaveAttribute(
-      'title',
-      'If checked, the receiver gets the full quantity entered and the network fee is added on top. If unchecked, the receiver gets the entered quantity minus the network fee.',
     );
-    expect(transferButton).toBeDisabled();
 
-    await user.click(feeCrypto);
-    expect(await screen.findByRole('option', { name: 'ETH — Ethereum' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'SOL — Solana' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'BNB — BNB' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'DOGE — Dogecoin' })).toBeInTheDocument();
-    await user.click(screen.getByRole('option', { name: 'ETH — Ethereum' }));
-    expect(feeCrypto).toHaveTextContent('ETH — Ethereum');
+    renderPlatformDetailsPage();
 
-    await user.click(fullQuantityCheckbox);
-    expect(fullQuantityCheckbox).toBeChecked();
+    expect(screen.getByRole('heading', { name: 'Platform details' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add Crypto Transaction' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading platform details' })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
 
-    await user.click(within(dialog).getByRole('combobox', { name: 'To platform' }));
-    expect(await screen.findByRole('option', { name: 'Coinbase' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'Uniswap' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'MetaMask' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'Ledger' })).toBeInTheDocument();
-    expect(screen.queryByRole('option', { name: 'Binance' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('option', { name: 'Coinbase' }));
+    act(() => finishRequest());
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+  });
 
-    await user.click(within(dialog).getByRole('button', { name: 'Max' }));
-    expect(quantityField).toHaveValue(0.2917);
+  it('shows an error state without removing the page heading or action', async () => {
+    server.use(
+      http.get(DETAILS_URL, () =>
+        HttpResponse.json(
+          {
+            type: 'about:blank',
+            title: 'Service Unavailable',
+            status: 503,
+            detail: 'Platform insights are temporarily unavailable',
+          },
+          { status: 503 },
+        ),
+      ),
+    );
 
-    await user.clear(quantityField);
-    await user.type(quantityField, '0.5');
-    await user.type(feeField, '0');
-    expect(transferButton).toBeDisabled();
+    renderPlatformDetailsPage();
 
-    await user.clear(quantityField);
-    await user.type(quantityField, '0.25');
-    expect(transferButton).toBeEnabled();
-    await user.click(transferButton);
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(within(bitcoinRow!).getByText('0.2917')).toBeInTheDocument();
-    expect(within(bitcoinRow!).getByText('$18,202.40')).toBeInTheDocument();
-    expect(screen.getByText('$47,676.40')).toBeInTheDocument();
-
-    const ethereumRow = screen.getByText('Ethereum').closest('tr');
-    expect(ethereumRow).not.toBeNull();
-    await user.click(within(ethereumRow!).getByRole('button', { name: 'Transfer' }));
-    expect(screen.getByRole('combobox', { name: 'Network fee crypto' })).toHaveTextContent('ETH — Ethereum');
-    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(await screen.findByText('Error (503)')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Platform details' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add Crypto Transaction' })).toBeInTheDocument();
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 });

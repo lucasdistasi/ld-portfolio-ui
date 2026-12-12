@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cryptoBitcoinDetails } from '@/modules/mocks/data/crypto';
+import { cryptoBitcoinDetails, cryptoPlatformDetails } from '@/modules/mocks/data/crypto';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { cryptoHandlers } from '@/modules/mocks/handlers/crypto';
 import { server } from '@/test/server';
@@ -17,8 +17,8 @@ describe('crypto row view actions', () => {
     server.use(...cryptoHandlers);
   });
 
-  it('links each platform crypto holding to its CoinGecko detail route', () => {
-    render(
+  it('links each platform crypto holding to its CoinGecko detail route', async () => {
+    renderWithQueryClient(
       <MemoryRouter initialEntries={[`/cryptos/platforms/${PLATFORM_ID}`]}>
         <Routes>
           <Route path="/cryptos/platforms/:id" element={<PlatformDetailsPage />} />
@@ -26,15 +26,11 @@ describe('crypto row view actions', () => {
       </MemoryRouter>,
     );
 
-    const table = screen.getByRole('table');
+    const table = await screen.findByRole('table');
     const links = within(table).getAllByRole('link', { name: /^View .+ details$/ });
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/cryptos/bitcoin',
-      '/cryptos/ethereum',
-      '/cryptos/solana',
-      '/cryptos/binancecoin',
-      '/cryptos/dogecoin',
-    ]);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      cryptoPlatformDetails.cryptos.map((crypto) => `/cryptos/${crypto.coingeckoId}`),
+    );
   });
 
   it('links every platform on a crypto detail page to its platform route', async () => {

@@ -5,6 +5,8 @@ import {
   cryptoBalanceDistribution,
   cryptoBitcoinDetails,
   cryptoEthereumDetails,
+  cryptoPlatformDetails,
+  cryptoPlatformDetailsUnpriced,
   cryptoInsightsSummary,
   cryptoPlatformBalanceInsights,
   cryptoPlatformDistribution,
@@ -53,6 +55,17 @@ export const cryptoHandlers = [
   }),
   http.get(`${api}/v1/insights/platforms`, () => HttpResponse.json(cryptoPlatformBalanceInsights)),
   http.get(`${api}/v1/insights/platforms/balances`, () => HttpResponse.json(cryptoPlatformDistribution)),
+  http.get(`${api}/v1/insights/platforms/:platformId`, ({ params }) => {
+    const detailsById = {
+      [cryptoPlatformDetails.platformInfo.id]: cryptoPlatformDetails,
+      [cryptoPlatformDetailsUnpriced.platformInfo.id]: cryptoPlatformDetailsUnpriced,
+    };
+    const details = detailsById[params.platformId as keyof typeof detailsById];
+
+    return details
+      ? HttpResponse.json(details)
+      : problemResponse(404, 'Not Found', 'Platform not found', ['Platform not found']);
+  }),
   http.get(`${api}/v1/platforms`, () => HttpResponse.json(cryptoPlatforms)),
   http.get(`${api}/v1/cryptos/transaction-holdings`, ({ request }) => {
     const platformId = new URL(request.url).searchParams.get('platformId');
