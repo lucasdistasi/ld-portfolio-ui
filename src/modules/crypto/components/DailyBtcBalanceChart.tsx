@@ -148,6 +148,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 }
 
 export function DailyBtcBalanceChart() {
+  // TODO(backend): Replace this fixture when the historical balances endpoint returns BTC-denominated values.
   const [range, setRange] = useState<RangeKey>('1W');
   const data = MOCK_DATA[range];
   const isPrivacyModeEnabled = usePrivacyMode((state) => state.isHidden);

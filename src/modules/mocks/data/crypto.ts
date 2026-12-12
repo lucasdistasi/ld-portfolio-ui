@@ -5,6 +5,21 @@ import type { CryptoDistributionResponse } from '@/modules/crypto/types/response
 import type { PlatformDistributionResponse } from '@/modules/crypto/types/responses/platformDistributionResponse.ts';
 import type { CryptoDetailsResponse } from '@/modules/crypto/types/responses/cryptoDetailsResponse.ts';
 import type { PlatformDetailsResponse } from '@/modules/crypto/types/responses/platformDetailsResponse.ts';
+import type { CryptoDatesBalanceResponse } from '@/modules/crypto/types/responses/cryptoDatesBalanceResponse.ts';
+
+export const cryptoDatesBalance: CryptoDatesBalanceResponse = {
+  balances: [
+    { date: '2026-11-30', balance: '20500.00' },
+    { date: '2026-12-01', balance: '13200.00' },
+    { date: '2026-12-02', balance: '26800.00' },
+    { date: '2026-12-03', balance: '11600.00' },
+    { date: '2026-12-04', balance: '23100.00' },
+    { date: '2026-12-05', balance: '16400.00' },
+    { date: '2026-12-06', balance: '18200.00' },
+  ],
+  percentageChange: -11.22,
+  absoluteChange: '-2300.00',
+};
 
 export const cryptoInsightsSummary: CryptoInsightsSummaryResponse = {
   balances: {

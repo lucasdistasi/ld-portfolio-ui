@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cryptoInsightsSummary } from '@/modules/mocks/data/crypto';
+import { cryptoDatesBalance, cryptoInsightsSummary } from '@/modules/mocks/data/crypto';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
@@ -16,6 +16,7 @@ import { PlatformDetailsPage } from './PlatformDetailsPage';
 import { TransactionsPage } from './TransactionsPage';
 
 const INSIGHTS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights`;
+const CRYPTO_DATES_BALANCE_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/dates-balances`;
 
 function enablePrivacyMode() {
   act(() => usePrivacyMode.setState({ isHidden: true }));
@@ -65,7 +66,10 @@ describe('Crypto privacy mode', () => {
   });
 
   it('masks crypto insight amounts and chart scales while preserving percentages and public market changes', async () => {
-    server.use(http.get(INSIGHTS_URL, () => HttpResponse.json(cryptoInsightsSummary)));
+    server.use(
+      http.get(INSIGHTS_URL, () => HttpResponse.json(cryptoInsightsSummary)),
+      http.get(CRYPTO_DATES_BALANCE_URL, () => HttpResponse.json(cryptoDatesBalance)),
+    );
     enablePrivacyMode();
     renderWithQueryClient(<InsightsPage />);
 
