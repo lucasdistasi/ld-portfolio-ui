@@ -3,10 +3,13 @@ import { env } from '@/shared/config/env.ts';
 import type { PlatformType } from '@/modules/crypto/types/requests/platformRequest.ts';
 import {
   cryptoBalanceDistribution,
+  cryptoBitcoinDetails,
+  cryptoEthereumDetails,
   cryptoInsightsSummary,
   cryptoPlatformBalanceInsights,
   cryptoPlatformDistribution,
   cryptoPlatforms,
+  cryptoUnpricedDetails,
 } from '../data/crypto.ts';
 
 const api = env.api.cryptoBalanceTrackerApiBaseUrl;
@@ -36,6 +39,18 @@ function badRequest(detail: string, errors = [detail]) {
 export const cryptoHandlers = [
   http.get(`${api}/v1/insights`, () => HttpResponse.json(cryptoInsightsSummary)),
   http.get(`${api}/v1/insights/cryptos/balances`, () => HttpResponse.json(cryptoBalanceDistribution)),
+  http.get(`${api}/v1/insights/cryptos/:coingeckoCryptoId`, ({ params }) => {
+    const detailsById = {
+      bitcoin: cryptoBitcoinDetails,
+      ethereum: cryptoEthereumDetails,
+      'unpriced-crypto': cryptoUnpricedDetails,
+    };
+    const details = detailsById[params.coingeckoCryptoId as keyof typeof detailsById];
+
+    return details
+      ? HttpResponse.json(details)
+      : problemResponse(404, 'Not Found', 'Crypto not found', ['Crypto not found']);
+  }),
   http.get(`${api}/v1/insights/platforms`, () => HttpResponse.json(cryptoPlatformBalanceInsights)),
   http.get(`${api}/v1/insights/platforms/balances`, () => HttpResponse.json(cryptoPlatformDistribution)),
   http.get(`${api}/v1/platforms`, () => HttpResponse.json(cryptoPlatforms)),

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { server } from '@/test/server';
+import { getCryptoDetails } from '@/modules/crypto/api/getCryptoDetails';
 import { getCryptoDistribution } from '@/modules/crypto/api/getCryptoDistribution';
 import { getCryptoInsightsSummary } from '@/modules/crypto/api/getCryptoInsightsSummary';
 import { getPlatformDistribution } from '@/modules/crypto/api/getPlatformDistribution';
@@ -45,6 +46,37 @@ describe('crypto mock handlers', () => {
       allocationPercentage: 7.5,
       cryptoCount: 4,
     });
+  });
+
+  it('returns complete crypto detail data using the CoinGecko ID path parameter', async () => {
+    const response = await getCryptoDetails('bitcoin');
+
+    expect(response.cryptoInfo).toMatchObject({
+      coingeckoId: 'bitcoin',
+      name: 'Bitcoin',
+      symbol: 'BTC',
+      price: {
+        usd: '20000.00',
+      },
+    });
+    expect(response.platforms).toHaveLength(12);
+    expect(response.others).toMatchObject({
+      name: 'Others',
+      quantity: '0.025',
+      balances: {
+        usd: '500.00',
+      },
+      allocationPercentage: 5,
+      platformCount: 2,
+    });
+  });
+
+  it('returns crypto detail data with a null Others aggregate when none exists', async () => {
+    const response = await getCryptoDetails('ethereum');
+
+    expect(response.cryptoInfo.coingeckoId).toBe('ethereum');
+    expect(response.platforms).toHaveLength(2);
+    expect(response.others).toBeNull();
   });
 
   it('returns top platform distribution data with an Others aggregate', async () => {
