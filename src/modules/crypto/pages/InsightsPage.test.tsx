@@ -5,14 +5,18 @@ import { describe, expect, it } from 'vitest';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
-import { cryptoBalanceDistribution } from '@/modules/mocks/data/crypto';
+import { cryptoBalanceDistribution, cryptoPlatformDistribution } from '@/modules/mocks/data/crypto';
 import { InsightsPage } from './InsightsPage';
 
 const INSIGHTS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights`;
 const CRYPTO_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/cryptos/balances`;
+const PLATFORM_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/platforms/balances`;
 
 const renderInsightsPage = () => {
-  server.use(http.get(CRYPTO_DISTRIBUTION_URL, () => HttpResponse.json(cryptoBalanceDistribution)));
+  server.use(
+    http.get(CRYPTO_DISTRIBUTION_URL, () => HttpResponse.json(cryptoBalanceDistribution)),
+    http.get(PLATFORM_DISTRIBUTION_URL, () => HttpResponse.json(cryptoPlatformDistribution)),
+  );
 
   return renderWithQueryClient(
     <MemoryRouter>
@@ -163,5 +167,18 @@ describe('Crypto InsightsPage', () => {
     expect(within(distributionCard!).getByText('7.50%')).toBeInTheDocument();
     expect(within(distributionCard!).queryByText('Bitcoin')).not.toBeInTheDocument();
     expect(within(distributionCard!).queryByText('$8,000.00')).not.toBeInTheDocument();
+  });
+
+  it('renders the platform distribution fields, including the backend-provided Others aggregate', async () => {
+    renderInsightsPage();
+
+    const distributionCard = (await screen.findByText('Platform Distribution')).closest<HTMLElement>(
+      '[data-slot="card"]',
+    );
+    expect(distributionCard).not.toBeNull();
+    expect(within(distributionCard!).getByText('Binance')).toBeInTheDocument();
+    expect(within(distributionCard!).getByText('30.00%')).toBeInTheDocument();
+    expect(within(distributionCard!).getByText('Others')).toBeInTheDocument();
+    expect(within(distributionCard!).queryByText('Others (4)')).not.toBeInTheDocument();
   });
 });

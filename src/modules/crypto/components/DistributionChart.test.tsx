@@ -38,8 +38,14 @@ const othersEntry: DistributionEntry = {
   name: 'Others',
   value: 7.5,
   balanceUsd: '1500.00',
-  cryptoCount: 4,
+  aggregateCount: 4,
   color: '#94a3b8',
+};
+
+const percentageOnlyEntry: DistributionEntry = {
+  name: 'Binance',
+  value: 45,
+  color: '#f59e0b',
 };
 
 describe('DistributionChart', () => {
@@ -69,6 +75,15 @@ describe('DistributionChart', () => {
     expect(screen.getByText('BTC')).toBeInTheDocument();
     expect(screen.getByText('40.00%')).toBeInTheDocument();
     expect(screen.queryByText('Bitcoin')).not.toBeInTheDocument();
+  });
+
+  it('shows allocation in the tooltip for charts without USD balance data', () => {
+    tooltipState.payload = [{ payload: percentageOnlyEntry }];
+
+    render(<DistributionChart title="Platform Distribution" data={[percentageOnlyEntry]} />);
+
+    expect(screen.getAllByText('45.00%')).toHaveLength(2);
+    expect(screen.queryByText('$45.00')).not.toBeInTheDocument();
   });
 
   it('shows the Others count in the tooltip but not the label', () => {
