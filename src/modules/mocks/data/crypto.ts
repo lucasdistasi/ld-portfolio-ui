@@ -3,6 +3,7 @@ import type { PlatformsBalanceInsightsResponse } from '@/modules/crypto/types/re
 import type { CryptoInsightsSummaryResponse } from '@/modules/crypto/types/responses/cryptoInsightsSummaryResponse.ts';
 import type { CryptoDistributionResponse } from '@/modules/crypto/types/responses/cryptoDistributionResponse.ts';
 import type { PlatformDistributionResponse } from '@/modules/crypto/types/responses/platformDistributionResponse.ts';
+import type { CryptoDetailsResponse } from '@/modules/crypto/types/responses/cryptoDetailsResponse.ts';
 
 export const cryptoInsightsSummary: CryptoInsightsSummaryResponse = {
   balances: {
@@ -278,6 +279,214 @@ export const cryptoPlatformDistribution: PlatformDistributionResponse = {
     allocationPercentage: 9,
     platformCount: 4,
   },
+};
+
+export const cryptoBitcoinDetails: CryptoDetailsResponse = {
+  cryptoInfo: {
+    coingeckoId: 'bitcoin',
+    name: 'Bitcoin',
+    symbol: 'BTC',
+    image: 'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400',
+    price: {
+      usd: '20000.00',
+    },
+  },
+  quantity: '0.5',
+  balances: {
+    usd: '10000.00',
+  },
+  topPlatformsLimit: 10,
+  platforms: [
+    {
+      platformId: '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60',
+      platformName: 'Binance',
+      quantity: '0.1',
+      balances: {
+        usd: '2000.00',
+      },
+      allocationPercentage: 20,
+    },
+    {
+      platformId: '8a2c6f10-7d3e-4b91-a5c8-2f6e9d1b4a73',
+      platformName: 'Coinbase',
+      quantity: '0.075',
+      balances: {
+        usd: '1500.00',
+      },
+      allocationPercentage: 15,
+    },
+    {
+      platformId: '0dc03957-81f4-44fd-b089-85857a468d01',
+      platformName: 'Kraken',
+      quantity: '0.06',
+      balances: {
+        usd: '1200.00',
+      },
+      allocationPercentage: 12,
+    },
+    {
+      platformId: 'd5e9d911-3b85-4df8-ac97-72ae36e51878',
+      platformName: 'OKX',
+      quantity: '0.05',
+      balances: {
+        usd: '1000.00',
+      },
+      allocationPercentage: 10,
+    },
+    {
+      platformId: 'c5e9a2d4-1b7f-4a63-8d0c-6f3b2e9a1d85',
+      platformName: 'Uniswap',
+      quantity: '0.045',
+      balances: {
+        usd: '900.00',
+      },
+      allocationPercentage: 9,
+    },
+    {
+      platformId: '1d7b3f9a-6c2e-48d5-b1a4-9e8f0c3d7a62',
+      platformName: 'MetaMask',
+      quantity: '0.04',
+      balances: {
+        usd: '800.00',
+      },
+      allocationPercentage: 8,
+    },
+    {
+      platformId: 'a4f8c2e6-9d1b-47a3-8c5f-2e6d0b9a1f74',
+      platformName: 'Ledger',
+      quantity: '0.035',
+      balances: {
+        usd: '700.00',
+      },
+      allocationPercentage: 7,
+    },
+    {
+      platformId: '2b1f3a9d-5c7e-4a61-8d2f-9b6e0c3a7f51',
+      platformName: 'Bybit',
+      quantity: '0.03',
+      balances: {
+        usd: '600.00',
+      },
+      allocationPercentage: 6,
+    },
+    {
+      platformId: '6a4d8c2f-1e7b-4a93-b5d0-3f9c2e6a1b74',
+      platformName: 'Bitget',
+      quantity: '0.025',
+      balances: {
+        usd: '500.00',
+      },
+      allocationPercentage: 5,
+    },
+    {
+      platformId: '9c3e7a1b-5d2f-4b86-a0c4-8e1f6b3d7a92',
+      platformName: 'KuCoin',
+      quantity: '0.015',
+      balances: {
+        usd: '300.00',
+      },
+      allocationPercentage: 3,
+    },
+    {
+      platformId: 'dcbfe983-f222-4fd8-a1a6-836474c4e907',
+      platformName: 'Gemini',
+      quantity: '0.015',
+      balances: {
+        usd: '300.00',
+      },
+      allocationPercentage: 3,
+    },
+    {
+      platformId: 'cb105cc3-61e9-4bf1-9c19-878a44f496e9',
+      platformName: 'Crypto.com',
+      quantity: '0.01',
+      balances: {
+        usd: '200.00',
+      },
+      allocationPercentage: 2,
+    },
+  ],
+  others: {
+    name: 'Others',
+    quantity: '0.025',
+    balances: {
+      usd: '500.00',
+    },
+    allocationPercentage: 5,
+    platformCount: 2,
+  },
+};
+
+export const cryptoEthereumDetails: CryptoDetailsResponse = {
+  cryptoInfo: {
+    coingeckoId: 'ethereum',
+    name: 'Ethereum',
+    symbol: 'ETH',
+    image: 'https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628',
+    price: {
+      usd: '3500.00',
+    },
+  },
+  quantity: '2.5',
+  balances: {
+    usd: '8750.00',
+  },
+  topPlatformsLimit: 10,
+  platforms: [
+    {
+      platformId: '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60',
+      platformName: 'Binance',
+      quantity: '1.75',
+      balances: {
+        usd: '6125.00',
+      },
+      allocationPercentage: 70,
+    },
+    {
+      platformId: '8a2c6f10-7d3e-4b91-a5c8-2f6e9d1b4a73',
+      platformName: 'Coinbase',
+      quantity: '0.75',
+      balances: {
+        usd: '2625.00',
+      },
+      allocationPercentage: 30,
+    },
+  ],
+  others: null,
+};
+
+export const cryptoUnpricedDetails: CryptoDetailsResponse = {
+  cryptoInfo: {
+    coingeckoId: 'unpriced-crypto',
+    name: null,
+    symbol: null,
+    image: null,
+    price: {
+      usd: null,
+    },
+    valuationStatus: 'UNAVAILABLE',
+  },
+  quantity: '0.5',
+  balances: {
+    usd: null,
+  },
+  valuation: {
+    complete: false,
+    unpricedCryptoCount: 1,
+  },
+  topPlatformsLimit: 10,
+  platforms: [
+    {
+      platformId: 'dcbfe983-f222-4fd8-a1a6-836474c4e907',
+      platformName: 'Unpriced Wallet',
+      quantity: '0.5',
+      balances: {
+        usd: null,
+      },
+      allocationPercentage: null,
+    },
+  ],
+  others: null,
 };
 
 export const cryptoPlatforms: PlatformResponse[] = [

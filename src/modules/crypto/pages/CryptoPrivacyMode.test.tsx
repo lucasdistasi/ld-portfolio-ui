@@ -7,6 +7,7 @@ import { cryptoInsightsSummary } from '@/modules/mocks/data/crypto';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
+import { cryptoHandlers } from '@/modules/mocks/handlers/crypto';
 import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import CryptosPage from './CryptosPage';
 import { InsightsPage } from './InsightsPage';
@@ -21,6 +22,8 @@ function enablePrivacyMode() {
 }
 
 function renderCryptoDetails(path: string) {
+  server.use(...cryptoHandlers);
+
   return renderWithQueryClient(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
@@ -92,17 +95,20 @@ describe('Crypto privacy mode', () => {
     expect(btcHistory).toHaveTextContent('-9.55%');
   });
 
-  it('masks crypto detail position values', () => {
+  it('masks crypto detail position values', async () => {
     enablePrivacyMode();
     renderCryptoDetails('/cryptos/bitcoin');
 
+    await screen.findByText('Total Quantity');
+    expect(screen.queryByText('$10,000.00')).not.toBeInTheDocument();
+    expect(screen.queryByText('0.5')).not.toBeInTheDocument();
     expect(screen.queryByText('$18,202.40')).not.toBeInTheDocument();
     expect(screen.queryByText('₿ 0.2917')).not.toBeInTheDocument();
 
     const binanceRow = screen.getByRole('cell', { name: 'Binance' }).closest('tr');
     expect(binanceRow).not.toBeNull();
-    expect(within(binanceRow!).getAllByText('••••••')).toHaveLength(3);
-    expect(within(binanceRow!).getByText('42.5%')).toBeInTheDocument();
+    expect(within(binanceRow!).getAllByText('••••••')).toHaveLength(2);
+    expect(within(binanceRow!).getByText('20.0%')).toBeInTheDocument();
   });
 
   it('masks platform balances, holdings, and available transfer quantity', async () => {
