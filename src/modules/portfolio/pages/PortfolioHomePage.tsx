@@ -1,7 +1,7 @@
 import { PortfolioCard } from '@/modules/portfolio/components/PortfolioCard';
 import { DatesBalanceChart } from '@/modules/portfolio/components/DatesBalanceChart.tsx';
-import { FearGreedCard } from '@/modules/portfolio/components/FearGreedCard';
-import { FearGreedComparisonCard } from '@/modules/portfolio/components/FearGreedComparisonCard';
+import { CryptoFearAndGreedCard } from '@/modules/portfolio/components/CryptoFearAndGreedCard';
+import { StockFearAndGreedCard } from '@/modules/portfolio/components/StockFearAndGreedCard';
 import { AllocationChart } from '@/modules/portfolio/components/AllocationChart';
 import { TopAssetsChart } from '@/modules/portfolio/components/TopAssetsChart';
 import { LatestTransactions } from '@/modules/portfolio/components/LatestTransactions.tsx';
@@ -14,12 +14,6 @@ import type { TotalBalancesResponse } from '@/modules/portfolio/types/responses/
 import { StockTicker } from '@/modules/portfolio/components/StockTicker.tsx';
 import { useGetAssetChanges } from '@/modules/portfolio/hooks/useGetAssetChanges.ts';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
-
-const cryptoFearGreedIndexes = [
-  { source: 'CoinGecko', value: 12 },
-  { source: 'CoinMarketCap', value: 4 },
-  { source: 'Alternative.me', value: 7 },
-];
 
 const toCardProps = (asset: TotalBalancesResponse['data']['all'] | undefined, title: string): PortfolioCardProps => ({
   title,
@@ -38,7 +32,16 @@ const PortfolioHomePage = () => {
     error: totalBalancesError,
   } = useGetTotalBalancesSummary();
   const { data: assetChangesResponse } = useGetAssetChanges();
-  const stocksData = fgData?.stock ?? { value: 0, description: 'Unknown' };
+  const cryptoData = [
+    { source: 'CoinGecko', index: fgData?.crypto.coingecko },
+    { source: 'CoinMarketCap', index: fgData?.crypto.coinmarketcap },
+    { source: 'Alternative.me', index: fgData?.crypto.alternativeme },
+  ].map(({ source, index }) => ({
+    source,
+    value: index?.value ?? null,
+    description: index?.description ?? null,
+  }));
+  const stocksData = fgData?.stock;
 
   return (
     <>
@@ -113,8 +116,8 @@ const PortfolioHomePage = () => {
             </Card>
           ) : (
             <>
-              <FearGreedComparisonCard title="Crypto Fear & Greed Index" indexes={cryptoFearGreedIndexes} />
-              <FearGreedCard title="Stocks Fear & Greed Index" source="FearGreedMeter" value={stocksData.value} />
+              <CryptoFearAndGreedCard data={cryptoData} />
+              <StockFearAndGreedCard data={stocksData} />
             </>
           )}
         </div>

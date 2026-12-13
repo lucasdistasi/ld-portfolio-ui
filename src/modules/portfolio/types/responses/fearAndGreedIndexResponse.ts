@@ -3,12 +3,25 @@ export interface FearAndGreedIndexResponse {
   cachedAt: string;
 }
 
-interface FearAndGreedIndexData {
-  crypto: IndexData;
-  stock: IndexData;
+export interface FearAndGreedIndexData {
+  crypto: CryptoFearAndGreedIndexes;
+  stock: StocksFearAndGreedIndex | null;
 }
 
-interface IndexData {
+export interface CryptoFearAndGreedIndexes {
+  alternativeme: FearAndGreedIndexSource | null;
+  coingecko: FearAndGreedIndexSource | null;
+  coinmarketcap: FearAndGreedIndexSource | null;
+}
+
+interface FearAndGreedIndexValueAndDescription {
   value: number;
   description: string;
+}
+
+export type StocksFearAndGreedIndex = FearAndGreedIndexValueAndDescription;
+
+export interface FearAndGreedIndexSource extends FearAndGreedIndexValueAndDescription {
+  date: string;
+  lastUpdatedAt: string;
 }
