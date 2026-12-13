@@ -75,12 +75,28 @@ function registerDashboardHandlers() {
       HttpResponse.json({
         data: {
           crypto: {
-            value: 65,
-            description: 'Greed',
+            alternativeme: {
+              value: 89,
+              description: 'extreme greed',
+              date: '2026-11-10',
+              lastUpdatedAt: '2026-11-10T10:00:00Z',
+            },
+            coingecko: {
+              value: 38,
+              description: 'fear',
+              date: '2026-11-10',
+              lastUpdatedAt: '2026-11-10T10:00:00Z',
+            },
+            coinmarketcap: {
+              value: 20,
+              description: 'Extreme Fear',
+              date: '2026-11-10',
+              lastUpdatedAt: '2026-11-10T10:00:00Z',
+            },
           },
           stock: {
             value: 45,
-            description: 'Neutral',
+            description: 'neutral',
           },
         },
         cachedAt,
@@ -255,14 +271,18 @@ describe('PortfolioHomePage', () => {
 
     const cryptoFearGreed = screen.getByRole('group', { name: 'Crypto Fear & Greed Index' });
     expect(cryptoFearGreed).toHaveTextContent('CoinGecko');
-    expect(cryptoFearGreed).toHaveTextContent('12');
+    expect(cryptoFearGreed).toHaveTextContent('38');
+    expect(cryptoFearGreed).toHaveTextContent('Fear');
     expect(cryptoFearGreed).toHaveTextContent('CoinMarketCap');
-    expect(cryptoFearGreed).toHaveTextContent('4');
+    expect(cryptoFearGreed).toHaveTextContent('20');
+    expect(cryptoFearGreed).toHaveTextContent('EXTREME FEAR');
     expect(cryptoFearGreed).toHaveTextContent('Alternative.me');
-    expect(cryptoFearGreed).toHaveTextContent('7');
+    expect(cryptoFearGreed).toHaveTextContent('89');
+    expect(cryptoFearGreed).toHaveTextContent('EXTREME GREED');
 
     const stocksFearGreed = screen.getByRole('group', { name: 'Stocks Fear & Greed Index' });
     expect(stocksFearGreed).toHaveTextContent('45');
+    expect(stocksFearGreed).toHaveTextContent('Neutral');
     expect(stocksFearGreed).toHaveTextContent('Source: FearGreedMeter');
     expect(screen.getByRole('group', { name: 'Portfolio allocation' })).toHaveTextContent('50%');
     expect(screen.getByRole('group', { name: 'Top assets allocation' })).toHaveTextContent('BTC');
@@ -280,6 +300,37 @@ describe('PortfolioHomePage', () => {
     const goldRow = within(transactions).getByRole('cell', { name: 'Gold' }).closest('tr');
     expect(goldRow).not.toBeNull();
     expect(within(goldRow!).getByRole('cell', { name: 'November 9, 2026' })).toBeInTheDocument();
+  });
+
+  it('shows theme-appropriate em dashes for unavailable fear and greed sources', async () => {
+    registerDashboardHandlers();
+    server.use(
+      http.get(FEAR_GREED_URL, () =>
+        HttpResponse.json({
+          data: {
+            crypto: {
+              alternativeme: null,
+              coingecko: null,
+              coinmarketcap: null,
+            },
+            stock: null,
+          },
+          cachedAt,
+        }),
+      ),
+    );
+
+    renderWithQueryClient(<PortfolioHomePage />);
+
+    const cryptoFearGreed = await screen.findByRole('group', { name: 'Crypto Fear & Greed Index' });
+    const unavailableCryptoValues = within(cryptoFearGreed).getAllByText('—');
+    expect(unavailableCryptoValues).toHaveLength(6);
+    unavailableCryptoValues.forEach((value) => expect(value).toHaveClass('text-foreground'));
+
+    const stocksFearGreed = screen.getByRole('group', { name: 'Stocks Fear & Greed Index' });
+    const unavailableStockValues = within(stocksFearGreed).getAllByText('—');
+    expect(unavailableStockValues).toHaveLength(2);
+    unavailableStockValues.forEach((value) => expect(value).toHaveClass('text-foreground'));
   });
 
   it('masks homepage balances and dollar changes while keeping percentage changes visible', async () => {

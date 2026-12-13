@@ -51,8 +51,24 @@ export const portfolioAllocation = {
 export const fearAndGreedIndexes = {
   data: {
     crypto: {
-      value: 59,
-      description: 'Greed',
+      alternativeme: {
+        value: 24,
+        description: 'Extreme Fear',
+        date: '2026-11-10',
+        lastUpdatedAt: '2026-11-10T10:00:00Z',
+      },
+      coingecko: {
+        value: 26,
+        description: 'Fear',
+        date: '2026-11-10',
+        lastUpdatedAt: '2026-11-10T10:00:00Z',
+      },
+      coinmarketcap: {
+        value: 27,
+        description: 'Fear',
+        date: '2026-11-10',
+        lastUpdatedAt: '2026-11-10T10:00:00Z',
+      },
     },
     stock: {
       value: 45,

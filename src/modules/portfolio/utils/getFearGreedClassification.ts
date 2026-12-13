@@ -1,8 +1,21 @@
-export function getFearGreedClassification(value: number): { label: string; color: string } {
-  if (value === 0) return { label: 'Unknown', color: 'text-gray-400' };
-  if (value <= 24) return { label: 'Extreme Fear', color: 'text-emerald-400' };
-  if (value <= 44) return { label: 'Fear', color: 'text-lime-400' };
-  if (value <= 55) return { label: 'Neutral', color: 'text-yellow-400' };
-  if (value <= 74) return { label: 'Greed', color: 'text-orange-400' };
-  return { label: 'Extreme Greed', color: 'text-red-500' };
+export function getFearGreedColor(value: number): string {
+  if (value <= 24) return 'text-emerald-400';
+  if (value <= 44) return 'text-lime-400';
+  if (value <= 55) return 'text-yellow-400';
+  if (value <= 74) return 'text-orange-400';
+  return 'text-red-500';
+}
+
+export function formatFearGreedDescription(description: string | null): string {
+  if (description === null) return '—';
+
+  const normalizedDescription = description.trim().replace(/\s+/g, ' ').toLowerCase();
+  if (normalizedDescription === 'extreme fear' || normalizedDescription === 'extreme greed') {
+    return normalizedDescription.toUpperCase();
+  }
+
+  return normalizedDescription
+    .split(' ')
+    .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+    .join(' ');
 }
