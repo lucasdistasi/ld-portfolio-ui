@@ -16,6 +16,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "check": "eslint . && prettier --check .",
+    "check:deprecations": "eslint --rule '@typescript-eslint/no-deprecated: warn' 'src/**/*.{ts,tsx}'",
     "fix": "eslint . --fix && prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright install chromium && playwright test",
