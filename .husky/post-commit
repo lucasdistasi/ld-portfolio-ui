@@ -1,0 +1,3 @@
+if ! pnpm check:deprecations; then
+  echo "Deprecation scan failed; the commit was already created." >&2
+fi

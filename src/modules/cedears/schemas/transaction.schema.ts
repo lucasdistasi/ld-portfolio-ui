@@ -23,20 +23,20 @@ export const transactionSchema = z.object({
     .max(12, 'Ticker must be at most 12 characters')
     .regex(tickerPattern, 'Ticker must contain only letters, numbers, dots or dashes'),
   quantity: positiveInteger('Quantity'),
-  type: z.enum(['BUY', 'SELL'], { message: 'Transaction type is required' }),
+  type: z.enum(['BUY', 'SELL'], { error: 'Transaction type is required' }),
   subtotal: positiveDecimal(12, 'Subtotal'),
   taxes: z.array(taxEntrySchema).optional(),
   brokerId: z.string().min(1, 'Broker is required'),
   date: z
     .string()
     .min(1, 'Date is required')
-    .refine(isValidLocalDateTime, { message: 'Date and time must be valid' })
+    .refine(isValidLocalDateTime, { error: 'Date and time must be valid' })
     .refine(
       (val) => {
         const d = new Date(val);
         return !isValidLocalDateTime(val) || d <= new Date();
       },
-      { message: 'Date cannot be in the future' },
+      { error: 'Date cannot be in the future' },
     ),
 });
 
