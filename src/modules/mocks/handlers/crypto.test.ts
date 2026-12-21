@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env';
 import { server } from '@/test/server';
 import { getCryptoDetails } from '@/modules/crypto/api/getCryptoDetails';
+import { getCryptoChanges } from '@/modules/crypto/api/getCryptoChanges';
 import { getCryptoDatesBalance } from '@/modules/crypto/api/getCryptoDatesBalance';
 import { getPlatformDetails } from '@/modules/crypto/api/getPlatformDetails';
 import { getCryptoDistribution } from '@/modules/crypto/api/getCryptoDistribution';
@@ -13,7 +14,12 @@ import { getPlatforms } from '@/modules/crypto/api/getPlatforms';
 import { postPlatform } from '@/modules/crypto/api/postPlatform';
 import type { PlatformRequest } from '@/modules/crypto/types/requests/platformRequest';
 import { cryptoHandlers } from './crypto';
-import { cryptoDatesBalance, cryptoPlatformDetails, cryptoPlatformDetailsUnpriced } from '../data/crypto';
+import {
+  cryptoChanges,
+  cryptoDatesBalance,
+  cryptoPlatformDetails,
+  cryptoPlatformDetailsUnpriced,
+} from '../data/crypto';
 import { DATE_RANGE } from '@/shared/types/date-range';
 
 const CRYPTO_DATES_BALANCE_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/dates-balances`;
@@ -36,6 +42,12 @@ describe('crypto mock handlers', () => {
     const response = await getCryptoDatesBalance(DATE_RANGE.ONE_WEEK);
 
     expect(response).toEqual(cryptoDatesBalance);
+  });
+
+  it('serves crypto price changes from its MSW fixture', async () => {
+    const response = await getCryptoChanges();
+
+    expect(response).toEqual(cryptoChanges);
   });
 
   it('forwards the selected historical balance date range', async () => {

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { TrendingDown, TrendingUp } from 'lucide-react';
@@ -17,8 +17,10 @@ import {
   toPlatformDistributionEntries,
 } from '@/modules/crypto/utils/distributionAdapters';
 import { ErrorCard } from '@/shared/components/ErrorCard';
+import { MarketTicker, type MarketTickerAsset } from '@/shared/components/MarketTicker';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { useGetCryptoChanges } from '@/modules/crypto/hooks/useGetCryptoChanges.ts';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 
 const BTC_IMAGE_URL = 'https://assets.coingecko.com/coins/images/1/standard/bitcoin.png?1696501400';
@@ -296,10 +298,28 @@ export const InsightsPage = () => {
   const { data: summary, isLoading, error } = useGetCryptoInsightsSummary();
   const cryptoDistributionQuery = useGetCryptoDistribution();
   const platformDistributionQuery = useGetPlatformDistribution();
+  const { data: cryptoChanges } = useGetCryptoChanges();
+  const tickerAssets = useMemo<MarketTickerAsset[]>(
+    () =>
+      (cryptoChanges?.cryptos ?? []).map((crypto) => ({
+        id: crypto.coingeckoId,
+        symbol: crypto.symbol ?? crypto.coingeckoId,
+        quotes: [
+          {
+            currency: 'USD',
+            price: crypto.price,
+            percentageChange: crypto.percentageChange,
+          },
+        ],
+      })),
+    [cryptoChanges],
+  );
 
   return (
     <div className="space-y-6">
       <h1 className="text-center text-4xl font-bold tracking-tight">Crypto Portfolio</h1>
+
+      <MarketTicker ariaLabel="Crypto price changes" assets={tickerAssets} />
 
       {isLoading && !summary ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-5">

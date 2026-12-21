@@ -67,10 +67,10 @@ describe('StockTicker', () => {
 
     const { container, unmount } = render(<StockTicker assets={assets} />);
 
-    const track = container.querySelector('.stock-ticker-track');
+    const track = container.querySelector('.market-ticker-track');
     expect(track).toHaveStyle({ animationDuration: '20s' });
     expect(
-      container.querySelectorAll('.stock-ticker-track > .stock-ticker-half:first-child .stock-ticker-symbol'),
+      container.querySelectorAll('.market-ticker-track > .market-ticker-half:first-child .market-ticker-symbol'),
     ).toHaveLength(4);
     expect(MockResizeObserver.instances[0]?.observe).toHaveBeenCalledWith(container.querySelector('.group'));
 

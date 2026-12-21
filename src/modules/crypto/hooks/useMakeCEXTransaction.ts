@@ -14,9 +14,11 @@ export function useMakeCEXTransaction() {
     mutationFn: ({ request, idempotencyKey }: MakeCEXTransactionVariables) =>
       makeCEXTransaction(request, idempotencyKey),
     onSuccess: (_data, { request }) => {
-      void queryClient.invalidateQueries({
-        queryKey: ['getTransactionHoldings', request.platformId],
-      });
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['getTransactionHoldings', request.platformId] }),
+        queryClient.invalidateQueries({ queryKey: ['getCryptoChanges'] }),
+        queryClient.invalidateQueries({ queryKey: ['getAssetChanges'] }),
+      ]);
     },
   });
 }

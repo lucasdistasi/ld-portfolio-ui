@@ -1,4 +1,5 @@
 import type { CedearsInsightsResponse } from '@/modules/cedears/types/responses/cedearsInsightsResponse.ts';
+import type { CedearChangesResponse } from '@/modules/cedears/types/responses/cedearChangesResponse.ts';
 import type { CedearDetailsResponse } from '@/modules/cedears/types/responses/cedearDetailsResponse.ts';
 import type { BrokerResponse } from '@/modules/cedears/types/responses/brokerResponse.ts';
 import type { BrokerBalanceResponse } from '@/modules/cedears/types/responses/brokerBalanceResponse.ts';
@@ -96,6 +97,12 @@ export const cedearInsights: CedearsInsightsResponse[] = positionBalances.map((p
       },
     },
   },
+}));
+
+export const cedearChanges: CedearChangesResponse[] = cedearInsights.map((cedear) => ({
+  id: cedear.ticker,
+  percentageChange24h: cedear.lastDayPercentageChange,
+  currentPrice: cedear.currentPrice,
 }));
 
 export const cedearDetails: CedearDetailsResponse[] = positionBalances.map((cedear) => ({

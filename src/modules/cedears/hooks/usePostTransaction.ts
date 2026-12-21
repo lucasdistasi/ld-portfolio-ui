@@ -9,6 +9,7 @@ export function usePostTransaction() {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['getCedearsInsights'] }),
+        queryClient.invalidateQueries({ queryKey: ['getCedearChanges'] }),
         queryClient.invalidateQueries({ queryKey: ['getBalanceSummary'] }),
         queryClient.invalidateQueries({ queryKey: ['getTopCedears'] }),
         queryClient.invalidateQueries({ queryKey: ['getTopGainer'] }),
@@ -19,6 +20,7 @@ export function usePostTransaction() {
         queryClient.invalidateQueries({ queryKey: ['getTopAssetsByBalance'] }),
         queryClient.invalidateQueries({ queryKey: ['getDatesBalance'] }),
         queryClient.invalidateQueries({ queryKey: ['getLatestTransactions'] }),
+        queryClient.invalidateQueries({ queryKey: ['getAssetChanges'] }),
       ]);
     },
   });
