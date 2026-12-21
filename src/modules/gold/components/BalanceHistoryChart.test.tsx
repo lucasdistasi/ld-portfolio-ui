@@ -2,30 +2,12 @@ import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { HistoricalBalanceResponse } from '@/modules/gold/types/responses/historicalBalanceResponse';
 import { useGetBalanceHistory } from '@/modules/gold/hooks/useGetBalanceHistory';
+import { tooltipState } from '@/test/mockRechartsTooltip';
 import { BalanceHistoryChart } from './BalanceHistoryChart';
 
-const tooltipState = vi.hoisted(() => ({
-  active: true,
-  payload: [] as unknown[],
-}));
-
 vi.mock('recharts', async (importOriginal) => {
-  const recharts = await importOriginal<typeof import('recharts')>();
-  const { createElement } = await import('react');
-  const { disableRechartsAnimations } = await import('@/test/disableRechartsAnimations');
-
-  return {
-    ...disableRechartsAnimations(recharts),
-    Tooltip: ({ content }: { content: React.ReactElement<Record<string, unknown>> }) => {
-      const TooltipContent = content.type as React.ComponentType<Record<string, unknown>>;
-      return createElement(TooltipContent, {
-        ...content.props,
-        active: tooltipState.active,
-        payload: tooltipState.payload,
-        label: 'Chart tooltip date',
-      });
-    },
-  };
+  const { createRechartsTooltipMock } = await import('@/test/mockRechartsTooltip');
+  return createRechartsTooltipMock(importOriginal);
 });
 
 vi.mock('@/modules/gold/hooks/useGetBalanceHistory', () => ({
@@ -36,6 +18,7 @@ describe('BalanceHistoryChart', () => {
   beforeEach(() => {
     tooltipState.active = true;
     tooltipState.payload = [{ value: 1234.5 }];
+    tooltipState.label = 'Chart tooltip date';
     vi.mocked(useGetBalanceHistory).mockReturnValue({
       data: {
         balances: [
