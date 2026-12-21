@@ -5,6 +5,7 @@ import {
   brokerDistribution,
   brokers,
   cedearDetails,
+  cedearChanges,
   cedearInsights,
   createCedearBalanceHistory,
   topCedears,
@@ -83,6 +84,7 @@ export const cedearHandlers = [
   http.get(`${api}/v1/brokers`, () => HttpResponse.json(brokers)),
   http.get(`${api}/v1/insights/balance`, () => HttpResponse.json(balanceSummary)),
   http.get(`${api}/v1/insights/cedears`, () => HttpResponse.json(cedearInsights)),
+  http.get(`${api}/v1/insights/cedears/change`, () => HttpResponse.json(cedearChanges)),
   http.get(`${api}/v1/insights/brokers`, () => HttpResponse.json(brokerDistribution)),
   http.get(`${api}/v1/insights/balances/history`, ({ request }) => {
     const dates = getHistoryDates(new URL(request.url).searchParams.get('dateRange'));

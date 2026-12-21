@@ -5,10 +5,16 @@ import { describe, expect, it } from 'vitest';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
-import { cryptoBalanceDistribution, cryptoDatesBalance, cryptoPlatformDistribution } from '@/modules/mocks/data/crypto';
+import {
+  cryptoBalanceDistribution,
+  cryptoChanges,
+  cryptoDatesBalance,
+  cryptoPlatformDistribution,
+} from '@/modules/mocks/data/crypto';
 import { InsightsPage } from './InsightsPage';
 
 const INSIGHTS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights`;
+const CRYPTO_CHANGES_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/change`;
 const CRYPTO_DATES_BALANCE_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/dates-balances`;
 const CRYPTO_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/cryptos/balances`;
 const PLATFORM_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/platforms/balances`;
@@ -16,6 +22,7 @@ const PLATFORM_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/
 const renderInsightsPage = () => {
   server.use(
     http.get(CRYPTO_DATES_BALANCE_URL, () => HttpResponse.json(cryptoDatesBalance)),
+    http.get(CRYPTO_CHANGES_URL, () => HttpResponse.json(cryptoChanges)),
     http.get(CRYPTO_DISTRIBUTION_URL, () => HttpResponse.json(cryptoBalanceDistribution)),
     http.get(PLATFORM_DISTRIBUTION_URL, () => HttpResponse.json(cryptoPlatformDistribution)),
   );
@@ -80,6 +87,13 @@ describe('Crypto InsightsPage', () => {
     );
 
     renderInsightsPage();
+
+    const ticker = await screen.findByRole('group', { name: 'Crypto price changes' });
+    expect(ticker).toHaveTextContent('BTC');
+    expect(ticker).toHaveTextContent('$46228.00');
+    expect(ticker).toHaveTextContent('-1.76%');
+    expect(ticker).toHaveTextContent('SOL');
+    expect(ticker).toHaveTextContent('$59.19');
 
     const totalHoldingsCard = (await screen.findByText('Total Holdings')).closest<HTMLElement>('[data-slot="card"]');
     expect(totalHoldingsCard).not.toBeNull();

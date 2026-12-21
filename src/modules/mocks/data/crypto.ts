@@ -1,6 +1,7 @@
 import type { PlatformResponse } from '@/modules/crypto/types/responses/platformResponse.ts';
 import type { PlatformsBalanceInsightsResponse } from '@/modules/crypto/types/responses/platformsBalanceInsightsResponse.ts';
 import type { CryptoInsightsSummaryResponse } from '@/modules/crypto/types/responses/cryptoInsightsSummaryResponse.ts';
+import type { CryptoChangesResponse } from '@/modules/crypto/types/responses/cryptoChangesResponse.ts';
 import type { CryptoDistributionResponse } from '@/modules/crypto/types/responses/cryptoDistributionResponse.ts';
 import type { PlatformDistributionResponse } from '@/modules/crypto/types/responses/platformDistributionResponse.ts';
 import type { CryptoDetailsResponse } from '@/modules/crypto/types/responses/cryptoDetailsResponse.ts';
@@ -65,6 +66,35 @@ export const cryptoInsightsSummary: CryptoInsightsSummaryResponse = {
       },
     },
   },
+};
+
+export const cryptoChanges: CryptoChangesResponse = {
+  cryptos: [
+    {
+      coingeckoId: 'bitcoin',
+      symbol: 'BTC',
+      price: '46228.00',
+      percentageChange: -1.76,
+    },
+    {
+      coingeckoId: 'solana',
+      symbol: 'SOL',
+      price: '59.19',
+      percentageChange: -1.63,
+    },
+    {
+      coingeckoId: 'ripple',
+      symbol: 'XRP',
+      price: '0.776372',
+      percentageChange: -2.05,
+    },
+    {
+      coingeckoId: 'binancecoin',
+      symbol: 'BNB',
+      price: '449.69',
+      percentageChange: -0.88,
+    },
+  ],
 };
 
 export const cryptoBalanceDistribution: CryptoDistributionResponse = {

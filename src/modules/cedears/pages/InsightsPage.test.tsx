@@ -10,6 +10,7 @@ import { InsightsPage } from './InsightsPage';
 
 const CEDEARS_API_URL = env.api.cedearsBalanceTrackerApiBaseUrl;
 const BALANCE_URL = `${CEDEARS_API_URL}/v1/insights/balance`;
+const CEDEARS_CHANGES_URL = `${CEDEARS_API_URL}/v1/insights/cedears/change`;
 const GAINER_URL = `${CEDEARS_API_URL}/v1/insights/gainer`;
 const BALANCES_HISTORY_URL = `${CEDEARS_API_URL}/v1/insights/balances/history`;
 const TOP_CEDEARS_URL = `${CEDEARS_API_URL}/v1/insights/top-cedears`;
@@ -19,6 +20,23 @@ describe('Cedears InsightsPage', () => {
   beforeEach(() => {
     localStorage.removeItem('privacy-mode');
     act(() => usePrivacyMode.setState({ isHidden: false }));
+    server.use(
+      http.get(CEDEARS_CHANGES_URL, () =>
+        HttpResponse.json([
+          {
+            id: 'SPY',
+            percentageChange24h: {
+              ars: 1.25,
+              usd: -0.5,
+            },
+            currentPrice: {
+              ars: '600.00',
+              usd: '6.00',
+            },
+          },
+        ]),
+      ),
+    );
   });
 
   afterEach(() => {
@@ -144,7 +162,7 @@ describe('Cedears InsightsPage', () => {
     expect(screen.getByText('+$1,234.56')).toBeInTheDocument();
     expect(screen.getByText('+$12.34')).toBeInTheDocument();
     expect(screen.getByText('+1.20%')).toBeInTheDocument();
-    expect(screen.getByText('-0.50%')).toBeInTheDocument();
+    expect(screen.getAllByText('-0.50%').length).toBeGreaterThan(0);
     expect(await screen.findByText('ARS-GAINER')).toBeInTheDocument();
     expect(screen.getByText('USD-GAINER')).toBeInTheDocument();
     expect(screen.getByText('$ 1.500')).toBeInTheDocument();
@@ -155,6 +173,15 @@ describe('Cedears InsightsPage', () => {
     expect(screen.getByText('+1.50%')).toBeInTheDocument();
     expect(screen.getByText('ARS-CEDEAR')).toBeInTheDocument();
     expect(screen.getByText('ARS-BROKER')).toBeInTheDocument();
+
+    const ticker = await screen.findByRole('group', { name: 'CEDEAR price changes' });
+    expect(ticker).toHaveTextContent('SPY');
+    expect(ticker).toHaveTextContent('USD');
+    expect(ticker).toHaveTextContent('$6.00');
+    expect(ticker).toHaveTextContent('-0.50%');
+    expect(ticker).toHaveTextContent('ARS');
+    expect(ticker).toHaveTextContent('600,00');
+    expect(ticker).toHaveTextContent('+1.25%');
 
     const cedearsDistribution = screen.getByRole('group', { name: 'CEDEARs distribution' });
     expect(within(cedearsDistribution).getByText('65.00%')).toBeInTheDocument();
@@ -205,7 +232,7 @@ describe('Cedears InsightsPage', () => {
     expect(screen.queryByText('+$1,234.56')).not.toBeInTheDocument();
     expect(screen.queryByText('+$12.34')).not.toBeInTheDocument();
     expect(screen.getByText('+1.20%')).toBeInTheDocument();
-    expect(screen.getByText('-0.50%')).toBeInTheDocument();
+    expect(screen.getAllByText('-0.50%').length).toBeGreaterThan(0);
     expect(screen.getByText('$ 1.500')).toBeInTheDocument();
     expect(screen.getByText('$ 99.95')).toBeInTheDocument();
 

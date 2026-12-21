@@ -3,9 +3,7 @@
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/inter';
 
-/* ── Stock Ticker ── */
-
-@keyframes stock-ticker-scroll {
+@keyframes market-ticker-scroll {
   from {
     transform: translate3d(0, 0, 0);
   }
@@ -14,28 +12,28 @@
   }
 }
 
-.stock-ticker-track {
+.market-ticker-track {
   display: flex;
   width: max-content;
-  animation: stock-ticker-scroll 35s linear infinite;
+  animation: market-ticker-scroll 35s linear infinite;
   will-change: transform;
   backface-visibility: hidden;
 }
 
-.group:hover .stock-ticker-track {
+.group:hover .market-ticker-track {
   animation-play-state: paused;
 }
 
-.stock-ticker-half {
+.market-ticker-half {
   display: flex;
   flex-shrink: 0;
   gap: 2rem;
   padding-right: 2rem;
 }
 
-.stock-ticker-item {
+.market-ticker-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
   min-width: 11rem;
@@ -68,22 +66,37 @@
   background-color: var(--muted-foreground);
 }
 
-.stock-ticker-symbol {
+.market-ticker-symbol {
   font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.25rem;
 }
 
-.stock-ticker-price {
+.market-ticker-price {
   font-size: 0.75rem;
   line-height: 1rem;
   color: var(--muted-foreground);
 }
 
-.stock-ticker-change {
+.market-ticker-change {
   font-size: 0.875rem;
   font-weight: 500;
-  line-height: 1.25rem;
+  line-height: 1rem;
+}
+
+.market-ticker-heading-spacer {
+  height: 1.25rem;
+}
+
+.market-ticker-quotes,
+.market-ticker-changes {
+  display: flex;
+  flex-direction: column;
+}
+
+.market-ticker-currency {
+  margin-right: 0.25rem;
+  color: var(--muted-foreground);
 }
 
 /* ── Global ── */
