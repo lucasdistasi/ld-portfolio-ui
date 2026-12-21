@@ -1,17 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { SensitiveValue } from './SensitiveValue';
 import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 
 describe('SensitiveValue', () => {
   beforeEach(() => {
     localStorage.removeItem('privacy-mode');
-    usePrivacyMode.setState({ isHidden: false });
+    act(() => usePrivacyMode.setState({ isHidden: false }));
   });
 
   afterEach(() => {
     localStorage.removeItem('privacy-mode');
-    usePrivacyMode.setState({ isHidden: false });
+    act(() => usePrivacyMode.setState({ isHidden: false }));
   });
 
   it('renders the original value while visibility is enabled', () => {
@@ -21,7 +21,7 @@ describe('SensitiveValue', () => {
   });
 
   it('replaces the value with an accessible mask while hidden', () => {
-    usePrivacyMode.setState({ isHidden: true });
+    act(() => usePrivacyMode.setState({ isHidden: true }));
 
     render(<SensitiveValue>$1,000,000.00</SensitiveValue>);
 

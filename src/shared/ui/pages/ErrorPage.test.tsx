@@ -16,6 +16,7 @@ function renderErrorPage(error: unknown) {
         },
         element: <p>This route should not render</p>,
         errorElement: <ErrorPage />,
+        HydrateFallback: () => <p role="status">Loading route…</p>,
       },
     ],
     { initialEntries: ['/broken'] },

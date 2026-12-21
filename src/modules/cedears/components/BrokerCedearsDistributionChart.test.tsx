@@ -12,9 +12,10 @@ const tooltipState = vi.hoisted(() => ({
 vi.mock('recharts', async (importOriginal) => {
   const recharts = await importOriginal<typeof import('recharts')>();
   const { createElement } = await import('react');
+  const { disableRechartsAnimations } = await import('@/test/disableRechartsAnimations');
 
   return {
-    ...recharts,
+    ...disableRechartsAnimations(recharts),
     Tooltip: ({ content }: { content: React.ReactElement<Record<string, unknown>> }) => {
       const TooltipContent = content.type as React.ComponentType<Record<string, unknown>>;
       return createElement(TooltipContent, {

@@ -9,6 +9,7 @@ import {
   cryptoBalanceDistribution,
   cryptoChanges,
   cryptoDatesBalance,
+  cryptoInsightsSummary,
   cryptoPlatformDistribution,
 } from '@/modules/mocks/data/crypto';
 import { InsightsPage } from './InsightsPage';
@@ -170,6 +171,7 @@ describe('Crypto InsightsPage', () => {
   });
 
   it('renders the crypto distribution fields, including the backend-provided Others aggregate', async () => {
+    server.use(http.get(INSIGHTS_URL, () => HttpResponse.json(cryptoInsightsSummary)));
     renderInsightsPage();
 
     const distributionCard = (await screen.findByText('Crypto Distribution')).closest<HTMLElement>(
@@ -186,6 +188,7 @@ describe('Crypto InsightsPage', () => {
   });
 
   it('renders the platform distribution fields, including the backend-provided Others aggregate', async () => {
+    server.use(http.get(INSIGHTS_URL, () => HttpResponse.json(cryptoInsightsSummary)));
     renderInsightsPage();
 
     const distributionCard = (await screen.findByText('Platform Distribution')).closest<HTMLElement>(

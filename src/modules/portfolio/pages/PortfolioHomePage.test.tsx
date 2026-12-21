@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { env } from '@/shared/config/env.ts';
@@ -22,12 +22,12 @@ const cachedAt = '2026-11-10T10:00:00';
 
 beforeEach(() => {
   localStorage.removeItem('privacy-mode');
-  usePrivacyMode.setState({ isHidden: false });
+  act(() => usePrivacyMode.setState({ isHidden: false }));
 });
 
 afterEach(() => {
   localStorage.removeItem('privacy-mode');
-  usePrivacyMode.setState({ isHidden: false });
+  act(() => usePrivacyMode.setState({ isHidden: false }));
 });
 
 function registerDashboardHandlers() {
@@ -335,11 +335,12 @@ describe('PortfolioHomePage', () => {
 
   it('masks homepage balances and dollar changes while keeping percentage changes visible', async () => {
     registerDashboardHandlers();
-    usePrivacyMode.getState().toggle();
+    act(() => usePrivacyMode.getState().toggle());
 
-    renderWithQueryClient(<PortfolioHomePage />);
+    const { queryClient } = renderWithQueryClient(<PortfolioHomePage />);
 
     const totalSummary = await screen.findByRole('group', { name: 'Total portfolio summary' });
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
     expect(totalSummary).toHaveTextContent('••••••');
     expect(totalSummary).not.toHaveTextContent('$1,000,000.00');
     expect(totalSummary).not.toHaveTextContent('$1,000.00');
