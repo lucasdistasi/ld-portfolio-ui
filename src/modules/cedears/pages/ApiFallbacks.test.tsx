@@ -15,6 +15,7 @@ import { server } from '@/test/server';
 const CEDEARS_API_URL = env.api.cedearsBalanceTrackerApiBaseUrl;
 const BROKERS_URL = `${CEDEARS_API_URL}/v1/brokers`;
 const CEDEARS_INSIGHTS_URL = `${CEDEARS_API_URL}/v1/insights/cedears`;
+const CEDEARS_CHANGE_URL = `${CEDEARS_API_URL}/v1/insights/cedears/change`;
 const BALANCE_URL = `${CEDEARS_API_URL}/v1/insights/balance`;
 const GAINER_URL = `${CEDEARS_API_URL}/v1/insights/gainer`;
 const BALANCES_HISTORY_URL = `${CEDEARS_API_URL}/v1/insights/balances/history`;
@@ -131,6 +132,7 @@ describe('Cedears API fallback behavior', () => {
       http.get(BALANCES_HISTORY_URL, noContentResponse),
       http.get(TOP_CEDEARS_URL, noContentResponse),
       http.get(INSIGHTS_BROKERS_URL, noContentResponse),
+      http.get(CEDEARS_CHANGE_URL, noContentResponse),
     );
 
     renderWithQueryClient(<InsightsPage />);
@@ -161,6 +163,7 @@ describe('Cedears API fallback behavior', () => {
       http.get(BALANCES_HISTORY_URL, () => serviceUnavailable('/v1/insights/balances/history')),
       http.get(TOP_CEDEARS_URL, () => serviceUnavailable('/v1/insights/top-cedears')),
       http.get(INSIGHTS_BROKERS_URL, () => serviceUnavailable('/v1/insights/brokers')),
+      http.get(CEDEARS_CHANGE_URL, noContentResponse),
     );
 
     renderWithQueryClient(<InsightsPage />);

@@ -2,6 +2,17 @@ import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { server } from './server';
 
+vi.mock('recharts', async (importOriginal) => {
+  const recharts = await importOriginal<typeof import('recharts')>();
+  const { disableRechartsAnimations } = await import('./disableRechartsAnimations');
+
+  return {
+    ...disableRechartsAnimations(recharts),
+    AreaChart: () => null,
+    PieChart: () => null,
+  };
+});
+
 if (typeof globalThis.localStorage === 'undefined') {
   const entries = new Map<string, string>();
   Object.defineProperty(globalThis, 'localStorage', {

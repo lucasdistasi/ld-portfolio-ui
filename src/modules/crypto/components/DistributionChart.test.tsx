@@ -1,28 +1,12 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
+import { tooltipState } from '@/test/mockRechartsTooltip';
 import { DistributionChart, type DistributionEntry } from './DistributionChart';
 
-const tooltipState = vi.hoisted(() => ({
-  active: true,
-  payload: [] as unknown[],
-}));
-
 vi.mock('recharts', async (importOriginal) => {
-  const recharts = await importOriginal<typeof import('recharts')>();
-  const { createElement } = await import('react');
-
-  return {
-    ...recharts,
-    Tooltip: ({ content }: { content: React.ReactElement<Record<string, unknown>> }) => {
-      const TooltipContent = content.type as React.ComponentType<Record<string, unknown>>;
-      return createElement(TooltipContent, {
-        ...content.props,
-        active: tooltipState.active,
-        payload: tooltipState.payload,
-      });
-    },
-  };
+  const { createRechartsTooltipMock } = await import('@/test/mockRechartsTooltip');
+  return createRechartsTooltipMock(importOriginal);
 });
 
 const distributionEntry: DistributionEntry = {

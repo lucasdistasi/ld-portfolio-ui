@@ -3,7 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cryptoDatesBalance, cryptoInsightsSummary } from '@/modules/mocks/data/crypto';
+import {
+  cryptoBalanceDistribution,
+  cryptoChanges,
+  cryptoDatesBalance,
+  cryptoInsightsSummary,
+  cryptoPlatformDistribution,
+} from '@/modules/mocks/data/crypto';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
@@ -17,6 +23,9 @@ import { TransactionsPage } from './TransactionsPage';
 
 const INSIGHTS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights`;
 const CRYPTO_DATES_BALANCE_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/dates-balances`;
+const CRYPTO_CHANGES_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/change`;
+const CRYPTO_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/cryptos/balances`;
+const PLATFORM_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/platforms/balances`;
 
 function enablePrivacyMode() {
   act(() => usePrivacyMode.setState({ isHidden: true }));
@@ -69,6 +78,9 @@ describe('Crypto privacy mode', () => {
     server.use(
       http.get(INSIGHTS_URL, () => HttpResponse.json(cryptoInsightsSummary)),
       http.get(CRYPTO_DATES_BALANCE_URL, () => HttpResponse.json(cryptoDatesBalance)),
+      http.get(CRYPTO_CHANGES_URL, () => HttpResponse.json(cryptoChanges)),
+      http.get(CRYPTO_DISTRIBUTION_URL, () => HttpResponse.json(cryptoBalanceDistribution)),
+      http.get(PLATFORM_DISTRIBUTION_URL, () => HttpResponse.json(cryptoPlatformDistribution)),
     );
     enablePrivacyMode();
     renderWithQueryClient(<InsightsPage />);
