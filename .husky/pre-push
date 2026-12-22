@@ -1,1 +1,20 @@
-pnpm build
+if [ -t 2 ]; then
+  CYAN='\033[0;36m'
+  GREEN='\033[0;32m'
+  RED='\033[0;31m'
+  RESET='\033[0m'
+else
+  CYAN=''
+  GREEN=''
+  RED=''
+  RESET=''
+fi
+
+printf '\n%b\n\n' "${CYAN}[pre-push] Starting: pnpm build${RESET}"
+if pnpm build; then
+  printf '\n%b\n\n' "${GREEN}[pre-push] Finished: pnpm build${RESET}"
+else
+  exit_code=$?
+  printf '\n%b\n\n' "${RED}[pre-push] Failed: pnpm build (exit code ${exit_code})${RESET}" >&2
+  exit "$exit_code"
+fi
