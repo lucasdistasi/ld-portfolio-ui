@@ -2,6 +2,7 @@ import { Button } from '@/shared/shadcn/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/shared/shadcn/components/ui/dialog';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import type { CedearTransactionResponse } from '@/modules/transactions/types/responses/cedearTransactionResponse';
+import { formatDateTime } from '@/shared/utils/formatDateTime';
 
 interface Props {
   transaction: CedearTransactionResponse | null;
@@ -13,16 +14,6 @@ function formatCurrency(value: string) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(Number(value));
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(value));
 }
 
 export function CedearTransactionDetailDialog({ transaction, onClose }: Props) {
@@ -41,7 +32,7 @@ export function CedearTransactionDetailDialog({ transaction, onClose }: Props) {
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">Date</dt>
-              <dd className="text-sm">{formatDate(transaction.date)}</dd>
+              <dd className="text-sm">{formatDateTime(transaction.date)}</dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">Ticker</dt>

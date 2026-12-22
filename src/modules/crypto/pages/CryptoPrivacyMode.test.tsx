@@ -15,6 +15,7 @@ import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
 import { cryptoHandlers } from '@/modules/mocks/handlers/crypto';
+import { transactionHandlers } from '@/modules/mocks/handlers/transactions';
 import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import CryptosPage from './CryptosPage';
 import { InsightsPage } from './InsightsPage';
@@ -158,13 +159,29 @@ describe('Crypto privacy mode', () => {
     expect(screen.getByLabelText('Quantity')).toHaveAttribute('type', 'password');
   });
 
-  it('masks net amounts in crypto transaction history', () => {
-    enablePrivacyMode();
+  it('keeps the transaction table column widths stable when privacy mode is toggled', async () => {
+    server.use(...transactionHandlers);
     renderWithQueryClient(<TransactionsPage />);
 
-    const bitcoinRow = screen.getByText('Bitcoin').closest('tr');
+    const table = await screen.findByRole('table');
+    const amountHeader = within(table).getByRole('columnheader', { name: 'Net Amount' });
+    expect(table).toHaveClass('table-fixed');
+    expect(amountHeader).toHaveClass('w-48');
+    expect(within(table).getByRole('columnheader', { name: 'Type' })).toHaveClass('w-20');
+
+    const bitcoinRow = (await screen.findByText('Bitcoin')).closest('tr');
     expect(bitcoinRow).not.toBeNull();
+    const amountCell = within(bitcoinRow!).getByRole('cell', { name: 'USD 3,120.00' });
+    expect(amountCell).toHaveClass('w-48');
+    expect(amountCell).toBeInTheDocument();
+
+    act(() => usePrivacyMode.getState().toggle());
     expect(within(bitcoinRow!).getByText('••••••')).toBeInTheDocument();
-    expect(bitcoinRow).not.toHaveTextContent('$3,120.00');
+    expect(bitcoinRow).toHaveTextContent('USD');
+    expect(bitcoinRow).not.toHaveTextContent('3,120.00');
+    expect(amountHeader).toHaveClass('w-48');
+
+    act(() => usePrivacyMode.getState().toggle());
+    expect(within(bitcoinRow!).getByRole('cell', { name: 'USD 3,120.00' })).toHaveClass('w-48');
   });
 });
