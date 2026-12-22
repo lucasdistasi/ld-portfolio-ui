@@ -1,10 +1,11 @@
 import { http, HttpResponse } from 'msw/http';
 import type { CedearTransactionResponse } from '@/modules/transactions/types/responses/cedearTransactionResponse.ts';
+import type { CryptoTransactionResponse } from '@/modules/transactions/types/responses/cryptoTransactionResponse.ts';
 import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse.ts';
 import { env } from '@/shared/config/env.ts';
 import { isDateInRange } from '@/shared/utils/isDateInRange.ts';
 import { createPageResponse } from '../data/utils.ts';
-import { cedearTransactions, goldTransactions, latestTransactions } from '../data/transactions.ts';
+import { cedearTransactions, cryptoTransactions, goldTransactions, latestTransactions } from '../data/transactions.ts';
 
 const api = env.api.transactionServiceApiBaseUrl;
 
@@ -25,8 +26,55 @@ function sortRows<T>(rows: T[], sortBy: string | null, sortOrder: string | null,
   });
 }
 
+function matchesText(value: string, search: string | null): boolean {
+  return search === null || value.toLowerCase().includes(search.toLowerCase());
+}
+
 export const transactionHandlers = [
   http.get(`${api}/v1/latest-transactions`, () => HttpResponse.json(latestTransactions.slice(0, 8))),
+  http.get(`${api}/v1/crypto-transactions`, ({ request }) => {
+    const url = new URL(request.url);
+    const ticker = url.searchParams.get('ticker');
+    const name = url.searchParams.get('name');
+    const transactionType = url.searchParams.get('transactionType');
+    const minAmountParam = url.searchParams.get('netAmountGreaterThan');
+    const maxAmountParam = url.searchParams.get('netAmountLessThan');
+    const minAmount = minAmountParam === null ? undefined : Number(minAmountParam);
+    const maxAmount = maxAmountParam === null ? undefined : Number(maxAmountParam);
+    const exchange = url.searchParams.get('exchange');
+    const fromDate = url.searchParams.get('dateFrom');
+    const toDate = url.searchParams.get('dateTo');
+
+    const filtered = cryptoTransactions.filter((transaction) => {
+      const amount = Number(transaction.netAmount);
+
+      return (
+        matchesText(transaction.ticker, ticker) &&
+        matchesText(transaction.name, name) &&
+        (!transactionType || transaction.transactionType === transactionType) &&
+        (minAmount === undefined || amount >= minAmount) &&
+        (maxAmount === undefined || amount <= maxAmount) &&
+        matchesText(transaction.exchange, exchange) &&
+        isDateInRange(transaction.date, fromDate, toDate)
+      );
+    });
+
+    const sorted = sortRows<CryptoTransactionResponse>(
+      filtered,
+      url.searchParams.get('sortBy'),
+      url.searchParams.get('sortOrder'),
+      {
+        TICKER: 'ticker',
+        NAME: 'name',
+        TRANSACTION_TYPE: 'transactionType',
+        NET_AMOUNT: 'netAmount',
+        EXCHANGE: 'exchange',
+        DATE: 'date',
+      },
+    );
+
+    return HttpResponse.json(createPageResponse(sorted, url));
+  }),
   http.get(`${api}/v1/gold-transactions/item/:itemId`, ({ params }) =>
     HttpResponse.json(goldTransactions.filter((transaction) => transaction.itemId === params.itemId)),
   ),

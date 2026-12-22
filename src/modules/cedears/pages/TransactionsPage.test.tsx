@@ -6,6 +6,7 @@ import type { PageResponse } from '@/shared/types/pageResponse';
 import type { CedearTransactionResponse } from '@/modules/transactions/types/responses/cedearTransactionResponse';
 import { env } from '@/shared/config/env';
 import type { BrokerResponse } from '@/modules/cedears/types/responses/brokerResponse';
+import { formatDateTime } from '@/shared/utils/formatDateTime';
 import { server } from '@/test/server';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { selectOptionWithKeyboard } from '@/test/selectOptionWithKeyboard';
@@ -142,7 +143,7 @@ describe('Cedears TransactionsPage', () => {
 
     const dialog = screen.getByRole('dialog', { name: 'Transaction Details' });
     expect(within(dialog).getByText('transaction-1')).toBeInTheDocument();
-    expect(within(dialog).getByText(/January 15, 2026/)).toBeInTheDocument();
+    expect(within(dialog).getByText(formatDateTime('2026-01-15T12:00:00.000Z'))).toBeInTheDocument();
     expect(within(dialog).getByText('SPY')).toBeInTheDocument();
     expect(within(dialog).getByText('SELL')).toBeInTheDocument();
     expect(within(dialog).getByText('5')).toBeInTheDocument();
@@ -176,7 +177,7 @@ describe('Cedears TransactionsPage', () => {
     expect(screen.queryByRole('cell', { name: 'QQQ' })).not.toBeInTheDocument();
     const transactionRow = screen.getByRole('cell', { name: 'SPY' }).closest('tr');
     expect(transactionRow).not.toBeNull();
-    expect(within(transactionRow!).getByText(/January 15, 2026/)).toBeInTheDocument();
+    expect(within(transactionRow!).getByText(formatDateTime('2026-01-15T12:00:00.000Z'))).toBeInTheDocument();
     expect(within(transactionRow!).getByText('SELL')).toBeInTheDocument();
     expect(within(transactionRow!).getByText('5')).toBeInTheDocument();
     expect(within(transactionRow!).getByText('ARS')).toBeInTheDocument();

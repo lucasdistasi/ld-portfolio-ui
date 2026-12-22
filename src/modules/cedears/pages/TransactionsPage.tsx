@@ -17,6 +17,7 @@ import type { CedearSortBy, GetCedearTransactionsParams } from '@/modules/transa
 import type { CedearTransactionResponse } from '@/modules/transactions/types/responses/cedearTransactionResponse';
 import { useQueryClient } from '@tanstack/react-query';
 import { getRangeFilterErrors } from '@/shared/utils/getRangeFilterErrors';
+import { formatDateTime } from '@/shared/utils/formatDateTime';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { Eye } from 'lucide-react';
 
@@ -29,16 +30,6 @@ function fmtCurrency(value: string | null | undefined) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(Number(value));
-}
-
-function fmtDate(dateStr: string) {
-  return new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(dateStr));
 }
 
 export const TransactionsPage = () => {
@@ -399,7 +390,7 @@ export const TransactionsPage = () => {
             <TableBody>
               {transactions.map((tx) => (
                 <TableRow key={tx.id} className="border-border hover:bg-accent/50">
-                  <TableCell className="text-muted-foreground pl-6">{fmtDate(tx.date)}</TableCell>
+                  <TableCell className="text-muted-foreground pl-6">{formatDateTime(tx.date)}</TableCell>
                   <TableCell className="font-medium">{tx.ticker}</TableCell>
                   <TableCell>
                     <span

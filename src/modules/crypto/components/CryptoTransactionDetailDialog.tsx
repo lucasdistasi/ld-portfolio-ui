@@ -1,10 +1,11 @@
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/shared/shadcn/components/ui/dialog';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
-import type { Transaction } from '@/modules/crypto/types/transaction';
+import type { CryptoTransactionResponse } from '@/modules/transactions/types/responses/cryptoTransactionResponse.ts';
+import { formatDateTime } from '@/shared/utils/formatDateTime';
 
 interface Props {
-  transaction: Transaction | null;
+  transaction: CryptoTransactionResponse | null;
   onClose: () => void;
 }
 
@@ -13,14 +14,6 @@ function formatCurrency(value: number) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-}
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(new Date(`${value}T00:00:00`));
 }
 
 export function CryptoTransactionDetailDialog({ transaction, onClose }: Props) {
@@ -39,7 +32,7 @@ export function CryptoTransactionDetailDialog({ transaction, onClose }: Props) {
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">Date</dt>
-              <dd className="text-sm">{formatDate(transaction.date)}</dd>
+              <dd className="text-sm">{formatDateTime(transaction.date)}</dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">Asset</dt>
@@ -52,17 +45,19 @@ export function CryptoTransactionDetailDialog({ transaction, onClose }: Props) {
               <dd>
                 <span
                   className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
-                    transaction.type === 'BUY' ? 'bg-emerald-400/10 text-emerald-400' : 'bg-red-400/10 text-red-400'
+                    transaction.transactionType === 'BUY'
+                      ? 'bg-emerald-400/10 text-emerald-400'
+                      : 'bg-red-400/10 text-red-400'
                   }`}
                 >
-                  {transaction.type}
+                  {transaction.transactionType}
                 </span>
               </dd>
             </div>
             <div className="flex flex-col gap-1">
               <dt className="text-muted-foreground text-xs">Net Amount</dt>
               <dd className="text-sm font-semibold">
-                $<SensitiveValue>{formatCurrency(transaction.netAmount)}</SensitiveValue>
+                {transaction.currency} <SensitiveValue>{formatCurrency(Number(transaction.netAmount))}</SensitiveValue>
               </dd>
             </div>
             <div className="flex flex-col gap-1">
