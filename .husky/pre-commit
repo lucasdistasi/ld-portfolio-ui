@@ -1,2 +1,29 @@
-pnpm lint-staged
-pnpm test:all
+if [ -t 2 ]; then
+  CYAN='\033[0;36m'
+  GREEN='\033[0;32m'
+  RED='\033[0;31m'
+  RESET='\033[0m'
+else
+  CYAN=''
+  GREEN=''
+  RED=''
+  RESET=''
+fi
+
+printf '\n%b\n\n' "${CYAN}[pre-commit] Starting: pnpm lint-staged${RESET}"
+if pnpm lint-staged; then
+  printf '\n%b\n\n' "${GREEN}[pre-commit] Finished: pnpm lint-staged${RESET}"
+else
+  exit_code=$?
+  printf '\n%b\n\n' "${RED}[pre-commit] Failed: pnpm lint-staged (exit code ${exit_code})${RESET}" >&2
+  exit "$exit_code"
+fi
+
+printf '\n%b\n\n' "${CYAN}[pre-commit] Starting: pnpm test:all${RESET}"
+if pnpm test:all; then
+  printf '\n%b\n\n' "${GREEN}[pre-commit] Finished: pnpm test:all${RESET}"
+else
+  exit_code=$?
+  printf '\n%b\n\n' "${RED}[pre-commit] Failed: pnpm test:all (exit code ${exit_code})${RESET}" >&2
+  exit "$exit_code"
+fi
