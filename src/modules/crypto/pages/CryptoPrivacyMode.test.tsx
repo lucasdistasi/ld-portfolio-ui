@@ -7,6 +7,7 @@ import {
   cryptoBalanceDistribution,
   cryptoChanges,
   cryptoDatesBalance,
+  cryptoBtcDatesBalance,
   cryptoInsightsSummary,
   cryptoPlatformDistribution,
 } from '@/modules/mocks/data/crypto';
@@ -23,6 +24,7 @@ import { TransactionsPage } from './TransactionsPage';
 
 const INSIGHTS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights`;
 const CRYPTO_DATES_BALANCE_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/dates-balances`;
+const CRYPTO_BTC_DATES_BALANCE_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/btc-dates-balances`;
 const CRYPTO_CHANGES_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/change`;
 const CRYPTO_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/cryptos/balances`;
 const PLATFORM_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/platforms/balances`;
@@ -79,6 +81,7 @@ describe('Crypto privacy mode', () => {
     server.use(
       http.get(INSIGHTS_URL, () => HttpResponse.json(cryptoInsightsSummary)),
       http.get(CRYPTO_DATES_BALANCE_URL, () => HttpResponse.json(cryptoDatesBalance)),
+      http.get(CRYPTO_BTC_DATES_BALANCE_URL, () => HttpResponse.json(cryptoBtcDatesBalance)),
       http.get(CRYPTO_CHANGES_URL, () => HttpResponse.json(cryptoChanges)),
       http.get(CRYPTO_DISTRIBUTION_URL, () => HttpResponse.json(cryptoBalanceDistribution)),
       http.get(PLATFORM_DISTRIBUTION_URL, () => HttpResponse.json(cryptoPlatformDistribution)),
@@ -108,8 +111,8 @@ describe('Crypto privacy mode', () => {
     const btcHistory = screen.getByText('BTC Balance - Last Week').closest('[data-slot="card"]');
     expect(btcHistory).not.toBeNull();
     expect(btcHistory).toHaveTextContent('••••••');
-    expect(btcHistory).not.toHaveTextContent('0.0308');
-    expect(btcHistory).toHaveTextContent('-9.55%');
+    expect(btcHistory).not.toHaveTextContent('0.0095');
+    expect(btcHistory).toHaveTextContent('+3.26%');
   });
 
   it('masks crypto detail position values', async () => {

@@ -7,6 +7,7 @@ import type { PlatformDistributionResponse } from '@/modules/crypto/types/respon
 import type { CryptoDetailsResponse } from '@/modules/crypto/types/responses/cryptoDetailsResponse.ts';
 import type { PlatformDetailsResponse } from '@/modules/crypto/types/responses/platformDetailsResponse.ts';
 import type { CryptoDatesBalanceResponse } from '@/modules/crypto/types/responses/cryptoDatesBalanceResponse.ts';
+import type { CryptoBtcDatesBalanceResponse } from '@/modules/crypto/types/responses/cryptoBtcDatesBalanceResponse.ts';
 import type { AllCryptoInsightsResponse } from '@/modules/crypto/types/responses/allCryptoInsightsResponse.ts';
 
 export const allCryptoInsights: AllCryptoInsightsResponse = {
@@ -125,6 +126,41 @@ export const cryptoDatesBalance: CryptoDatesBalanceResponse = {
   ],
   percentageChange: -11.22,
   absoluteChange: '-2300.00',
+};
+
+export const cryptoBtcDatesBalance: CryptoBtcDatesBalanceResponse = {
+  balances: [
+    {
+      date: '2026-11-30',
+      balance: '0.2917',
+    },
+    {
+      date: '2026-12-01',
+      balance: '0.2948',
+    },
+    {
+      date: '2026-12-02',
+      balance: null,
+    },
+    {
+      date: '2026-12-03',
+      balance: '0.2962',
+    },
+    {
+      date: '2026-12-04',
+      balance: '0.2951',
+    },
+    {
+      date: '2026-12-05',
+      balance: '0.2984',
+    },
+    {
+      date: '2026-12-06',
+      balance: '0.3012',
+    },
+  ],
+  percentageChange: 3.26,
+  absoluteChange: '0.0095',
 };
 
 export const cryptoInsightsSummary: CryptoInsightsSummaryResponse = {
