@@ -1,98 +1,83 @@
 import type { RouteObject } from 'react-router-dom';
 import { RootLayout } from '@/app/layouts/RootLayout';
 import { MinimalLayout } from '@/app/layouts/MinimalLayout';
-import PortfolioHomePage from '@/modules/portfolio/pages/PortfolioHomePage.tsx';
 import NotFoundPage from '@/shared/ui/pages/NotFoundPage.tsx';
 import ErrorPage from '@/shared/ui/pages/ErrorPage.tsx';
-import CryptosPage from '@/modules/crypto/pages/CryptosPage.tsx';
-import { PlatformsPage } from '@/modules/crypto/pages/PlatformsPage.tsx';
-import { InsightsPage as CryptoInsightsPage } from '@/modules/crypto/pages/InsightsPage.tsx';
-import { TransactionsPage as CryptoTransactionsPage } from '@/modules/crypto/pages/TransactionsPage.tsx';
-import { InsightsPage as CedearInsightsPage } from '@/modules/cedears/pages/InsightsPage.tsx';
-import { InsightsPage as GoldInsightsPage } from '@/modules/gold/pages/InsightsPage.tsx';
-import { CryptoDetailsPage } from '@/modules/crypto/pages/CryptoDetailsPage.tsx';
-import { PlatformDetailsPage } from '@/modules/crypto/pages/PlatformDetailsPage.tsx';
-import CedearsPage from '@/modules/cedears/pages/CedearsPage.tsx';
-import { BrokersPage } from '@/modules/cedears/pages/BrokersPage.tsx';
-import { BrokerDetailsPage } from '@/modules/cedears/pages/BrokerDetailsPage.tsx';
-import { TransactionsPage as CedearTransactionsPage } from '@/modules/cedears/pages/TransactionsPage.tsx';
-import { CedearDetailsPage } from '@/modules/cedears/pages/CedearDetailsPage.tsx';
-import { VaultsPage } from '@/modules/gold/pages/VaultsPage.tsx';
-import { ItemsPage } from '@/modules/gold/pages/ItemsPage.tsx';
-import { TransactionsPage as GoldTransactionsPage } from '@/modules/gold/pages/TransactionsPage.tsx';
+import { RouteHydrateFallback } from './RouteHydrateFallback';
 
 export const routes = [
   {
     element: <RootLayout />,
     errorElement: <ErrorPage />,
+    HydrateFallback: RouteHydrateFallback,
     children: [
       {
         path: '/',
-        element: <PortfolioHomePage />,
+        lazy: () => import('@/modules/portfolio/pages/PortfolioHomePage.tsx'),
       },
       {
         path: '/cryptos',
-        element: <CryptosPage />,
+        lazy: () => import('@/modules/crypto/pages/CryptosPage.tsx'),
       },
       {
         path: '/cryptos/:id',
-        element: <CryptoDetailsPage />,
+        lazy: () => import('@/modules/crypto/pages/CryptoDetailsPage.tsx'),
       },
       {
         path: '/cryptos/platforms',
-        element: <PlatformsPage />,
+        lazy: () => import('@/modules/crypto/pages/PlatformsPage.tsx'),
       },
       {
         path: '/cryptos/platforms/:id',
-        element: <PlatformDetailsPage />,
+        lazy: () => import('@/modules/crypto/pages/PlatformDetailsPage.tsx'),
       },
       {
         path: '/cryptos/insights',
-        element: <CryptoInsightsPage />,
+        lazy: () => import('@/modules/crypto/pages/InsightsPage.tsx'),
       },
       {
         path: '/cryptos/transactions',
-        element: <CryptoTransactionsPage />,
+        lazy: () => import('@/modules/crypto/pages/TransactionsPage.tsx'),
       },
       {
         path: '/cedears',
-        element: <CedearsPage />,
+        lazy: () => import('@/modules/cedears/pages/CedearsPage.tsx'),
       },
       {
         path: '/cedears/:ticker',
-        element: <CedearDetailsPage />,
+        lazy: () => import('@/modules/cedears/pages/CedearDetailsPage.tsx'),
       },
       {
         path: '/cedears/insights',
-        element: <CedearInsightsPage />,
+        lazy: () => import('@/modules/cedears/pages/InsightsPage.tsx'),
       },
       {
         path: '/cedears/transactions',
-        element: <CedearTransactionsPage />,
+        lazy: () => import('@/modules/cedears/pages/TransactionsPage.tsx'),
       },
       {
         path: '/cedears/brokers',
-        element: <BrokersPage />,
+        lazy: () => import('@/modules/cedears/pages/BrokersPage.tsx'),
       },
       {
         path: '/cedears/brokers/:id',
-        element: <BrokerDetailsPage />,
+        lazy: () => import('@/modules/cedears/pages/BrokerDetailsPage.tsx'),
       },
       {
         path: '/gold/insights',
-        element: <GoldInsightsPage />,
+        lazy: () => import('@/modules/gold/pages/InsightsPage.tsx'),
       },
       {
         path: '/gold',
-        element: <ItemsPage />,
+        lazy: () => import('@/modules/gold/pages/ItemsPage.tsx'),
       },
       {
         path: '/gold/transactions',
-        element: <GoldTransactionsPage />,
+        lazy: () => import('@/modules/gold/pages/TransactionsPage.tsx'),
       },
       {
         path: '/gold/vaults',
-        element: <VaultsPage />,
+        lazy: () => import('@/modules/gold/pages/VaultsPage.tsx'),
       },
     ],
   },

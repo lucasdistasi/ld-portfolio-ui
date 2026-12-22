@@ -65,3 +65,5 @@ export const VaultsPage = () => {
     </>
   );
 };
+
+export { VaultsPage as Component };

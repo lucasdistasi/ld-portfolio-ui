@@ -458,3 +458,5 @@ export const TransactionsPage = () => {
     </>
   );
 };
+
+export { TransactionsPage as Component };

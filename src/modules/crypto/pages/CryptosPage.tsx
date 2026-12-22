@@ -364,4 +364,5 @@ const CryptosPage = () => {
   );
 };
 
+export { CryptosPage as Component };
 export default CryptosPage;
