@@ -123,3 +123,5 @@ export const PlatformsPage = () => {
     </>
   );
 };
+
+export { PlatformsPage as Component };

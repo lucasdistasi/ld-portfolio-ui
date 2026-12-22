@@ -53,6 +53,8 @@ export const PlatformDetailsPage = () => {
   );
 };
 
+export { PlatformDetailsPage as Component };
+
 function formatUsdBalance(value: string) {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',

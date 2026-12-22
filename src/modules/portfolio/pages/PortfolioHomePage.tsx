@@ -130,4 +130,5 @@ const PortfolioHomePage = () => {
   );
 };
 
+export { PortfolioHomePage as Component };
 export default PortfolioHomePage;

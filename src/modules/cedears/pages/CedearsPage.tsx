@@ -272,4 +272,5 @@ const CedearsPage = () => {
   );
 };
 
+export { CedearsPage as Component };
 export default CedearsPage;

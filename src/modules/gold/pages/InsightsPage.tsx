@@ -18,3 +18,5 @@ export const InsightsPage = () => {
     </div>
   );
 };
+
+export { InsightsPage as Component };

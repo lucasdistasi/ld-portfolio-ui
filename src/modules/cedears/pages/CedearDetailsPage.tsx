@@ -177,3 +177,5 @@ export const CedearDetailsPage = () => {
     </div>
   );
 };
+
+export { CedearDetailsPage as Component };

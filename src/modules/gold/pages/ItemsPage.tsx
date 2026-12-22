@@ -221,3 +221,5 @@ export const ItemsPage = () => {
     </>
   );
 };
+
+export { ItemsPage as Component };

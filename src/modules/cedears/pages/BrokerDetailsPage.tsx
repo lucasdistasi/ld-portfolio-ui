@@ -103,3 +103,5 @@ export const BrokerDetailsPage = () => {
     </>
   );
 };
+
+export { BrokerDetailsPage as Component };
