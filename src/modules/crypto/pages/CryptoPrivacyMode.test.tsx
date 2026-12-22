@@ -55,7 +55,8 @@ describe('Crypto privacy mode', () => {
     act(() => usePrivacyMode.setState({ isHidden: false }));
   });
 
-  it('masks crypto balances, holdings, and dollar PnL while leaving prices and percentages visible', () => {
+  it('masks crypto balances, holdings, and dollar PnL while leaving prices and percentages visible', async () => {
+    server.use(...cryptoHandlers);
     enablePrivacyMode();
     renderWithQueryClient(
       <MemoryRouter>
@@ -63,7 +64,7 @@ describe('Crypto privacy mode', () => {
       </MemoryRouter>,
     );
 
-    const bitcoinRow = screen.getByText('Bitcoin').closest('tr');
+    const bitcoinRow = (await screen.findByText('Bitcoin')).closest('tr');
     expect(bitcoinRow).not.toBeNull();
     expect(within(bitcoinRow!).getAllByText('••••••')).toHaveLength(4);
     expect(bitcoinRow).not.toHaveTextContent('$15,600.00');
