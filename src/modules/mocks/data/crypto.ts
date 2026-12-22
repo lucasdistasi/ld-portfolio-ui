@@ -7,16 +7,121 @@ import type { PlatformDistributionResponse } from '@/modules/crypto/types/respon
 import type { CryptoDetailsResponse } from '@/modules/crypto/types/responses/cryptoDetailsResponse.ts';
 import type { PlatformDetailsResponse } from '@/modules/crypto/types/responses/platformDetailsResponse.ts';
 import type { CryptoDatesBalanceResponse } from '@/modules/crypto/types/responses/cryptoDatesBalanceResponse.ts';
+import type { AllCryptoInsightsResponse } from '@/modules/crypto/types/responses/allCryptoInsightsResponse.ts';
+
+export const allCryptoInsights: AllCryptoInsightsResponse = {
+  balances: {
+    usd: '20280',
+  },
+  valuation: {
+    complete: false,
+    unpricedCryptoCount: 1,
+  },
+  cryptos: [
+    {
+      coingeckoId: 'bitcoin',
+      name: 'Bitcoin',
+      symbol: 'BTC',
+      image: 'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400',
+      quantity: '0.25',
+      price: {
+        usd: '62400',
+        btc: '1',
+      },
+      balances: {
+        usd: '15600',
+      },
+      allocationPercentage: 76.92,
+      priceChange: {
+        changePercentageIn24h: 2.34,
+        changePercentageIn7d: 3.18,
+        changePercentageIn30d: 10.42,
+      },
+      historicalSummary: {
+        averageBuySellPrice: {
+          averageBuyPrice: '58200',
+          averageSellPrice: '61150',
+        },
+        historicalPnl: {
+          realizedNet: '1850',
+          realizedPct: '12.45',
+          unrealizedNet: '1050',
+          unrealizedPct: '7.22',
+        },
+      },
+    },
+    {
+      coingeckoId: 'ethereum',
+      name: 'Ethereum',
+      symbol: 'ETH',
+      image: 'https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628',
+      quantity: '1.5',
+      price: {
+        usd: '3120',
+        btc: '0.05',
+      },
+      balances: {
+        usd: '4680',
+      },
+      allocationPercentage: 23.08,
+      priceChange: {
+        changePercentageIn24h: -1.12,
+        changePercentageIn7d: -0.86,
+        changePercentageIn30d: 5.73,
+      },
+      historicalSummary: null,
+    },
+    {
+      coingeckoId: 'unpriced-crypto',
+      name: null,
+      symbol: null,
+      image: null,
+      quantity: '0.75',
+      price: {
+        usd: null,
+        btc: null,
+      },
+      balances: {
+        usd: null,
+      },
+      allocationPercentage: null,
+      priceChange: null,
+      historicalSummary: null,
+      valuationStatus: 'UNAVAILABLE',
+    },
+  ],
+};
 
 export const cryptoDatesBalance: CryptoDatesBalanceResponse = {
   balances: [
-    { date: '2026-11-30', balance: '20500.00' },
-    { date: '2026-12-01', balance: '13200.00' },
-    { date: '2026-12-02', balance: '26800.00' },
-    { date: '2026-12-03', balance: '11600.00' },
-    { date: '2026-12-04', balance: '23100.00' },
-    { date: '2026-12-05', balance: '16400.00' },
-    { date: '2026-12-06', balance: '18200.00' },
+    {
+      date: '2026-11-30',
+      balance: '20500.00',
+    },
+    {
+      date: '2026-12-01',
+      balance: '13200.00',
+    },
+    {
+      date: '2026-12-02',
+      balance: '26800.00',
+    },
+    {
+      date: '2026-12-03',
+      balance: '11600.00',
+    },
+    {
+      date: '2026-12-04',
+      balance: '23100.00',
+    },
+    {
+      date: '2026-12-05',
+      balance: '16400.00',
+    },
+    {
+      date: '2026-12-06',
+      balance: '18200.00',
+    },
   ],
   percentageChange: -11.22,
   absoluteChange: '-2300.00',
@@ -98,7 +203,9 @@ export const cryptoChanges: CryptoChangesResponse = {
 };
 
 export const cryptoBalanceDistribution: CryptoDistributionResponse = {
-  balances: { usd: '20000.00' },
+  balances: {
+    usd: '20000.00',
+  },
   valuation: {
     complete: true,
     unpricedCryptoCount: 0,

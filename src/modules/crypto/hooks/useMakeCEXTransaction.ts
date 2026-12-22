@@ -16,6 +16,7 @@ export function useMakeCEXTransaction() {
     onSuccess: (_data, { request }) => {
       void Promise.all([
         queryClient.invalidateQueries({ queryKey: ['getTransactionHoldings', request.platformId] }),
+        queryClient.invalidateQueries({ queryKey: ['getAllCryptoInsights'] }),
         queryClient.invalidateQueries({ queryKey: ['getCryptoChanges'] }),
         queryClient.invalidateQueries({ queryKey: ['getAssetChanges'] }),
       ]);
