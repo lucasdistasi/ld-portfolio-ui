@@ -1,3 +1,19 @@
-if ! pnpm check:deprecations; then
-  echo "Deprecation scan failed; the commit was already created." >&2
+if [ -t 2 ]; then
+  CYAN='\033[0;36m'
+  GREEN='\033[0;32m'
+  RED='\033[0;31m'
+  RESET='\033[0m'
+else
+  CYAN=''
+  GREEN=''
+  RED=''
+  RESET=''
+fi
+
+printf '\n%b\n\n' "${CYAN}[post-commit] Starting: pnpm check:deprecations${RESET}"
+if pnpm check:deprecations; then
+  printf '\n%b\n\n' "${GREEN}[post-commit] Finished: pnpm check:deprecations${RESET}"
+else
+  exit_code=$?
+  printf '\n%b\n\n' "${RED}[post-commit] Deprecation scan failed (exit code ${exit_code}); the commit was already created.${RESET}" >&2
 fi
