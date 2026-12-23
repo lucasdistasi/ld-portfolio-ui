@@ -1,0 +1,180 @@
+import { act, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { env } from '@/shared/config/env';
+import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
+import { renderWithQueryClient } from '@/test/renderWithQueryClient';
+import { server } from '@/test/server';
+import { cryptoGoals } from '@/modules/mocks/data/goals';
+import { GoalsPage } from './GoalsPage';
+
+const GOALS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/goals`;
+
+const renderGoalsPage = () =>
+  renderWithQueryClient(
+    <MemoryRouter>
+      <GoalsPage />
+    </MemoryRouter>,
+  );
+
+describe('GoalsPage', () => {
+  beforeEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('privacy-mode');
+    act(() => usePrivacyMode.setState({ isHidden: false }));
+  });
+
+  it('shows goal quantities, progress states, and five progress colors', async () => {
+    server.use(
+      http.get(GOALS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 1,
+          totalElements: cryptoGoals.length,
+          currentPageSize: cryptoGoals.length,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: cryptoGoals,
+        }),
+      ),
+    );
+
+    renderGoalsPage();
+
+    const table = await screen.findByRole('table', { name: 'Crypto goals' });
+    expect(screen.getByRole('button', { name: 'Add Goal' })).toBeDisabled();
+    expect(within(table).getAllByRole('row')).toHaveLength(cryptoGoals.length + 1);
+    expect(screen.getByRole('button', { name: 'Edit Bitcoin goal' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Delete Bitcoin goal' })).toBeDisabled();
+
+    const bitcoinRow = within(table).getByRole('row', { name: /Bitcoin/ });
+    expect(within(bitcoinRow).getByText('0.5015 BTC')).toBeInTheDocument();
+    expect(within(bitcoinRow).getByText('0.4985 BTC')).toBeInTheDocument();
+    expect(within(bitcoinRow).getByText('1 BTC')).toBeInTheDocument();
+    expect(within(bitcoinRow).getByText('$23,340.27')).toBeInTheDocument();
+    expect(within(bitcoinRow).queryByText('$23,340.27 remaining')).not.toBeInTheDocument();
+    expect(within(bitcoinRow).getByText('50.15%')).toBeInTheDocument();
+    expect(within(bitcoinRow).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50.15');
+
+    const cardanoRow = within(table).getByRole('row', { name: /Cardano/ });
+    expect(within(cardanoRow).getByText('$94.21')).toBeInTheDocument();
+    expect(within(cardanoRow).getByRole('progressbar', { name: 'Cardano goal progress' })).toHaveAttribute(
+      'aria-valuenow',
+      '25.39',
+    );
+    const ethereumRow = within(table).getByRole('row', { name: /Ethereum/ });
+    expect(within(ethereumRow).getByRole('progressbar')).toHaveAttribute('aria-valuenow', '83.21');
+    expect(within(ethereumRow).getByText('$1,269.46')).toBeInTheDocument();
+
+    expect(within(table).getAllByText('🎉 Achieved')).toHaveLength(2);
+    expect(within(table).queryByText('In progress')).not.toBeInTheDocument();
+    expect(within(table).queryByText('Not started')).not.toBeInTheDocument();
+    const dogecoinRow = within(table).getByRole('row', { name: /Dogecoin/ });
+    expect(within(dogecoinRow).getByText('—')).toBeInTheDocument();
+
+    const solanaProgress = within(table).getByRole('progressbar', { name: 'Solana goal progress' });
+    expect(solanaProgress).toHaveAttribute('aria-valuetext', '0% complete');
+    expect(solanaProgress).toHaveClass('bg-slate-400/20');
+    const solanaRow = within(table).getByRole('row', { name: /Solana/ });
+    expect(within(solanaRow).getByText('$589.80')).toBeInTheDocument();
+
+    const progressColors = new Set(
+      within(table)
+        .getAllByRole('progressbar')
+        .map((progress) => progress.firstElementChild?.className),
+    );
+    expect(progressColors).toEqual(
+      new Set([
+        'h-full rounded-full transition-[width] bg-amber-400',
+        'h-full rounded-full transition-[width] bg-rose-500',
+        'h-full rounded-full transition-[width] bg-emerald-500',
+        'h-full rounded-full transition-[width] bg-sky-400',
+        'h-full rounded-full transition-[width] bg-slate-400',
+      ]),
+    );
+  });
+
+  it('shows an em dash when a remaining USD valuation is unavailable', async () => {
+    const [sampleGoal] = cryptoGoals;
+    const unpricedGoal = {
+      ...sampleGoal,
+      crypto: { ...sampleGoal.crypto, valuationStatus: 'UNAVAILABLE' as const },
+      remainingValue: { usd: null },
+    };
+
+    server.use(
+      http.get(GOALS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 1,
+          totalElements: 1,
+          currentPageSize: 1,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: [unpricedGoal],
+        }),
+      ),
+    );
+
+    renderGoalsPage();
+
+    const table = await screen.findByRole('table', { name: 'Crypto goals' });
+    const bitcoinRow = within(table).getByRole('row', { name: /Bitcoin/ });
+    expect(within(bitcoinRow).getByText('—')).toBeInTheDocument();
+  });
+
+  it('loads the requested page when pagination advances', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(GOALS_URL, ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page'));
+        const goal = page === 0 ? cryptoGoals[0] : cryptoGoals[3];
+
+        return HttpResponse.json({
+          page,
+          totalPages: 2,
+          totalElements: 11,
+          currentPageSize: 1,
+          hasNextPage: page === 0,
+          hasPreviousPage: page > 0,
+          content: [goal],
+        });
+      }),
+    );
+
+    renderGoalsPage();
+
+    expect(await screen.findByText('Bitcoin')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+
+    expect(await screen.findByText('Ethereum')).toBeInTheDocument();
+    expect(screen.queryByText('Bitcoin')).not.toBeInTheDocument();
+  });
+
+  it('shows an empty state when there are no goals', async () => {
+    server.use(
+      http.get(GOALS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 0,
+          totalElements: 0,
+          currentPageSize: 0,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: [],
+        }),
+      ),
+    );
+
+    renderGoalsPage();
+
+    expect(await screen.findByText('No crypto goals found.')).toBeInTheDocument();
+    expect(screen.queryByRole('table', { name: 'Crypto goals' })).not.toBeInTheDocument();
+  });
+});
