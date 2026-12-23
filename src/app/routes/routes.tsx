@@ -32,6 +32,10 @@ export const routes = [
         lazy: () => import('@/modules/crypto/pages/PlatformDetailsPage.tsx'),
       },
       {
+        path: '/cryptos/goals',
+        lazy: () => import('@/modules/crypto/pages/GoalsPage.tsx'),
+      },
+      {
         path: '/cryptos/insights',
         lazy: () => import('@/modules/crypto/pages/InsightsPage.tsx'),
       },

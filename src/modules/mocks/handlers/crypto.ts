@@ -17,6 +17,7 @@ import {
   cryptoBtcDatesBalance,
   allCryptoInsights,
 } from '../data/crypto.ts';
+import { cryptoGoals } from '../data/goals.ts';
 
 const api = env.api.cryptoBalanceTrackerApiBaseUrl;
 const allowedPlatformTypes: PlatformType[] = ['HOT_WALLET', 'COLD_WALLET', 'CEX', 'DEX'];
@@ -43,6 +44,24 @@ function badRequest(detail: string, errors = [detail]) {
 }
 
 export const cryptoHandlers = [
+  http.get(`${api}/v1/goals`, ({ request }) => {
+    const url = new URL(request.url);
+    const page = Number(url.searchParams.get('page') ?? 0);
+    const size = Number(url.searchParams.get('size') ?? 10);
+    const start = page * size;
+    const content = cryptoGoals.slice(start, start + size);
+    const totalPages = Math.ceil(cryptoGoals.length / size);
+
+    return HttpResponse.json({
+      page,
+      totalPages,
+      totalElements: cryptoGoals.length,
+      currentPageSize: content.length,
+      hasNextPage: page + 1 < totalPages,
+      hasPreviousPage: page > 0,
+      content,
+    });
+  }),
   http.get(`${api}/v1/insights/cryptos`, () => HttpResponse.json(allCryptoInsights)),
   http.get(`${api}/v1/insights`, () => HttpResponse.json(cryptoInsightsSummary)),
   http.get(`${api}/v1/insights/dates-balances`, () => HttpResponse.json(cryptoDatesBalance)),

@@ -30,10 +30,7 @@ const NAV_ITEMS: NavItem[] = [
       { label: 'Insights', to: '/cryptos/insights' },
       { label: 'Cryptos', to: '/cryptos' },
       { label: 'Platforms', to: '/cryptos/platforms' },
-      /*
-      { label: 'Goals' },
-      { label: 'Targets' },
-      */
+      { label: 'Goals', to: '/cryptos/goals' },
       { label: 'Transactions', to: '/cryptos/transactions' },
     ],
   },
