@@ -46,8 +46,6 @@ export const CryptoDetailsPage = () => {
   );
 };
 
-export { CryptoDetailsPage as Component };
-
 function formatUsdBalance(value: string | null) {
   if (value === null) return '—';
 
@@ -181,3 +179,5 @@ function CryptoDetailsContent({
     </>
   );
 }
+
+export { CryptoDetailsPage as Component };
