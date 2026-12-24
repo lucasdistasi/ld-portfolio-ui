@@ -2,15 +2,17 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { env } from '@/shared/config/env';
 import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
+import { cryptoCatalog } from '@/modules/mocks/data/cryptoCatalog';
 import { cryptoPriceTargets } from '@/modules/mocks/data/priceTargets';
 import { PriceTargetsPage } from './PriceTargetsPage';
 
 const PRICE_TARGETS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/price-targets`;
+const CRYPTO_CATALOG_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/catalog`;
 
 const renderPriceTargetsPage = () =>
   renderWithQueryClient(
@@ -23,11 +25,13 @@ describe('PriceTargetsPage', () => {
   beforeEach(() => {
     localStorage.removeItem('privacy-mode');
     act(() => usePrivacyMode.setState({ isHidden: false }));
+    vi.unstubAllEnvs();
   });
 
   afterEach(() => {
     localStorage.removeItem('privacy-mode');
     act(() => usePrivacyMode.setState({ isHidden: false }));
+    vi.unstubAllEnvs();
   });
 
   it('shows current prices, targets, changes, and disabled future actions', async () => {
@@ -48,7 +52,7 @@ describe('PriceTargetsPage', () => {
     renderPriceTargetsPage();
 
     const table = await screen.findByRole('table', { name: 'Crypto price targets' });
-    expect(screen.getByRole('button', { name: 'Add Price Target' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add Price Target' })).toBeEnabled();
     expect(within(table).getAllByRole('row')).toHaveLength(cryptoPriceTargets.length + 1);
     const bitcoinEditButtons = screen.getAllByRole('button', { name: 'Edit Bitcoin price target' });
     const bitcoinDeleteButtons = screen.getAllByRole('button', { name: 'Delete Bitcoin price target' });
@@ -165,6 +169,156 @@ describe('PriceTargetsPage', () => {
     const table = await screen.findByRole('table', { name: 'Crypto price targets' });
     const bitcoinRow = within(table).getByRole('row', { name: /Bitcoin/ });
     expect(within(bitcoinRow).getAllByText('—')).toHaveLength(3);
+  });
+
+  it('creates a price target from the crypto catalog and refreshes the list', async () => {
+    const user = userEvent.setup();
+    const createdTarget = {
+      ...cryptoPriceTargets[0],
+      targetPrice: { usd: '100000.00' },
+    };
+    let listedTargets: typeof cryptoPriceTargets = [];
+    let postedRequest: { coinGeckoId: string; coinMarketCapId: number; targetPrice: string } | null = null;
+    let requestedIncludeTracked = '';
+    let requestedPlatformId: string | null = null;
+
+    server.use(
+      http.get(CRYPTO_CATALOG_URL, ({ request }) => {
+        const url = new URL(request.url);
+        requestedIncludeTracked = url.searchParams.get('includeTracked') ?? '';
+        requestedPlatformId = url.searchParams.get('platformId');
+        return HttpResponse.json({ cryptos: cryptoCatalog });
+      }),
+      http.get(PRICE_TARGETS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: listedTargets.length > 0 ? 1 : 0,
+          totalElements: listedTargets.length,
+          currentPageSize: listedTargets.length,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: listedTargets,
+        }),
+      ),
+      http.post(PRICE_TARGETS_URL, async ({ request }) => {
+        postedRequest = (await request.json()) as typeof postedRequest;
+        listedTargets = [createdTarget];
+        return HttpResponse.json(createdTarget, { status: 201 });
+      }),
+    );
+
+    renderPriceTargetsPage();
+
+    await user.click(screen.getByRole('button', { name: 'Add Price Target' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add Crypto Price Target' });
+    await user.click(within(dialog).getByRole('combobox', { name: 'Crypto' }));
+    await user.click(await screen.findByRole('option', { name: 'Bitcoin (BTC)' }));
+    await user.type(within(dialog).getByRole('textbox', { name: 'Target price (USD)' }), '100000.00');
+    await user.click(within(dialog).getByRole('button', { name: 'Save Price Target' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Add Crypto Price Target' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('table', { name: 'Crypto price targets' })).toBeInTheDocument();
+    expect(screen.getByText('$100,000.00')).toBeInTheDocument();
+    expect(postedRequest).toEqual({
+      coinGeckoId: 'bitcoin',
+      coinMarketCapId: 1,
+      targetPrice: '100000.00',
+    });
+    expect(requestedIncludeTracked).toBe('true');
+    expect(requestedPlatformId).toBeNull();
+  });
+
+  it('validates manual target input in mock mode and closes without posting', async () => {
+    const user = userEvent.setup();
+    let postRequestCount = 0;
+
+    vi.stubEnv('MODE', 'mock');
+    server.use(
+      http.get(CRYPTO_CATALOG_URL, () => HttpResponse.json({ cryptos: cryptoCatalog })),
+      http.get(PRICE_TARGETS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 0,
+          totalElements: 0,
+          currentPageSize: 0,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: [],
+        }),
+      ),
+      http.post(PRICE_TARGETS_URL, () => {
+        postRequestCount += 1;
+        return HttpResponse.json(cryptoPriceTargets[0], { status: 201 });
+      }),
+    );
+
+    renderPriceTargetsPage();
+
+    await user.click(screen.getByRole('button', { name: 'Add Price Target' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add Crypto Price Target' });
+    await user.click(within(dialog).getByRole('combobox', { name: 'Crypto' }));
+    await user.click(screen.getByRole('option', { name: 'Other' }));
+    await user.type(within(dialog).getByRole('textbox', { name: 'CoinGecko ID' }), 'bitcoin');
+    await user.type(within(dialog).getByRole('textbox', { name: 'CoinMarketCap ID' }), '1');
+    const targetPriceInput = within(dialog).getByRole('textbox', { name: 'Target price (USD)' });
+    await user.type(targetPriceInput, '0');
+    await user.click(within(dialog).getByRole('button', { name: 'Save Price Target' }));
+
+    expect(await within(dialog).findByText('Target price must be greater than zero.')).toBeInTheDocument();
+    expect(postRequestCount).toBe(0);
+
+    await user.clear(targetPriceInput);
+    await user.type(targetPriceInput, '100');
+    await user.click(within(dialog).getByRole('button', { name: 'Save Price Target' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Add Crypto Price Target' })).not.toBeInTheDocument();
+    expect(postRequestCount).toBe(0);
+  });
+
+  it('keeps the form open and shows a backend conflict when the target already exists', async () => {
+    const user = userEvent.setup();
+    const conflictMessage = "A price target already exists for crypto 'bitcoin' at the requested price";
+
+    server.use(
+      http.get(CRYPTO_CATALOG_URL, () => HttpResponse.json({ cryptos: cryptoCatalog })),
+      http.get(PRICE_TARGETS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 0,
+          totalElements: 0,
+          currentPageSize: 0,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: [],
+        }),
+      ),
+      http.post(PRICE_TARGETS_URL, () =>
+        HttpResponse.json(
+          {
+            type: 'about:blank',
+            title: 'Conflict',
+            status: 409,
+            detail: conflictMessage,
+            errors: [conflictMessage],
+          },
+          { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+    );
+
+    renderPriceTargetsPage();
+
+    await user.click(screen.getByRole('button', { name: 'Add Price Target' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add Crypto Price Target' });
+    await user.click(within(dialog).getByRole('combobox', { name: 'Crypto' }));
+    await user.click(await screen.findByRole('option', { name: 'Bitcoin (BTC)' }));
+    await user.type(within(dialog).getByRole('textbox', { name: 'Target price (USD)' }), '100000');
+    await user.click(within(dialog).getByRole('button', { name: 'Save Price Target' }));
+
+    expect(await within(dialog).findByText(conflictMessage)).toBeInTheDocument();
+    expect(within(dialog).getByText('Conflict (409)')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Add Crypto Price Target' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('combobox', { name: 'Crypto' })).toHaveTextContent('Bitcoin (BTC)');
   });
 
   it('loads the requested page when pagination advances', async () => {

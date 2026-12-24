@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AddPriceTargetDialog } from '@/modules/crypto/components/AddPriceTargetDialog';
 import { useGetPriceTargets } from '@/modules/crypto/hooks/useGetPriceTargets';
 import type { CryptoPriceTargetResponse } from '@/modules/crypto/types/responses/cryptoPriceTargetResponse';
 import { DataTablePagination } from '@/shared/components/DataTablePagination';
@@ -57,6 +58,7 @@ export function PriceTargetsPage() {
 
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(INITIAL_PAGE_SIZE);
+  const [addPriceTargetOpen, setAddPriceTargetOpen] = useState(false);
   const { data, isLoading, error, refetch } = useGetPriceTargets({ page, size: pageSize });
   const priceTargets = data?.content ?? [];
 
@@ -67,7 +69,9 @@ export function PriceTargetsPage() {
           <h1 className="text-2xl font-semibold">Crypto Price Targets</h1>
           <p className="text-muted-foreground mt-1 text-sm">Compare current prices with your target prices.</p>
         </div>
-        <Button disabled>Add Price Target</Button>
+        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setAddPriceTargetOpen(true)}>
+          Add Price Target
+        </Button>
       </div>
 
       {isLoading ? (
@@ -189,6 +193,7 @@ export function PriceTargetsPage() {
           )}
         </>
       )}
+      <AddPriceTargetDialog open={addPriceTargetOpen} onClose={() => setAddPriceTargetOpen(false)} />
     </>
   );
 }
