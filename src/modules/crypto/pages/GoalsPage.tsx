@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useGetGoals } from '@/modules/crypto/hooks/useGetGoals';
+import { EditGoalDialog } from '@/modules/crypto/components/EditGoalDialog';
 import type { CryptoGoalResponse } from '@/modules/crypto/types/responses/cryptoGoalResponse';
 import { DataTablePagination } from '@/shared/components/DataTablePagination';
 import { ErrorCard } from '@/shared/components/ErrorCard';
@@ -101,6 +102,7 @@ export function GoalsPage() {
 
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(INITIAL_PAGE_SIZE);
+  const [editingGoal, setEditingGoal] = useState<CryptoGoalResponse | null>(null);
   const { data, isLoading, error, refetch } = useGetGoals({ page, size: pageSize });
   const goals = data?.content ?? [];
 
@@ -203,9 +205,9 @@ export function GoalsPage() {
                             type="button"
                             size="sm"
                             variant="ghost"
-                            disabled
                             aria-label={`Edit ${goal.crypto.name} goal`}
                             className="text-muted-foreground gap-1"
+                            onClick={() => setEditingGoal(goal)}
                           >
                             <Pencil className="h-3.5 w-3.5" />
                             Edit
@@ -243,6 +245,7 @@ export function GoalsPage() {
           )}
         </>
       )}
+      {editingGoal && <EditGoalDialog key={editingGoal.id} goal={editingGoal} onClose={() => setEditingGoal(null)} />}
     </>
   );
 }

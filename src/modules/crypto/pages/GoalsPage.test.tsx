@@ -2,7 +2,7 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { env } from '@/shared/config/env';
 import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
@@ -23,11 +23,13 @@ describe('GoalsPage', () => {
   beforeEach(() => {
     localStorage.removeItem('privacy-mode');
     act(() => usePrivacyMode.setState({ isHidden: false }));
+    vi.unstubAllEnvs();
   });
 
   afterEach(() => {
     localStorage.removeItem('privacy-mode');
     act(() => usePrivacyMode.setState({ isHidden: false }));
+    vi.unstubAllEnvs();
   });
 
   it('shows goal quantities, progress states, and five progress colors', async () => {
@@ -50,7 +52,7 @@ describe('GoalsPage', () => {
     const table = await screen.findByRole('table', { name: 'Crypto goals' });
     expect(screen.getByRole('button', { name: 'Add Goal' })).toBeDisabled();
     expect(within(table).getAllByRole('row')).toHaveLength(cryptoGoals.length + 1);
-    expect(screen.getByRole('button', { name: 'Edit Bitcoin goal' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Edit Bitcoin goal' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Delete Bitcoin goal' })).toBeDisabled();
 
     const bitcoinRow = within(table).getByRole('row', { name: /Bitcoin/ });
@@ -98,6 +100,94 @@ describe('GoalsPage', () => {
         'h-full rounded-full transition-[width] bg-slate-400',
       ]),
     );
+  });
+
+  it('loads the selected goal details and closes without patching when saved', async () => {
+    const user = userEvent.setup();
+    const goal = cryptoGoals[0];
+    let requestedGoalId = '';
+    let patchCount = 0;
+
+    server.use(
+      http.get(GOALS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 1,
+          totalElements: 1,
+          currentPageSize: 1,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: [goal],
+        }),
+      ),
+      http.get(`${GOALS_URL}/:goalId`, ({ params }) => {
+        requestedGoalId = String(params.goalId);
+        return HttpResponse.json({ ...goal, targetQuantity: '1.25' });
+      }),
+      http.patch(`${GOALS_URL}/:goalId`, () => {
+        patchCount += 1;
+        return HttpResponse.json(goal);
+      }),
+    );
+
+    renderGoalsPage();
+
+    const table = await screen.findByRole('table', { name: 'Crypto goals' });
+    await user.click(within(table).getByRole('button', { name: 'Edit Bitcoin goal' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Edit goal' });
+    expect(within(dialog).getByText('Bitcoin')).toBeInTheDocument();
+    expect(within(dialog).getByText('(BTC)')).toBeInTheDocument();
+    expect(dialog.querySelector('img')).toHaveAttribute('src', goal.crypto.image);
+    expect(await within(dialog).findByRole('spinbutton', { name: 'Goal quantity' })).toHaveValue(1.25);
+    expect(requestedGoalId).toBe(goal.id);
+
+    await user.clear(within(dialog).getByRole('spinbutton', { name: 'Goal quantity' }));
+    await user.type(within(dialog).getByRole('spinbutton', { name: 'Goal quantity' }), '2');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Edit goal' })).not.toBeInTheDocument();
+    expect(patchCount).toBe(0);
+  });
+
+  it('uses the goal shown in the row and closes without a request in mock mode', async () => {
+    const user = userEvent.setup();
+    const goal = cryptoGoals[0];
+    let detailRequestCount = 0;
+
+    vi.stubEnv('MODE', 'mock');
+    server.use(
+      http.get(GOALS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 1,
+          totalElements: 1,
+          currentPageSize: 1,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: [goal],
+        }),
+      ),
+      http.get(`${GOALS_URL}/:goalId`, () => {
+        detailRequestCount += 1;
+        return HttpResponse.json(goal);
+      }),
+    );
+
+    renderGoalsPage();
+
+    const table = await screen.findByRole('table', { name: 'Crypto goals' });
+    await user.click(within(table).getByRole('button', { name: 'Edit Bitcoin goal' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Edit goal' });
+    expect(within(dialog).getByText('Bitcoin')).toBeInTheDocument();
+    expect(within(dialog).getByRole('spinbutton', { name: 'Goal quantity' })).toHaveValue(1);
+    expect(detailRequestCount).toBe(0);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Edit goal' })).not.toBeInTheDocument();
+    expect(detailRequestCount).toBe(0);
   });
 
   it('keeps goal table column widths stable when privacy mode is toggled', async () => {
