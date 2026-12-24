@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useGetGoals } from '@/modules/crypto/hooks/useGetGoals';
+import { DeleteGoalDialog } from '@/modules/crypto/components/DeleteGoalDialog';
 import { EditGoalDialog } from '@/modules/crypto/components/EditGoalDialog';
 import type { CryptoGoalResponse } from '@/modules/crypto/types/responses/cryptoGoalResponse';
 import { DataTablePagination } from '@/shared/components/DataTablePagination';
@@ -103,6 +104,7 @@ export function GoalsPage() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(INITIAL_PAGE_SIZE);
   const [editingGoal, setEditingGoal] = useState<CryptoGoalResponse | null>(null);
+  const [deletingGoal, setDeletingGoal] = useState<CryptoGoalResponse | null>(null);
   const { data, isLoading, error, refetch } = useGetGoals({ page, size: pageSize });
   const goals = data?.content ?? [];
 
@@ -216,9 +218,9 @@ export function GoalsPage() {
                             type="button"
                             size="sm"
                             variant="ghost"
-                            disabled
                             aria-label={`Delete ${goal.crypto.name} goal`}
                             className="gap-1 text-red-400"
+                            onClick={() => setDeletingGoal(goal)}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Delete
@@ -246,6 +248,17 @@ export function GoalsPage() {
         </>
       )}
       {editingGoal && <EditGoalDialog key={editingGoal.id} goal={editingGoal} onClose={() => setEditingGoal(null)} />}
+      {deletingGoal && (
+        <DeleteGoalDialog
+          key={deletingGoal.id}
+          goal={deletingGoal}
+          onClose={() => setDeletingGoal(null)}
+          onDeleted={() => {
+            setDeletingGoal(null);
+            if (goals.length === 1 && page > 0) setPage(page - 1);
+          }}
+        />
+      )}
     </>
   );
 }
