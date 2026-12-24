@@ -100,6 +100,45 @@ describe('GoalsPage', () => {
     );
   });
 
+  it('keeps goal table column widths stable when privacy mode is toggled', async () => {
+    server.use(
+      http.get(GOALS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 1,
+          totalElements: cryptoGoals.length,
+          currentPageSize: cryptoGoals.length,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: cryptoGoals,
+        }),
+      ),
+    );
+
+    renderGoalsPage();
+
+    const table = await screen.findByRole('table', { name: 'Crypto goals' });
+    const currentHeader = within(table).getByRole('columnheader', { name: 'Current' });
+    const progressHeader = within(table).getByRole('columnheader', { name: 'Progress' });
+    const bitcoinRow = within(table).getByRole('row', { name: /Bitcoin/ });
+
+    expect(table).toHaveClass('table-fixed');
+    expect(progressHeader).toHaveClass('w-56');
+    expect(currentHeader).toHaveClass('w-40');
+    expect(within(bitcoinRow).getByText('0.5015 BTC')).toBeInTheDocument();
+
+    act(() => usePrivacyMode.getState().toggle());
+
+    expect(within(bitcoinRow).getAllByText('••••••')).toHaveLength(4);
+    expect(within(bitcoinRow).queryByText('0.5015 BTC')).not.toBeInTheDocument();
+    expect(progressHeader).toHaveClass('w-56');
+    expect(currentHeader).toHaveClass('w-40');
+
+    act(() => usePrivacyMode.getState().toggle());
+    expect(within(bitcoinRow).getByText('0.5015 BTC')).toBeInTheDocument();
+    expect(currentHeader).toHaveClass('w-40');
+  });
+
   it('shows an em dash when a remaining USD valuation is unavailable', async () => {
     const [sampleGoal] = cryptoGoals;
     const unpricedGoal = {
