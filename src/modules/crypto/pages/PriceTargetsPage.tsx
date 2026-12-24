@@ -3,7 +3,6 @@ import { useGetPriceTargets } from '@/modules/crypto/hooks/useGetPriceTargets';
 import type { CryptoPriceTargetResponse } from '@/modules/crypto/types/responses/cryptoPriceTargetResponse';
 import { DataTablePagination } from '@/shared/components/DataTablePagination';
 import { ErrorCard } from '@/shared/components/ErrorCard';
-import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
@@ -95,20 +94,20 @@ export function PriceTargetsPage() {
             <p className="text-muted-foreground py-12 text-center">No price targets found.</p>
           ) : (
             <div className="border-border bg-card overflow-hidden rounded-lg border">
-              <Table aria-label="Crypto price targets" aria-busy={isLoading}>
+              <Table className="min-w-[1024px] table-fixed" aria-label="Crypto price targets" aria-busy={isLoading}>
                 <TableHeader>
                   <TableRow className="border-border hover:bg-transparent">
-                    <TableHead className="text-muted-foreground pl-6">Crypto</TableHead>
-                    <TableHead className="text-muted-foreground text-right">Current Price</TableHead>
-                    <TableHead className="text-muted-foreground text-right">Target Price</TableHead>
-                    <TableHead className="text-muted-foreground text-right">Change to Target</TableHead>
-                    <TableHead className="text-muted-foreground pr-6 text-center">Actions</TableHead>
+                    <TableHead className="text-muted-foreground w-56 pl-6">Crypto</TableHead>
+                    <TableHead className="text-muted-foreground w-44 text-right">Current Price</TableHead>
+                    <TableHead className="text-muted-foreground w-44 text-right">Target Price</TableHead>
+                    <TableHead className="text-muted-foreground w-56 text-right">Change to Target</TableHead>
+                    <TableHead className="text-muted-foreground w-56 pr-6 text-center">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {priceTargets.map((priceTarget: CryptoPriceTargetResponse) => (
                     <TableRow key={priceTarget.id} className="border-border hover:bg-accent/50">
-                      <TableCell className="pl-6">
+                      <TableCell className="w-56 pl-6">
                         <div className="flex items-center gap-3">
                           <img
                             src={priceTarget.crypto.image ?? '/crypto-placeholder.svg'}
@@ -126,23 +125,17 @@ export function PriceTargetsPage() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="text-right font-mono text-sm tabular-nums">
-                        {priceTarget.crypto.price.usd === null ? (
-                          '—'
-                        ) : (
-                          <SensitiveValue>{formatCurrency(priceTarget.crypto.price.usd)}</SensitiveValue>
-                        )}
+                      <TableCell className="w-44 text-right font-mono text-sm tabular-nums">
+                        {priceTarget.crypto.price.usd === null ? '—' : formatCurrency(priceTarget.crypto.price.usd)}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-sm tabular-nums">
-                        <SensitiveValue>{formatCurrency(priceTarget.targetPrice.usd)}</SensitiveValue>
+                      <TableCell className="w-44 text-right font-mono text-sm tabular-nums">
+                        {formatCurrency(priceTarget.targetPrice.usd)}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="w-56 text-right">
                         <p className="font-mono text-sm tabular-nums">
-                          {priceTarget.changeToTarget.usd === null ? (
-                            '—'
-                          ) : (
-                            <SensitiveValue>{formatCurrencyChange(priceTarget.changeToTarget.usd)}</SensitiveValue>
-                          )}
+                          {priceTarget.changeToTarget.usd === null
+                            ? '—'
+                            : formatCurrencyChange(priceTarget.changeToTarget.usd)}
                         </p>
                         <p className="text-muted-foreground mt-1 text-xs tabular-nums">
                           {priceTarget.changeToTarget.percentage === null
@@ -150,7 +143,7 @@ export function PriceTargetsPage() {
                             : formatPercentageChange(priceTarget.changeToTarget.percentage)}
                         </p>
                       </TableCell>
-                      <TableCell className="pr-6">
+                      <TableCell className="w-56 pr-6">
                         <div className="flex items-center justify-center gap-1">
                           <Button
                             type="button"

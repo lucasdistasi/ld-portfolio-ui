@@ -93,6 +93,42 @@ describe('PriceTargetsPage', () => {
     expect(within(cardanoRow).getByText('+652.33%')).toBeInTheDocument();
   });
 
+  it('keeps price target values visible and column widths stable in privacy mode', async () => {
+    server.use(
+      http.get(PRICE_TARGETS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 1,
+          totalElements: cryptoPriceTargets.length,
+          currentPageSize: cryptoPriceTargets.length,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: cryptoPriceTargets,
+        }),
+      ),
+    );
+
+    renderPriceTargetsPage();
+
+    const table = await screen.findByRole('table', { name: 'Crypto price targets' });
+    const currentHeader = within(table).getByRole('columnheader', { name: 'Current Price' });
+    const targetHeader = within(table).getByRole('columnheader', { name: 'Target Price' });
+    const bitcoinRow = within(table).getAllByRole('row', { name: /Bitcoin/ })[0];
+
+    expect(table).toHaveClass('table-fixed');
+    expect(currentHeader).toHaveClass('w-44');
+    expect(targetHeader).toHaveClass('w-44');
+
+    act(() => usePrivacyMode.getState().toggle());
+
+    expect(within(bitcoinRow).getByText('$46,821.00')).toBeInTheDocument();
+    expect(within(bitcoinRow).getByText('$100,000.00')).toBeInTheDocument();
+    expect(within(bitcoinRow).getByText('+$53,179.00')).toBeInTheDocument();
+    expect(within(bitcoinRow).queryByText('••••••')).not.toBeInTheDocument();
+    expect(currentHeader).toHaveClass('w-44');
+    expect(targetHeader).toHaveClass('w-44');
+  });
+
   it('shows em dashes when the current USD valuation is unavailable', async () => {
     const unavailablePriceTarget = {
       ...cryptoPriceTargets[0],
