@@ -102,11 +102,13 @@ describe('GoalsPage', () => {
     );
   });
 
-  it('loads the selected goal details and closes without patching when saved', async () => {
+  it('loads the selected goal details, patches the goal, and refreshes the list when saved', async () => {
     const user = userEvent.setup();
     const goal = cryptoGoals[0];
+    let updatedGoal = { ...goal, targetQuantity: '1.25' };
     let requestedGoalId = '';
-    let patchCount = 0;
+    let patchedGoalId = '';
+    let patchedTargetQuantity = '';
 
     server.use(
       http.get(GOALS_URL, () =>
@@ -117,16 +119,19 @@ describe('GoalsPage', () => {
           currentPageSize: 1,
           hasNextPage: false,
           hasPreviousPage: false,
-          content: [goal],
+          content: [updatedGoal],
         }),
       ),
       http.get(`${GOALS_URL}/:goalId`, ({ params }) => {
         requestedGoalId = String(params.goalId);
-        return HttpResponse.json({ ...goal, targetQuantity: '1.25' });
+        return HttpResponse.json(updatedGoal);
       }),
-      http.patch(`${GOALS_URL}/:goalId`, () => {
-        patchCount += 1;
-        return HttpResponse.json(goal);
+      http.patch(`${GOALS_URL}/:goalId`, async ({ params, request }) => {
+        patchedGoalId = String(params.goalId);
+        const body = (await request.json()) as { targetQuantity: string };
+        patchedTargetQuantity = body.targetQuantity;
+        updatedGoal = { ...updatedGoal, targetQuantity: body.targetQuantity };
+        return HttpResponse.json(updatedGoal);
       }),
     );
 
@@ -139,21 +144,24 @@ describe('GoalsPage', () => {
     expect(within(dialog).getByText('Bitcoin')).toBeInTheDocument();
     expect(within(dialog).getByText('(BTC)')).toBeInTheDocument();
     expect(dialog.querySelector('img')).toHaveAttribute('src', goal.crypto.image);
-    expect(await within(dialog).findByRole('spinbutton', { name: 'Goal quantity' })).toHaveValue(1.25);
+    expect(await within(dialog).findByRole('textbox', { name: 'Goal quantity' })).toHaveValue('1.25');
     expect(requestedGoalId).toBe(goal.id);
 
-    await user.clear(within(dialog).getByRole('spinbutton', { name: 'Goal quantity' }));
-    await user.type(within(dialog).getByRole('spinbutton', { name: 'Goal quantity' }), '2');
+    await user.clear(within(dialog).getByRole('textbox', { name: 'Goal quantity' }));
+    await user.type(within(dialog).getByRole('textbox', { name: 'Goal quantity' }), '2');
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 
     expect(screen.queryByRole('dialog', { name: 'Edit goal' })).not.toBeInTheDocument();
-    expect(patchCount).toBe(0);
+    expect(patchedGoalId).toBe(goal.id);
+    expect(patchedTargetQuantity).toBe('2');
+    expect(await within(table).findByText('2 BTC')).toBeInTheDocument();
   });
 
-  it('uses the goal shown in the row and closes without a request in mock mode', async () => {
+  it('validates a positive goal quantity and closes without a patch in mock mode', async () => {
     const user = userEvent.setup();
     const goal = cryptoGoals[0];
     let detailRequestCount = 0;
+    let patchCount = 0;
 
     vi.stubEnv('MODE', 'mock');
     server.use(
@@ -172,6 +180,10 @@ describe('GoalsPage', () => {
         detailRequestCount += 1;
         return HttpResponse.json(goal);
       }),
+      http.patch(`${GOALS_URL}/:goalId`, () => {
+        patchCount += 1;
+        return HttpResponse.json(goal);
+      }),
     );
 
     renderGoalsPage();
@@ -181,13 +193,36 @@ describe('GoalsPage', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Edit goal' });
     expect(within(dialog).getByText('Bitcoin')).toBeInTheDocument();
-    expect(within(dialog).getByRole('spinbutton', { name: 'Goal quantity' })).toHaveValue(1);
+    const goalInput = within(dialog).getByRole('textbox', { name: 'Goal quantity' });
+    expect(goalInput).toHaveValue('1');
     expect(detailRequestCount).toBe(0);
 
+    await user.clear(goalInput);
+    await user.type(goalInput, '0');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('Goal quantity must be greater than zero.');
+    expect(goalInput).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('dialog', { name: 'Edit goal' })).toBeInTheDocument();
+    expect(patchCount).toBe(0);
+
+    await user.clear(goalInput);
+    await user.type(goalInput, '0.0000000000000000001');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(within(dialog).getByRole('alert')).toHaveTextContent(
+      'Goal quantity must have at most 20 integer digits and 18 decimal places.',
+    );
+    expect(screen.getByRole('dialog', { name: 'Edit goal' })).toBeInTheDocument();
+    expect(patchCount).toBe(0);
+
+    await user.clear(goalInput);
+    await user.type(goalInput, '2');
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 
     expect(screen.queryByRole('dialog', { name: 'Edit goal' })).not.toBeInTheDocument();
     expect(detailRequestCount).toBe(0);
+    expect(patchCount).toBe(0);
   });
 
   it('keeps goal table column widths stable when privacy mode is toggled', async () => {
