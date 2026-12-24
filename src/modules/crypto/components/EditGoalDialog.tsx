@@ -1,7 +1,11 @@
 import { useState, type SubmitEvent } from 'react';
 import type { CryptoGoalResponse } from '@/modules/crypto/types/responses/cryptoGoalResponse';
+import { usePatchGoal } from '@/modules/crypto/hooks/usePatchGoal';
 import { useGetGoalById } from '@/modules/crypto/hooks/useGetGoalById';
+import { getGoalTargetQuantityError } from '@/modules/crypto/schemas/goalTargetQuantity';
+import { DialogError } from '@/shared/components/DialogError';
 import { ErrorCard } from '@/shared/components/ErrorCard';
+import { ApiError } from '@/shared/errors/ApiError';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/shared/shadcn/components/ui/dialog';
 import { Input } from '@/shared/shadcn/components/ui/input';
@@ -16,17 +20,28 @@ interface Props {
 export function EditGoalDialog({ goal, onClose }: Props) {
   const isMockMode = import.meta.env.MODE === 'mock';
   const { data, isLoading, error, refetch } = useGetGoalById(goal.id, !isMockMode);
+  const { mutateAsync, isPending } = usePatchGoal();
   const goalDetails = isMockMode ? goal : data;
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+    <Dialog open onOpenChange={(open) => !open && !isPending && onClose()}>
+      <DialogContent className="max-w-md" closeDisabled={isPending}>
         <DialogHeader>
           <DialogTitle>Edit goal</DialogTitle>
         </DialogHeader>
 
         {goalDetails ? (
-          <GoalEditForm goal={goalDetails} onClose={onClose} />
+          <GoalEditForm
+            goal={goalDetails}
+            onClose={onClose}
+            isPending={isPending}
+            onPatch={(targetQuantity) =>
+              mutateAsync({
+                goalId: goal.id,
+                request: { targetQuantity },
+              })
+            }
+          />
         ) : (
           <div className="space-y-4 px-6 py-4">
             {isLoading ? (
@@ -54,16 +69,53 @@ export function EditGoalDialog({ goal, onClose }: Props) {
   );
 }
 
-function GoalEditForm({ goal, onClose }: Props) {
-  const [targetQuantity, setTargetQuantity] = useState(goal.targetQuantity);
+interface GoalEditFormProps extends Props {
+  isPending: boolean;
+  onPatch: (targetQuantity: string) => Promise<CryptoGoalResponse>;
+}
 
-  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+function GoalEditForm({ goal, onClose, isPending, onPatch }: GoalEditFormProps) {
+  const [targetQuantity, setTargetQuantity] = useState(goal.targetQuantity);
+  const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [apiError, setApiError] = useState<ApiError | null>(null);
+  const targetQuantityError = getGoalTargetQuantityError(targetQuantity);
+  const visibleTargetQuantityError = hasSubmitted ? targetQuantityError : null;
+
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onClose();
+    setHasSubmitted(true);
+    setApiError(null);
+    if (targetQuantityError) return;
+
+    if (import.meta.env.MODE === 'mock') {
+      onClose();
+      return;
+    }
+
+    try {
+      await onPatch(targetQuantity.trim());
+      onClose();
+    } catch (error) {
+      setApiError(error instanceof ApiError ? error : new ApiError('Failed to update crypto goal'));
+    }
   };
 
   return (
-    <form className="space-y-4 px-6 py-4" onSubmit={handleSubmit}>
+    <form
+      className="space-y-4 px-6 py-4"
+      onSubmit={(event) => {
+        void handleSubmit(event);
+      }}
+    >
+      {apiError &&
+        (apiError.problem ? (
+          <DialogError problem={apiError.problem} />
+        ) : (
+          <p role="alert" className="text-sm text-red-400">
+            {apiError.message}
+          </p>
+        ))}
+
       <div className="flex items-center gap-3">
         <img
           src={goal.crypto.image ?? '/crypto-placeholder.svg'}
@@ -86,20 +138,36 @@ function GoalEditForm({ goal, onClose }: Props) {
         </label>
         <Input
           id="edit-goal-target-quantity"
-          type="number"
-          step="any"
+          type="text"
+          inputMode="decimal"
           value={targetQuantity}
-          onChange={(event) => setTargetQuantity(event.target.value)}
+          onChange={(event) => {
+            setTargetQuantity(event.target.value);
+            setApiError(null);
+          }}
+          aria-invalid={Boolean(visibleTargetQuantityError)}
+          aria-describedby={visibleTargetQuantityError ? 'edit-goal-target-quantity-error' : undefined}
           className="bg-background border-border"
         />
+        {visibleTargetQuantityError && (
+          <p id="edit-goal-target-quantity-error" role="alert" className="text-xs text-red-400">
+            {visibleTargetQuantityError}
+          </p>
+        )}
       </div>
 
       <DialogFooter className="gap-2 p-0">
-        <Button type="button" variant="ghost" className="text-muted-foreground hover:bg-accent" onClick={onClose}>
+        <Button
+          type="button"
+          variant="ghost"
+          className="text-muted-foreground hover:bg-accent"
+          onClick={onClose}
+          disabled={isPending}
+        >
           Cancel
         </Button>
-        <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700">
-          Save
+        <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700" disabled={isPending}>
+          {isPending ? 'Saving…' : 'Save'}
         </Button>
       </DialogFooter>
     </form>
