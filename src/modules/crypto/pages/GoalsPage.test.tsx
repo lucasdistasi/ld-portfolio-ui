@@ -53,7 +53,7 @@ describe('GoalsPage', () => {
     expect(screen.getByRole('button', { name: 'Add Goal' })).toBeDisabled();
     expect(within(table).getAllByRole('row')).toHaveLength(cryptoGoals.length + 1);
     expect(screen.getByRole('button', { name: 'Edit Bitcoin goal' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Delete Bitcoin goal' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Delete Bitcoin goal' })).toBeEnabled();
 
     const bitcoinRow = within(table).getByRole('row', { name: /Bitcoin/ });
     expect(within(bitcoinRow).getByText('0.5015 BTC')).toBeInTheDocument();
@@ -223,6 +223,94 @@ describe('GoalsPage', () => {
     expect(screen.queryByRole('dialog', { name: 'Edit goal' })).not.toBeInTheDocument();
     expect(detailRequestCount).toBe(0);
     expect(patchCount).toBe(0);
+  });
+
+  it('confirms goal deletion, keeps the goal on cancel, and refreshes the list on success', async () => {
+    const user = userEvent.setup();
+    const goal = cryptoGoals[0];
+    let listedGoals = [goal];
+    let deletedGoalId = '';
+
+    server.use(
+      http.get(GOALS_URL, () => {
+        const content = listedGoals;
+        const totalPages = content.length > 0 ? 1 : 0;
+        return HttpResponse.json({
+          page: 0,
+          totalPages,
+          totalElements: content.length,
+          currentPageSize: content.length,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content,
+        });
+      }),
+      http.delete(`${GOALS_URL}/:goalId`, ({ params }) => {
+        deletedGoalId = String(params.goalId);
+        listedGoals = [];
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderGoalsPage();
+
+    const table = await screen.findByRole('table', { name: 'Crypto goals' });
+    const deleteButton = within(table).getByRole('button', { name: 'Delete Bitcoin goal' });
+    await user.click(deleteButton);
+
+    let dialog = await screen.findByRole('dialog', { name: 'Delete Bitcoin goal?' });
+    expect(within(dialog).getByText('(BTC)')).toBeInTheDocument();
+    expect(within(dialog).getByText('1 BTC')).toBeInTheDocument();
+    expect(dialog.querySelector('img')).toHaveAttribute('src', goal.crypto.image);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'Delete Bitcoin goal?' })).not.toBeInTheDocument();
+    expect(deletedGoalId).toBe('');
+    expect(within(table).getByRole('row', { name: /Bitcoin/ })).toBeInTheDocument();
+
+    await user.click(within(table).getByRole('button', { name: 'Delete Bitcoin goal' }));
+    dialog = await screen.findByRole('dialog', { name: 'Delete Bitcoin goal?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Delete goal' }));
+
+    expect(await screen.findByText('No crypto goals found.')).toBeInTheDocument();
+    expect(deletedGoalId).toBe(goal.id);
+  });
+
+  it('closes the confirmation without deleting or changing the table in mock mode', async () => {
+    const user = userEvent.setup();
+    const goal = cryptoGoals[0];
+    let deleteRequestCount = 0;
+
+    vi.stubEnv('MODE', 'mock');
+    server.use(
+      http.get(GOALS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 1,
+          totalElements: 1,
+          currentPageSize: 1,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: [goal],
+        }),
+      ),
+      http.delete(`${GOALS_URL}/:goalId`, () => {
+        deleteRequestCount += 1;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderGoalsPage();
+
+    const table = await screen.findByRole('table', { name: 'Crypto goals' });
+    await user.click(within(table).getByRole('button', { name: 'Delete Bitcoin goal' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Delete Bitcoin goal?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Delete goal' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Delete Bitcoin goal?' })).not.toBeInTheDocument();
+    expect(within(table).getByRole('row', { name: /Bitcoin/ })).toBeInTheDocument();
+    expect(deleteRequestCount).toBe(0);
   });
 
   it('keeps goal table column widths stable when privacy mode is toggled', async () => {
