@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useGetGoals } from '@/modules/crypto/hooks/useGetGoals';
+import { AddGoalDialog } from '@/modules/crypto/components/AddGoalDialog';
 import { DeleteGoalDialog } from '@/modules/crypto/components/DeleteGoalDialog';
 import { EditGoalDialog } from '@/modules/crypto/components/EditGoalDialog';
 import type { CryptoGoalResponse } from '@/modules/crypto/types/responses/cryptoGoalResponse';
@@ -103,6 +104,7 @@ export function GoalsPage() {
 
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(INITIAL_PAGE_SIZE);
+  const [addGoalOpen, setAddGoalOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<CryptoGoalResponse | null>(null);
   const [deletingGoal, setDeletingGoal] = useState<CryptoGoalResponse | null>(null);
   const { data, isLoading, error, refetch } = useGetGoals({ page, size: pageSize });
@@ -115,7 +117,9 @@ export function GoalsPage() {
           <h1 className="text-2xl font-semibold">Crypto Goals</h1>
           <p className="text-muted-foreground mt-1 text-sm">Track your progress toward each crypto goal.</p>
         </div>
-        <Button disabled>Add Goal</Button>
+        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setAddGoalOpen(true)}>
+          Add Goal
+        </Button>
       </div>
 
       {isLoading ? (
@@ -248,6 +252,7 @@ export function GoalsPage() {
         </>
       )}
       {editingGoal && <EditGoalDialog key={editingGoal.id} goal={editingGoal} onClose={() => setEditingGoal(null)} />}
+      <AddGoalDialog open={addGoalOpen} onClose={() => setAddGoalOpen(false)} />
       {deletingGoal && (
         <DeleteGoalDialog
           key={deletingGoal.id}

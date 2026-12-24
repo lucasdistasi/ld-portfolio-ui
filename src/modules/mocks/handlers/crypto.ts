@@ -19,6 +19,7 @@ import {
 } from '../data/crypto.ts';
 import { cryptoGoals } from '../data/goals.ts';
 import { cryptoPriceTargets } from '../data/priceTargets.ts';
+import { cryptoCatalog } from '../data/cryptoCatalog.ts';
 
 const api = env.api.cryptoBalanceTrackerApiBaseUrl;
 const allowedPlatformTypes: PlatformType[] = ['HOT_WALLET', 'COLD_WALLET', 'CEX', 'DEX'];
@@ -45,6 +46,11 @@ function badRequest(detail: string, errors = [detail]) {
 }
 
 export const cryptoHandlers = [
+  http.get(`${api}/v1/cryptos/catalog`, () =>
+    HttpResponse.json({
+      cryptos: cryptoCatalog,
+    }),
+  ),
   http.get(`${api}/v1/goals`, ({ request }) => {
     const url = new URL(request.url);
     const page = Number(url.searchParams.get('page') ?? 0);
