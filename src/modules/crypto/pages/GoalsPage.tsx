@@ -138,21 +138,21 @@ export function GoalsPage() {
             <p className="text-muted-foreground py-12 text-center">No crypto goals found.</p>
           ) : (
             <div className="border-border bg-card overflow-hidden rounded-lg border">
-              <Table aria-label="Crypto goals" aria-busy={isLoading}>
+              <Table className="min-w-[1136px] table-fixed" aria-label="Crypto goals" aria-busy={isLoading}>
                 <TableHeader>
                   <TableRow className="border-border hover:bg-transparent">
-                    <TableHead className="text-muted-foreground pl-6">Crypto</TableHead>
-                    <TableHead className="text-muted-foreground">Progress</TableHead>
-                    <TableHead className="text-muted-foreground text-right">Current</TableHead>
-                    <TableHead className="text-muted-foreground text-right">Goal</TableHead>
-                    <TableHead className="text-muted-foreground pr-6 text-right">Remaining</TableHead>
-                    <TableHead className="text-muted-foreground pr-6 text-center">Actions</TableHead>
+                    <TableHead className="text-muted-foreground w-44 pl-6">Crypto</TableHead>
+                    <TableHead className="text-muted-foreground w-56">Progress</TableHead>
+                    <TableHead className="text-muted-foreground w-40 text-right">Current</TableHead>
+                    <TableHead className="text-muted-foreground w-40 text-right">Goal</TableHead>
+                    <TableHead className="text-muted-foreground w-48 pr-6 text-right">Remaining</TableHead>
+                    <TableHead className="text-muted-foreground w-56 pr-6 text-center">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {goals.map((goal) => (
                     <TableRow key={goal.id} className="border-border hover:bg-accent/50">
-                      <TableCell className="pl-6">
+                      <TableCell className="w-44 pl-6">
                         <div className="flex items-center gap-3">
                           <img
                             src={goal.crypto.image ?? '/crypto-placeholder.svg'}
@@ -170,20 +170,20 @@ export function GoalsPage() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="w-56">
                         <GoalProgress goal={goal} />
                       </TableCell>
-                      <TableCell className="text-right font-mono text-sm tabular-nums">
+                      <TableCell className="w-40 text-right font-mono text-sm tabular-nums">
                         <SensitiveValue>
                           {formatQuantity(goal.currentQuantity)} {goal.crypto.symbol}
                         </SensitiveValue>
                       </TableCell>
-                      <TableCell className="text-right font-mono text-sm tabular-nums">
+                      <TableCell className="w-40 text-right font-mono text-sm tabular-nums">
                         <SensitiveValue>
                           {formatQuantity(goal.targetQuantity)} {goal.crypto.symbol}
                         </SensitiveValue>
                       </TableCell>
-                      <TableCell className="pr-6 text-right">
+                      <TableCell className="w-48 pr-6 text-right">
                         <p className="font-mono text-sm tabular-nums">
                           <SensitiveValue>
                             {formatQuantity(goal.remainingQuantity)} {goal.crypto.symbol}
@@ -197,7 +197,7 @@ export function GoalsPage() {
                           )}
                         </p>
                       </TableCell>
-                      <TableCell className="pr-6">
+                      <TableCell className="w-56 pr-6">
                         <div className="flex items-center justify-center gap-1">
                           <Button
                             type="button"
