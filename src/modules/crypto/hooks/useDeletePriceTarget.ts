@@ -6,7 +6,8 @@ export function useDeletePriceTarget() {
 
   return useMutation({
     mutationFn: deletePriceTarget,
-    onSuccess: () => {
+    onSuccess: (_data, priceTargetId) => {
+      queryClient.removeQueries({ queryKey: ['getPriceTargetById', priceTargetId], exact: true });
       void queryClient.invalidateQueries({ queryKey: ['getPriceTargets'] });
     },
   });

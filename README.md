@@ -28,8 +28,8 @@ Portfolio management dashboard built with React, TypeScript, and Vite.
 
 ## 📋 Prerequisites
 
-- **Node.js** >= 22.12
-- **pnpm** 12.8.2
+- **Node.js** 26.x
+- **pnpm** 12.30.1
 
 ## 🚀 Setup
 
