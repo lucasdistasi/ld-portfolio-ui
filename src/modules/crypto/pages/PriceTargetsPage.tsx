@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AddPriceTargetDialog } from '@/modules/crypto/components/AddPriceTargetDialog';
+import { DeletePriceTargetDialog } from '@/modules/crypto/components/DeletePriceTargetDialog';
 import { useGetPriceTargets } from '@/modules/crypto/hooks/useGetPriceTargets';
 import type { CryptoPriceTargetResponse } from '@/modules/crypto/types/responses/cryptoPriceTargetResponse';
 import { DataTablePagination } from '@/shared/components/DataTablePagination';
@@ -59,6 +60,7 @@ export function PriceTargetsPage() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(INITIAL_PAGE_SIZE);
   const [addPriceTargetOpen, setAddPriceTargetOpen] = useState(false);
+  const [deletingPriceTarget, setDeletingPriceTarget] = useState<CryptoPriceTargetResponse | null>(null);
   const { data, isLoading, error, refetch } = useGetPriceTargets({ page, size: pageSize });
   const priceTargets = data?.content ?? [];
 
@@ -164,9 +166,9 @@ export function PriceTargetsPage() {
                             type="button"
                             size="sm"
                             variant="ghost"
-                            disabled
                             aria-label={`Delete ${priceTarget.crypto.name} price target`}
                             className="gap-1 text-red-400"
+                            onClick={() => setDeletingPriceTarget(priceTarget)}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Delete
@@ -194,6 +196,17 @@ export function PriceTargetsPage() {
         </>
       )}
       <AddPriceTargetDialog open={addPriceTargetOpen} onClose={() => setAddPriceTargetOpen(false)} />
+      {deletingPriceTarget && (
+        <DeletePriceTargetDialog
+          key={deletingPriceTarget.id}
+          priceTarget={deletingPriceTarget}
+          onClose={() => setDeletingPriceTarget(null)}
+          onDeleted={() => {
+            setDeletingPriceTarget(null);
+            if (priceTargets.length === 1 && page > 0) setPage(page - 1);
+          }}
+        />
+      )}
     </>
   );
 }
