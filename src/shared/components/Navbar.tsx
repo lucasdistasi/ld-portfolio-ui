@@ -31,6 +31,7 @@ const NAV_ITEMS: NavItem[] = [
       { label: 'Cryptos', to: '/cryptos' },
       { label: 'Platforms', to: '/cryptos/platforms' },
       { label: 'Goals', to: '/cryptos/goals' },
+      { label: 'Price Targets', to: '/cryptos/price-targets' },
       { label: 'Transactions', to: '/cryptos/transactions' },
     ],
   },

@@ -18,6 +18,7 @@ import {
   allCryptoInsights,
 } from '../data/crypto.ts';
 import { cryptoGoals } from '../data/goals.ts';
+import { cryptoPriceTargets } from '../data/priceTargets.ts';
 
 const api = env.api.cryptoBalanceTrackerApiBaseUrl;
 const allowedPlatformTypes: PlatformType[] = ['HOT_WALLET', 'COLD_WALLET', 'CEX', 'DEX'];
@@ -56,6 +57,24 @@ export const cryptoHandlers = [
       page,
       totalPages,
       totalElements: cryptoGoals.length,
+      currentPageSize: content.length,
+      hasNextPage: page + 1 < totalPages,
+      hasPreviousPage: page > 0,
+      content,
+    });
+  }),
+  http.get(`${api}/v1/price-targets`, ({ request }) => {
+    const url = new URL(request.url);
+    const page = Number(url.searchParams.get('page') ?? 0);
+    const size = Number(url.searchParams.get('size') ?? 10);
+    const start = page * size;
+    const content = cryptoPriceTargets.slice(start, start + size);
+    const totalPages = Math.ceil(cryptoPriceTargets.length / size);
+
+    return HttpResponse.json({
+      page,
+      totalPages,
+      totalElements: cryptoPriceTargets.length,
       currentPageSize: content.length,
       hasNextPage: page + 1 < totalPages,
       hasPreviousPage: page > 0,
