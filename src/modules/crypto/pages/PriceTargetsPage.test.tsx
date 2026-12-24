@@ -34,7 +34,7 @@ describe('PriceTargetsPage', () => {
     vi.unstubAllEnvs();
   });
 
-  it('shows current prices, targets, changes, and enables price target deletion', async () => {
+  it('shows current prices, targets, changes, and enables price target actions', async () => {
     server.use(
       http.get(PRICE_TARGETS_URL, () =>
         HttpResponse.json({
@@ -58,7 +58,7 @@ describe('PriceTargetsPage', () => {
     const bitcoinDeleteButtons = screen.getAllByRole('button', { name: 'Delete Bitcoin price target' });
     expect(bitcoinEditButtons).toHaveLength(3);
     expect(bitcoinDeleteButtons).toHaveLength(3);
-    bitcoinEditButtons.forEach((button) => expect(button).toBeDisabled());
+    bitcoinEditButtons.forEach((button) => expect(button).toBeEnabled());
     bitcoinDeleteButtons.forEach((button) => expect(button).toBeEnabled());
 
     const bitcoinRows = within(table).getAllByRole('row', { name: /Bitcoin/ });
@@ -274,6 +274,46 @@ describe('PriceTargetsPage', () => {
 
     expect(await screen.findByText('No price targets found.')).toBeInTheDocument();
     expect(deletedPriceTargetId).toBe(priceTarget.id);
+  });
+
+  it('opens the edit dialog and fetches the selected price target by ID', async () => {
+    const user = userEvent.setup();
+    const priceTarget = cryptoPriceTargets[0];
+    const priceTargetDetails = {
+      ...priceTarget,
+      targetPrice: { usd: '125000' },
+    };
+    let requestedPriceTargetId = '';
+
+    server.use(
+      http.get(PRICE_TARGETS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 1,
+          totalElements: 1,
+          currentPageSize: 1,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: [priceTarget],
+        }),
+      ),
+      http.get(`${PRICE_TARGETS_URL}/:priceTargetId`, ({ params }) => {
+        requestedPriceTargetId = String(params.priceTargetId);
+        return HttpResponse.json(priceTargetDetails);
+      }),
+    );
+
+    renderPriceTargetsPage();
+
+    const table = await screen.findByRole('table', { name: 'Crypto price targets' });
+    await user.click(within(table).getByRole('button', { name: 'Edit Bitcoin price target' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Edit price target' });
+    expect(await within(dialog).findByText('125000')).toBeInTheDocument();
+    expect(requestedPriceTargetId).toBe(priceTarget.id);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog', { name: 'Edit price target' })).not.toBeInTheDocument();
   });
 
   it('returns to the previous page when deleting the only target on a later page', async () => {

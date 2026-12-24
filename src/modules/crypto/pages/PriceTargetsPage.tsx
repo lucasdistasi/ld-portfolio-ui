@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AddPriceTargetDialog } from '@/modules/crypto/components/AddPriceTargetDialog';
 import { DeletePriceTargetDialog } from '@/modules/crypto/components/DeletePriceTargetDialog';
+import { EditPriceTargetDialog } from '@/modules/crypto/components/EditPriceTargetDialog';
 import { useGetPriceTargets } from '@/modules/crypto/hooks/useGetPriceTargets';
 import type { CryptoPriceTargetResponse } from '@/modules/crypto/types/responses/cryptoPriceTargetResponse';
 import { DataTablePagination } from '@/shared/components/DataTablePagination';
@@ -60,6 +61,7 @@ export function PriceTargetsPage() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(INITIAL_PAGE_SIZE);
   const [addPriceTargetOpen, setAddPriceTargetOpen] = useState(false);
+  const [editingPriceTarget, setEditingPriceTarget] = useState<CryptoPriceTargetResponse | null>(null);
   const [deletingPriceTarget, setDeletingPriceTarget] = useState<CryptoPriceTargetResponse | null>(null);
   const { data, isLoading, error, refetch } = useGetPriceTargets({ page, size: pageSize });
   const priceTargets = data?.content ?? [];
@@ -155,9 +157,9 @@ export function PriceTargetsPage() {
                             type="button"
                             size="sm"
                             variant="ghost"
-                            disabled
                             aria-label={`Edit ${priceTarget.crypto.name} price target`}
                             className="text-muted-foreground gap-1"
+                            onClick={() => setEditingPriceTarget(priceTarget)}
                           >
                             <Pencil className="h-3.5 w-3.5" />
                             Edit
@@ -194,6 +196,13 @@ export function PriceTargetsPage() {
             </div>
           )}
         </>
+      )}
+      {editingPriceTarget && (
+        <EditPriceTargetDialog
+          key={editingPriceTarget.id}
+          priceTarget={editingPriceTarget}
+          onClose={() => setEditingPriceTarget(null)}
+        />
       )}
       <AddPriceTargetDialog open={addPriceTargetOpen} onClose={() => setAddPriceTargetOpen(false)} />
       {deletingPriceTarget && (
