@@ -8,9 +8,11 @@ import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
 import { cryptoGoals } from '@/modules/mocks/data/goals';
+import { cryptoCatalog } from '@/modules/mocks/data/cryptoCatalog';
 import { GoalsPage } from './GoalsPage';
 
 const GOALS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/goals`;
+const CRYPTO_CATALOG_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/catalog`;
 
 const renderGoalsPage = () =>
   renderWithQueryClient(
@@ -50,7 +52,7 @@ describe('GoalsPage', () => {
     renderGoalsPage();
 
     const table = await screen.findByRole('table', { name: 'Crypto goals' });
-    expect(screen.getByRole('button', { name: 'Add Goal' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Add Goal' })).toBeEnabled();
     expect(within(table).getAllByRole('row')).toHaveLength(cryptoGoals.length + 1);
     expect(screen.getByRole('button', { name: 'Edit Bitcoin goal' })).toBeEnabled();
     expect(screen.getByRole('button', { name: 'Delete Bitcoin goal' })).toBeEnabled();
@@ -311,6 +313,152 @@ describe('GoalsPage', () => {
     expect(screen.queryByRole('dialog', { name: 'Delete Bitcoin goal?' })).not.toBeInTheDocument();
     expect(within(table).getByRole('row', { name: /Bitcoin/ })).toBeInTheDocument();
     expect(deleteRequestCount).toBe(0);
+  });
+
+  it('shows catalog cryptos including those with existing goals, then posts the selected identifiers', async () => {
+    const user = userEvent.setup();
+    const createdGoal = { ...cryptoGoals[5], targetQuantity: '1.5' };
+    let listedGoals: typeof cryptoGoals = [cryptoGoals[0]];
+    let postedRequest: { coinGeckoId: string; coinMarketCapId: number; targetQuantity: string } | null = null;
+    let requestedIncludeTracked = '';
+    let requestedPlatformId: string | null = null;
+
+    server.use(
+      http.get(CRYPTO_CATALOG_URL, ({ request }) => {
+        const url = new URL(request.url);
+        requestedIncludeTracked = url.searchParams.get('includeTracked') ?? '';
+        requestedPlatformId = url.searchParams.get('platformId');
+        return HttpResponse.json({
+          cryptos: cryptoCatalog.filter(({ coinGeckoId }) => ['bitcoin', 'solana'].includes(coinGeckoId)),
+        });
+      }),
+      http.get(GOALS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 1,
+          totalElements: listedGoals.length,
+          currentPageSize: listedGoals.length,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: listedGoals,
+        }),
+      ),
+      http.post(GOALS_URL, async ({ request }) => {
+        postedRequest = (await request.json()) as typeof postedRequest;
+        listedGoals = [createdGoal];
+        return HttpResponse.json(createdGoal, { status: 201 });
+      }),
+    );
+
+    renderGoalsPage();
+
+    await user.click(screen.getByRole('button', { name: 'Add Goal' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add Crypto Goal' });
+
+    const cryptoSelect = within(dialog).getByRole('combobox', { name: 'Crypto' });
+    await user.click(cryptoSelect);
+    const solanaOption = await screen.findByRole('option', { name: 'Solana (SOL)' });
+    expect(await screen.findByRole('option', { name: 'Bitcoin (BTC)' })).toBeInTheDocument();
+    expect(solanaOption.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://coin-images.coingecko.com/coins/images/4128/large/solana.png',
+    );
+    await user.click(solanaOption);
+    expect(within(dialog).queryByRole('textbox', { name: 'CoinGecko ID' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('textbox', { name: 'CoinMarketCap ID' })).not.toBeInTheDocument();
+    await user.type(within(dialog).getByRole('textbox', { name: 'Goal quantity' }), '1.5');
+    await user.click(within(dialog).getByRole('button', { name: 'Save Goal' }));
+
+    expect(await screen.findByRole('table', { name: 'Crypto goals' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Add Crypto Goal' })).not.toBeInTheDocument();
+    expect(screen.getByText('Solana')).toBeInTheDocument();
+    expect(screen.getByText('1.5 SOL')).toBeInTheDocument();
+    expect(postedRequest).toEqual({
+      coinGeckoId: 'solana',
+      coinMarketCapId: 5426,
+      targetQuantity: '1.5',
+    });
+    expect(requestedIncludeTracked).toBe('true');
+    expect(requestedPlatformId).toBeNull();
+  });
+
+  it('shows manual crypto ID fields without a selector when the catalog is empty', async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.get(CRYPTO_CATALOG_URL, () => HttpResponse.json({ cryptos: [] })),
+      http.get(GOALS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 0,
+          totalElements: 0,
+          currentPageSize: 0,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: [],
+        }),
+      ),
+    );
+
+    renderGoalsPage();
+
+    await user.click(screen.getByRole('button', { name: 'Add Goal' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add Crypto Goal' });
+
+    expect(await within(dialog).findByRole('textbox', { name: 'CoinGecko ID' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('textbox', { name: 'CoinMarketCap ID' })).toBeInTheDocument();
+    expect(within(dialog).queryByRole('combobox', { name: 'Crypto' })).not.toBeInTheDocument();
+  });
+
+  it('shows manual IDs for Other, validates them, then closes without posting in mock mode', async () => {
+    const user = userEvent.setup();
+    let postRequestCount = 0;
+
+    vi.stubEnv('MODE', 'mock');
+    server.use(
+      http.get(GOALS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 0,
+          totalElements: 0,
+          currentPageSize: 0,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: [],
+        }),
+      ),
+      http.get(CRYPTO_CATALOG_URL, () => HttpResponse.json({ cryptos: cryptoCatalog })),
+      http.post(GOALS_URL, () => {
+        postRequestCount += 1;
+        return HttpResponse.json(cryptoGoals[0], { status: 201 });
+      }),
+    );
+
+    renderGoalsPage();
+
+    await user.click(screen.getByRole('button', { name: 'Add Goal' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add Crypto Goal' });
+    await user.click(within(dialog).getByRole('combobox', { name: 'Crypto' }));
+    await user.click(screen.getByRole('option', { name: 'Other' }));
+    const coinGeckoIdInput = within(dialog).getByRole('textbox', { name: 'CoinGecko ID' });
+    const coinMarketCapIdInput = within(dialog).getByRole('textbox', { name: 'CoinMarketCap ID' });
+    const targetQuantityInput = within(dialog).getByRole('textbox', { name: 'Goal quantity' });
+
+    await user.type(coinGeckoIdInput, 'bitcoin');
+    await user.type(coinMarketCapIdInput, '1');
+    await user.type(targetQuantityInput, '0');
+    await user.click(within(dialog).getByRole('button', { name: 'Save Goal' }));
+
+    expect(await within(dialog).findByText('Goal quantity must be greater than zero.')).toBeInTheDocument();
+    expect(postRequestCount).toBe(0);
+
+    await user.clear(targetQuantityInput);
+    await user.type(targetQuantityInput, '1');
+    await user.click(within(dialog).getByRole('button', { name: 'Save Goal' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Add Crypto Goal' })).not.toBeInTheDocument();
+    expect(await screen.findByText('No crypto goals found.')).toBeInTheDocument();
+    expect(postRequestCount).toBe(0);
   });
 
   it('keeps goal table column widths stable when privacy mode is toggled', async () => {
