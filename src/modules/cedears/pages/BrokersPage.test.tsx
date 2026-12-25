@@ -11,6 +11,18 @@ import { BrokersPage } from './BrokersPage';
 
 const BROKERS_URL = `${env.api.cedearsBalanceTrackerApiBaseUrl}/v1/brokers`;
 
+const makeBroker = (
+  id: string,
+  name: string,
+  capabilities: Partial<Pick<BrokerResponse, 'canEdit' | 'canDelete'>> = {},
+): BrokerResponse => ({
+  id,
+  name,
+  canEdit: true,
+  canDelete: true,
+  ...capabilities,
+});
+
 async function openAndSubmitBrokerDialog(user: ReturnType<typeof userEvent.setup>, brokerName: string) {
   await user.click(screen.getByRole('button', { name: 'Add Broker' }));
   const dialog = screen.getByRole('dialog', { name: 'Add Broker' });
@@ -25,7 +37,7 @@ describe('Cedears BrokersPage', () => {
     server.use(
       http.get(BROKERS_URL, async () => {
         await delay(50);
-        return HttpResponse.json([{ id: 'broker-1', name: 'IOL' }] satisfies BrokerResponse[]);
+        return HttpResponse.json([makeBroker('broker-1', 'IOL')] satisfies BrokerResponse[]);
       }),
     );
 
@@ -42,7 +54,7 @@ describe('Cedears BrokersPage', () => {
 
   it('submits a broker, closes the dialog, and refreshes the broker list', async () => {
     const user = userEvent.setup();
-    const brokers: BrokerResponse[] = [{ id: 'broker-1', name: 'IOL' }];
+    const brokers: BrokerResponse[] = [makeBroker('broker-1', 'IOL')];
     const getRequests: URL[] = [];
     let submittedBroker: unknown;
 
@@ -53,7 +65,7 @@ describe('Cedears BrokersPage', () => {
       }),
       http.post(BROKERS_URL, async ({ request }) => {
         submittedBroker = await request.json();
-        const broker = { id: 'broker-2', name: 'Balanz' };
+        const broker = makeBroker('broker-2', 'Balanz');
         brokers.push(broker);
         return HttpResponse.json(broker, { status: 201 });
       }),
@@ -82,15 +94,15 @@ describe('Cedears BrokersPage', () => {
     const pendingPost = new Promise<void>((resolve) => {
       resolvePost = resolve;
     });
-    const brokers: BrokerResponse[] = [{ id: 'broker-1', name: 'IOL' }];
+    const brokers: BrokerResponse[] = [makeBroker('broker-1', 'IOL')];
 
     server.use(
       http.get(BROKERS_URL, () => HttpResponse.json(brokers)),
       http.post(BROKERS_URL, async () => {
         postRequests += 1;
         await pendingPost;
-        brokers.push({ id: 'broker-2', name: 'Balanz' });
-        return HttpResponse.json({ id: 'broker-2', name: 'Balanz' }, { status: 201 });
+        brokers.push(makeBroker('broker-2', 'Balanz'));
+        return HttpResponse.json(makeBroker('broker-2', 'Balanz'), { status: 201 });
       }),
     );
 
@@ -121,10 +133,10 @@ describe('Cedears BrokersPage', () => {
     let postRequests = 0;
 
     server.use(
-      http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' }] satisfies BrokerResponse[])),
+      http.get(BROKERS_URL, () => HttpResponse.json([makeBroker('broker-1', 'IOL')] satisfies BrokerResponse[])),
       http.post(BROKERS_URL, () => {
         postRequests += 1;
-        return HttpResponse.json({ id: 'broker-2', name: 'Unexpected' }, { status: 201 });
+        return HttpResponse.json(makeBroker('broker-2', 'Unexpected'), { status: 201 });
       }),
     );
 
@@ -155,7 +167,7 @@ describe('Cedears BrokersPage', () => {
     const user = userEvent.setup();
 
     server.use(
-      http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' }] satisfies BrokerResponse[])),
+      http.get(BROKERS_URL, () => HttpResponse.json([makeBroker('broker-1', 'IOL')] satisfies BrokerResponse[])),
       http.post(BROKERS_URL, () =>
         HttpResponse.json(
           {
@@ -189,7 +201,7 @@ describe('Cedears BrokersPage', () => {
     const user = userEvent.setup();
 
     server.use(
-      http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' }] satisfies BrokerResponse[])),
+      http.get(BROKERS_URL, () => HttpResponse.json([makeBroker('broker-1', 'IOL')] satisfies BrokerResponse[])),
       http.post(BROKERS_URL, () => HttpResponse.error()),
     );
 
@@ -205,5 +217,30 @@ describe('Cedears BrokersPage', () => {
 
     expect(await within(dialog).findByText('Failed to add broker')).toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: 'Add Broker' })).toBeInTheDocument();
+  });
+
+  it('disables broker actions according to the response capabilities', async () => {
+    server.use(
+      http.get(BROKERS_URL, () =>
+        HttpResponse.json([
+          makeBroker('broker-1', 'IOL', { canEdit: false, canDelete: false }),
+          makeBroker('broker-2', 'Balanz'),
+        ]),
+      ),
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BrokersPage />
+      </MemoryRouter>,
+    );
+
+    const lockedRow = within(await screen.findByRole('row', { name: /IOL/ }));
+    expect(lockedRow.getByRole('button', { name: 'Edit' })).toBeDisabled();
+    expect(lockedRow.getByRole('button', { name: 'Delete' })).toBeDisabled();
+
+    const editableRow = within(screen.getByRole('row', { name: /Balanz/ }));
+    expect(editableRow.getByRole('button', { name: 'Edit' })).toBeEnabled();
+    expect(editableRow.getByRole('button', { name: 'Delete' })).toBeEnabled();
   });
 });

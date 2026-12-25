@@ -397,7 +397,16 @@ describe('Cedears TransactionsPage', () => {
         const content = getCount === 1 ? [transaction()] : [transaction({ id: 'transaction-2', ticker: 'AAPL' })];
         return HttpResponse.json(pageResponse(content, 0, 10));
       }),
-      http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' } satisfies BrokerResponse])),
+      http.get(BROKERS_URL, () =>
+        HttpResponse.json([
+          {
+            id: 'broker-1',
+            name: 'IOL',
+            canEdit: true,
+            canDelete: true,
+          } satisfies BrokerResponse,
+        ]),
+      ),
       http.post(CEDEARS_TRANSACTIONS_URL, async ({ request }) => {
         submittedTransaction = await request.json();
         return new HttpResponse(null, { status: 204 });
@@ -437,7 +446,16 @@ describe('Cedears TransactionsPage', () => {
 
     server.use(
       http.get(TRANSACTIONS_URL, () => HttpResponse.json(pageResponse([transaction()], 0, 10))),
-      http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' } satisfies BrokerResponse])),
+      http.get(BROKERS_URL, () =>
+        HttpResponse.json([
+          {
+            id: 'broker-1',
+            name: 'IOL',
+            canEdit: true,
+            canDelete: true,
+          } satisfies BrokerResponse,
+        ]),
+      ),
       http.post(CEDEARS_TRANSACTIONS_URL, () =>
         HttpResponse.json(
           {

@@ -218,6 +218,7 @@ describe('crypto mock handlers', () => {
       'Uniswap',
       'MetaMask',
       'Ledger',
+      'Empty Wallet',
     ]);
     expect(response.platforms[0]).toMatchObject({
       balances: {

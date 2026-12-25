@@ -897,36 +897,57 @@ export const cryptoPlatforms: PlatformResponse[] = [
     id: '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60',
     name: 'Binance',
     type: 'CEX',
+    canEdit: false,
+    canDelete: false,
   },
   {
     id: '8a2c6f10-7d3e-4b91-a5c8-2f6e9d1b4a73',
     name: 'Coinbase',
     type: 'CEX',
+    canEdit: false,
+    canDelete: false,
   },
   {
     id: 'c5e9a2d4-1b7f-4a63-8d0c-6f3b2e9a1d85',
     name: 'Uniswap',
     type: 'DEX',
+    canEdit: false,
+    canDelete: false,
   },
   {
     id: '1d7b3f9a-6c2e-48d5-b1a4-9e8f0c3d7a62',
     name: 'MetaMask',
     type: 'HOT_WALLET',
+    canEdit: false,
+    canDelete: false,
   },
   {
     id: 'a4f8c2e6-9d1b-47a3-8c5f-2e6d0b9a1f74',
     name: 'Ledger',
     type: 'COLD_WALLET',
+    canEdit: false,
+    canDelete: false,
   },
   {
     id: '0dc03957-81f4-44fd-b089-85857a468d01',
     name: 'Kraken',
     type: 'CEX',
+    canEdit: false,
+    canDelete: false,
   },
   {
     id: 'd5e9d911-3b85-4df8-ac97-72ae36e51878',
     name: 'OKX',
     type: 'CEX',
+    canEdit: false,
+    canDelete: false,
+  },
+  {
+    id: 'e8f4a1c6-2d7b-4a90-b3e5-6c1f8d2a7b49',
+    name: 'Empty Wallet',
+    type: 'HOT_WALLET',
+    canEdit: true,
+    canDelete: true,
   },
 ];
 
@@ -994,6 +1015,15 @@ export const cryptoPlatformBalanceInsights: PlatformsBalanceInsightsResponse = {
         usd: '1000.00',
       },
       allocationPercentage: 1,
+    },
+    {
+      id: 'e8f4a1c6-2d7b-4a90-b3e5-6c1f8d2a7b49',
+      name: 'Empty Wallet',
+      type: 'HOT_WALLET',
+      balances: {
+        usd: '0.00',
+      },
+      allocationPercentage: 0,
     },
   ],
 };

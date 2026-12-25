@@ -254,7 +254,16 @@ describe('CedearsPage', () => {
         insightRequests.push(new URL(request.url));
         return HttpResponse.json([cedear(transactionSubmitted ? 'AAPL' : 'SPY')]);
       }),
-      http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' }])),
+      http.get(BROKERS_URL, () =>
+        HttpResponse.json([
+          {
+            id: 'broker-1',
+            name: 'IOL',
+            canEdit: true,
+            canDelete: true,
+          },
+        ]),
+      ),
       http.post(TRANSACTIONS_URL, async ({ request }) => {
         transactionPayload = await request.json();
         transactionSubmitted = true;

@@ -50,7 +50,10 @@ export const cedearHandlers = [
     const totalArs = positions.reduce((total, position) => total + Number(position.balance.ars), 0);
     const totalUsd = positions.reduce((total, position) => total + Number(position.balance.usd), 0);
     const details: BrokerDetailsResponse = {
-      broker,
+      broker: {
+        id: broker.id,
+        name: broker.name,
+      },
       balance: {
         ars: totalArs.toFixed(2),
         usd: totalUsd.toFixed(2),

@@ -26,7 +26,9 @@ function ResettableTransactionDialog({ onAdd }: { onAdd: (data: TransactionForm)
 }
 
 function mockAvailableBroker() {
-  server.use(http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL' }])));
+  server.use(
+    http.get(BROKERS_URL, () => HttpResponse.json([{ id: 'broker-1', name: 'IOL', canEdit: true, canDelete: true }])),
+  );
 }
 
 async function fillValidTransactionForm(user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) {
@@ -71,7 +73,7 @@ describe('AddTransactionDialog', () => {
               },
               { status: 503 },
             )
-          : HttpResponse.json([{ id: 'broker-1', name: 'IOL' }]);
+          : HttpResponse.json([{ id: 'broker-1', name: 'IOL', canEdit: true, canDelete: true }]);
       }),
     );
 
