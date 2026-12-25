@@ -149,6 +149,45 @@ describe('PlatformsPage', () => {
     });
   });
 
+  it('deletes an editable platform through the platform API', async () => {
+    const user = userEvent.setup();
+    let deletedPlatformId: string | undefined;
+
+    server.use(
+      http.get(PLATFORM_INSIGHTS_URL, () =>
+        HttpResponse.json({
+          platforms: [
+            {
+              id: 'platform-2',
+              name: 'Ledger',
+              type: 'COLD_WALLET',
+              balances: { usd: null },
+              allocationPercentage: null,
+            },
+          ],
+        }),
+      ),
+      http.delete(`${PLATFORMS_URL}/:platformId`, ({ params }) => {
+        deletedPlatformId = String(params.platformId);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderPlatformsPage();
+
+    const table = await screen.findByRole('table');
+    const ledgerRow = within(table).getByRole('row', { name: /Ledger/ });
+    await user.click(within(ledgerRow).getByRole('button', { name: 'Delete' }));
+
+    expect(await screen.findByRole('heading', { name: 'Delete Ledger?' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Delete Platform' }));
+
+    await waitFor(() => {
+      expect(deletedPlatformId).toBe('platform-2');
+      expect(screen.queryByRole('heading', { name: 'Delete Ledger?' })).not.toBeInTheDocument();
+    });
+  });
+
   it('shows an empty state when the insights endpoint has no platforms', async () => {
     server.use(http.get(PLATFORM_INSIGHTS_URL, () => HttpResponse.json({ platforms: [] })));
 

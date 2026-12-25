@@ -6,6 +6,7 @@ import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { BarChart2, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PlatformDialog } from '@/modules/crypto/components/PlatformDialog';
+import { DeletePlatformDialog } from '@/modules/crypto/components/DeletePlatformDialog';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
@@ -17,7 +18,11 @@ import type { PlatformRequest } from '@/modules/crypto/types/requests/platformRe
 import type { PlatformResponse } from '@/modules/crypto/types/responses/platformResponse';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
-type PlatformDialogState = { mode: 'add' } | { mode: 'edit'; platform: PlatformResponse } | null;
+type PlatformDialogState =
+  | { mode: 'add' }
+  | { mode: 'edit'; platform: PlatformResponse }
+  | { mode: 'delete'; platform: PlatformResponse }
+  | null;
 
 const formatUsdBalance = (usdBalance: string | null) => {
   if (usdBalance === null) return '—';
@@ -69,18 +74,29 @@ export const PlatformsPage = () => {
       return;
     }
 
-    await addPlatform(platform);
+    if (platformDialog?.mode === 'add') {
+      await addPlatform(platform);
+    }
   };
 
   return (
     <>
-      <PlatformDialog
-        key={platformDialog?.mode === 'edit' ? platformDialog.platform.id : 'add'}
-        open={platformDialog !== null}
-        onClose={() => setPlatformDialog(null)}
-        onSave={handleSavePlatform}
-        platform={platformDialog?.mode === 'edit' ? platformDialog.platform : undefined}
-      />
+      {platformDialog && platformDialog.mode !== 'delete' && (
+        <PlatformDialog
+          key={platformDialog.mode === 'edit' ? platformDialog.platform.id : 'add'}
+          open
+          onClose={() => setPlatformDialog(null)}
+          onSave={handleSavePlatform}
+          platform={platformDialog.mode === 'edit' ? platformDialog.platform : undefined}
+        />
+      )}
+      {platformDialog?.mode === 'delete' && (
+        <DeletePlatformDialog
+          platform={platformDialog.platform}
+          onClose={() => setPlatformDialog(null)}
+          onDeleted={() => setPlatformDialog(null)}
+        />
+      )}
 
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Platforms</h1>
@@ -156,6 +172,12 @@ export const PlatformsPage = () => {
                           className="hover:bg-accent gap-1 text-red-400 hover:text-red-300 disabled:pointer-events-auto disabled:cursor-not-allowed"
                           disabled={isFetchingCapabilities || !platform.canDelete}
                           title={!platform.canDelete ? 'This platform has associated crypto holdings' : undefined}
+                          onClick={() => {
+                            const deletablePlatform = platformCapabilitiesById.get(platform.id);
+                            if (deletablePlatform?.canDelete) {
+                              setPlatformDialog({ mode: 'delete', platform: deletablePlatform });
+                            }
+                          }}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete
