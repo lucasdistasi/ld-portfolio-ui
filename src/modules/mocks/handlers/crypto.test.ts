@@ -11,6 +11,7 @@ import { getCryptoInsightsSummary } from '@/modules/crypto/api/getCryptoInsights
 import { getPlatformDistribution } from '@/modules/crypto/api/getPlatformDistribution';
 import { getPlatformsBalanceInsights } from '@/modules/crypto/api/getPlatformsBalanceInsights';
 import { getPlatforms } from '@/modules/crypto/api/getPlatforms';
+import { getCryptoCatalog } from '@/modules/crypto/api/getCryptoCatalog';
 import { postPlatform } from '@/modules/crypto/api/postPlatform';
 import type { PlatformRequest } from '@/modules/crypto/types/requests/platformRequest';
 import { cryptoHandlers } from './crypto';
@@ -48,6 +49,23 @@ describe('crypto mock handlers', () => {
     const response = await getCryptoChanges();
 
     expect(response).toEqual(cryptoChanges);
+  });
+
+  it('filters the mock crypto catalog by source platform and includes the crypto identifiers', async () => {
+    const response = await getCryptoCatalog({ platformId: cryptoPlatformDetails.platformInfo.id });
+
+    expect(response.cryptos.map(({ coinGeckoId }) => coinGeckoId)).toEqual(
+      expect.arrayContaining(['bitcoin', 'ethereum', 'solana', 'binancecoin', 'dogecoin']),
+    );
+    expect(response.cryptos.some(({ coinGeckoId }) => coinGeckoId === 'tether')).toBe(false);
+    const bitcoin = response.cryptos.find(({ coinGeckoId }) => coinGeckoId === 'bitcoin');
+    expect(bitcoin).toMatchObject({
+      coinGeckoId: 'bitcoin',
+      coinMarketCapId: 1,
+      name: 'Bitcoin',
+      ticker: 'BTC',
+    });
+    expect(bitcoin?.image).toBe('https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400');
   });
 
   it('forwards the selected historical balance date range', async () => {

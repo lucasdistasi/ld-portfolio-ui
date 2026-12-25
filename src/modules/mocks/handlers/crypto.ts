@@ -46,11 +46,25 @@ function badRequest(detail: string, errors = [detail]) {
 }
 
 export const cryptoHandlers = [
-  http.get(`${api}/v1/cryptos/catalog`, () =>
-    HttpResponse.json({
+  http.get(`${api}/v1/cryptos/catalog`, ({ request }) => {
+    const url = new URL(request.url);
+    const platformId = url.searchParams.get('platformId');
+
+    if (platformId) {
+      const platformDetails = [cryptoPlatformDetails, cryptoPlatformDetailsUnpriced].find(
+        ({ platformInfo }) => platformInfo.id === platformId,
+      );
+      const platformCryptoIds = new Set(platformDetails?.cryptos.map(({ coingeckoId }) => coingeckoId) ?? []);
+
+      return HttpResponse.json({
+        cryptos: cryptoCatalog.filter(({ coinGeckoId }) => platformCryptoIds.has(coinGeckoId)),
+      });
+    }
+
+    return HttpResponse.json({
       cryptos: cryptoCatalog,
-    }),
-  ),
+    });
+  }),
   http.get(`${api}/v1/goals`, ({ request }) => {
     const url = new URL(request.url);
     const page = Number(url.searchParams.get('page') ?? 0);

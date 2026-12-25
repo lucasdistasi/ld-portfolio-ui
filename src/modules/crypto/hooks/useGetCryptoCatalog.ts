@@ -2,10 +2,22 @@ import { useQuery } from '@tanstack/react-query';
 import { getCryptoCatalog } from '../api/getCryptoCatalog.ts';
 import type { CryptoCatalogResponse } from '../types/responses/cryptoCatalogResponse.ts';
 
-export function useGetCryptoCatalog(enabled = true) {
+interface UseGetCryptoCatalogOptions {
+  enabled?: boolean;
+  includeTracked?: boolean;
+  platformId?: string;
+}
+
+export function useGetCryptoCatalog({
+  enabled = true,
+  includeTracked = false,
+  platformId,
+}: UseGetCryptoCatalogOptions = {}) {
+  const params = platformId ? { platformId } : { includeTracked };
+
   return useQuery<CryptoCatalogResponse>({
-    queryKey: ['getCryptoCatalog', { includeTracked: true }],
-    queryFn: () => getCryptoCatalog(true),
+    queryKey: ['getCryptoCatalog', params],
+    queryFn: () => getCryptoCatalog(params),
     enabled,
     staleTime: 60_000,
     gcTime: 300_000,

@@ -40,7 +40,12 @@ export const CryptoDetailsPage = () => {
       ) : error && !data ? (
         <ErrorCard {...getErrorProps(error)} />
       ) : data ? (
-        <CryptoDetailsContent details={data} cryptoName={title} cryptoTicker={data.cryptoInfo.symbol ?? ''} />
+        <CryptoDetailsContent
+          details={data}
+          cryptoName={title}
+          cryptoTicker={data.cryptoInfo.symbol ?? ''}
+          cryptoCoingeckoId={data.cryptoInfo.coingeckoId}
+        />
       ) : null}
     </>
   );
@@ -65,10 +70,12 @@ function CryptoDetailsContent({
   details,
   cryptoName,
   cryptoTicker,
+  cryptoCoingeckoId,
 }: {
   details: CryptoDetailsResponse;
   cryptoName: string;
   cryptoTicker: string;
+  cryptoCoingeckoId: string;
 }) {
   const chartData = toCryptoDetailsPlatformDistributionEntries(details);
 
@@ -152,6 +159,7 @@ function CryptoDetailsContent({
                       position={{
                         name: cryptoName,
                         ticker: cryptoTicker,
+                        coingeckoId: cryptoCoingeckoId,
                         quantity: Number(row.quantity),
                       }}
                       platformId={row.platformId}

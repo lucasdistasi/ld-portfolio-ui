@@ -169,6 +169,7 @@ function PlatformDetailsContent({
                         position={{
                           name: cryptoName,
                           ticker: row.symbol ?? '',
+                          coingeckoId: row.coingeckoId,
                           quantity: Number(row.quantity),
                         }}
                         platformId={platformId}
