@@ -32,6 +32,7 @@ export interface CryptoDetailsValuationResponse {
 
 export interface CryptoDetailsPlatformResponse {
   platformId: string;
+  holdingId: string;
   platformName: string;
   quantity: string;
   balances: CryptoDetailsBalanceResponse;

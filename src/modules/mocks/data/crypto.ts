@@ -488,6 +488,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
   platforms: [
     {
       platformId: '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60',
+      holdingId: '00000000-0000-4000-8000-000000000001',
       platformName: 'Binance',
       quantity: '0.1',
       balances: {
@@ -497,6 +498,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     },
     {
       platformId: '8a2c6f10-7d3e-4b91-a5c8-2f6e9d1b4a73',
+      holdingId: '00000000-0000-4000-8000-000000000014',
       platformName: 'Coinbase',
       quantity: '0.075',
       balances: {
@@ -506,6 +508,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     },
     {
       platformId: '0dc03957-81f4-44fd-b089-85857a468d01',
+      holdingId: '00000000-0000-4000-8000-000000000015',
       platformName: 'Kraken',
       quantity: '0.06',
       balances: {
@@ -515,6 +518,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     },
     {
       platformId: 'd5e9d911-3b85-4df8-ac97-72ae36e51878',
+      holdingId: '00000000-0000-4000-8000-000000000016',
       platformName: 'OKX',
       quantity: '0.05',
       balances: {
@@ -524,6 +528,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     },
     {
       platformId: 'c5e9a2d4-1b7f-4a63-8d0c-6f3b2e9a1d85',
+      holdingId: '00000000-0000-4000-8000-000000000017',
       platformName: 'Uniswap',
       quantity: '0.045',
       balances: {
@@ -533,6 +538,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     },
     {
       platformId: '1d7b3f9a-6c2e-48d5-b1a4-9e8f0c3d7a62',
+      holdingId: '00000000-0000-4000-8000-000000000018',
       platformName: 'MetaMask',
       quantity: '0.04',
       balances: {
@@ -542,6 +548,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     },
     {
       platformId: 'a4f8c2e6-9d1b-47a3-8c5f-2e6d0b9a1f74',
+      holdingId: '00000000-0000-4000-8000-000000000019',
       platformName: 'Ledger',
       quantity: '0.035',
       balances: {
@@ -551,6 +558,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     },
     {
       platformId: '2b1f3a9d-5c7e-4a61-8d2f-9b6e0c3a7f51',
+      holdingId: '00000000-0000-4000-8000-000000000020',
       platformName: 'Bybit',
       quantity: '0.03',
       balances: {
@@ -560,6 +568,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     },
     {
       platformId: '6a4d8c2f-1e7b-4a93-b5d0-3f9c2e6a1b74',
+      holdingId: '00000000-0000-4000-8000-000000000021',
       platformName: 'Bitget',
       quantity: '0.025',
       balances: {
@@ -569,6 +578,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     },
     {
       platformId: '9c3e7a1b-5d2f-4b86-a0c4-8e1f6b3d7a92',
+      holdingId: '00000000-0000-4000-8000-000000000022',
       platformName: 'KuCoin',
       quantity: '0.015',
       balances: {
@@ -578,6 +588,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     },
     {
       platformId: 'dcbfe983-f222-4fd8-a1a6-836474c4e907',
+      holdingId: '00000000-0000-4000-8000-000000000023',
       platformName: 'Gemini',
       quantity: '0.015',
       balances: {
@@ -587,6 +598,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     },
     {
       platformId: 'cb105cc3-61e9-4bf1-9c19-878a44f496e9',
+      holdingId: '00000000-0000-4000-8000-000000000024',
       platformName: 'Crypto.com',
       quantity: '0.01',
       balances: {
@@ -624,6 +636,7 @@ export const cryptoEthereumDetails: CryptoDetailsResponse = {
   platforms: [
     {
       platformId: '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60',
+      holdingId: '00000000-0000-4000-8000-000000000002',
       platformName: 'Binance',
       quantity: '1.75',
       balances: {
@@ -633,6 +646,7 @@ export const cryptoEthereumDetails: CryptoDetailsResponse = {
     },
     {
       platformId: '8a2c6f10-7d3e-4b91-a5c8-2f6e9d1b4a73',
+      holdingId: '00000000-0000-4000-8000-000000000025',
       platformName: 'Coinbase',
       quantity: '0.75',
       balances: {
@@ -667,6 +681,7 @@ export const cryptoUnpricedDetails: CryptoDetailsResponse = {
   platforms: [
     {
       platformId: 'dcbfe983-f222-4fd8-a1a6-836474c4e907',
+      holdingId: '00000000-0000-4000-8000-000000000026',
       platformName: 'Unpriced Wallet',
       quantity: '0.5',
       balances: {
