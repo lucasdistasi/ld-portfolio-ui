@@ -28,7 +28,7 @@ const EMPTY_FORM: CreateCryptoGoalForm = {
 export function AddGoalDialog({ open, onClose }: Props) {
   const [apiError, setApiError] = useState<ApiError | null>(null);
   const [selectedCrypto, setSelectedCrypto] = useState('');
-  const catalogQuery = useGetCryptoCatalog(open);
+  const catalogQuery = useGetCryptoCatalog({ enabled: open, includeTracked: true });
   const { mutateAsync } = usePostGoal();
   const {
     register,

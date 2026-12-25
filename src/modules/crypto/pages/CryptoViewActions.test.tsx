@@ -1,8 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { cryptoBitcoinDetails, cryptoPlatformDetails } from '@/modules/mocks/data/crypto';
+import { cryptoCatalog } from '@/modules/mocks/data/cryptoCatalog';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { cryptoHandlers } from '@/modules/mocks/handlers/crypto';
 import { transactionHandlers } from '@/modules/mocks/handlers/transactions';
@@ -11,8 +13,10 @@ import { CryptoDetailsPage } from './CryptoDetailsPage';
 import { PlatformDetailsPage } from './PlatformDetailsPage';
 import { TransactionsPage } from './TransactionsPage';
 import { formatDateTime } from '@/shared/utils/formatDateTime';
+import { env } from '@/shared/config/env';
 
 const PLATFORM_ID = '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60';
+const CRYPTO_CATALOG_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/catalog`;
 
 describe('crypto row view actions', () => {
   beforeEach(() => {
@@ -53,6 +57,17 @@ describe('crypto row view actions', () => {
 
   it('opens Edit and Transfer with the selected platform and Bitcoin balance', async () => {
     const user = userEvent.setup();
+    let requestedPlatformId: string | null = null;
+    let requestedIncludeTracked: string | null = null;
+    server.use(
+      http.get(CRYPTO_CATALOG_URL, ({ request }) => {
+        const requestUrl = new URL(request.url);
+        requestedPlatformId = requestUrl.searchParams.get('platformId');
+        requestedIncludeTracked = requestUrl.searchParams.get('includeTracked');
+        return HttpResponse.json({ cryptos: cryptoCatalog });
+      }),
+    );
+
     renderWithQueryClient(
       <MemoryRouter initialEntries={['/cryptos/bitcoin']}>
         <Routes>
@@ -75,9 +90,16 @@ describe('crypto row view actions', () => {
     const transferDialog = screen.getByRole('dialog', { name: 'Transfer Bitcoin' });
     expect(within(transferDialog).getByLabelText('From platform')).toHaveValue('Binance');
     expect(within(transferDialog).getByLabelText('Quantity to transfer')).toHaveAttribute('max', '0.1');
-    expect(within(transferDialog).getByRole('combobox', { name: 'Network fee crypto' })).toHaveTextContent(
-      'BTC — Bitcoin',
-    );
+
+    const feeCryptoSelect = within(transferDialog).getByRole('combobox', { name: 'Network fee crypto' });
+    await waitFor(() => expect(feeCryptoSelect).toHaveTextContent('Bitcoin (BTC)'));
+    expect(requestedPlatformId).toBe(PLATFORM_ID);
+    expect(requestedIncludeTracked).toBeNull();
+
+    await user.click(within(transferDialog).getByRole('combobox', { name: 'Network fee crypto' }));
+    const bitcoinOption = await screen.findByRole('option', { name: 'Bitcoin (BTC)' });
+    expect(bitcoinOption.querySelector('img')).toHaveAttribute('src', cryptoCatalog[0]?.image);
+    await user.click(bitcoinOption);
 
     await user.click(within(transferDialog).getByRole('combobox', { name: 'To platform' }));
     expect(await screen.findByRole('option', { name: 'Coinbase' })).toBeInTheDocument();
@@ -86,6 +108,39 @@ describe('crypto row view actions', () => {
     expect(screen.queryByRole('option', { name: 'Binance' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('option', { name: 'Coinbase' }));
     await user.click(within(transferDialog).getByRole('button', { name: 'Cancel' }));
+  });
+
+  it('loads the fee crypto catalog for the source platform on platform details', async () => {
+    const user = userEvent.setup();
+    let requestedPlatformId: string | null = null;
+    let requestedIncludeTracked: string | null = null;
+    server.use(
+      http.get(CRYPTO_CATALOG_URL, ({ request }) => {
+        const requestUrl = new URL(request.url);
+        requestedPlatformId = requestUrl.searchParams.get('platformId');
+        requestedIncludeTracked = requestUrl.searchParams.get('includeTracked');
+        return HttpResponse.json({ cryptos: cryptoCatalog });
+      }),
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter initialEntries={[`/cryptos/platforms/${PLATFORM_ID}`]}>
+        <Routes>
+          <Route path="/cryptos/platforms/:id" element={<PlatformDetailsPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const table = await screen.findByRole('table');
+    const bitcoinRow = within(table).getByText('Bitcoin').closest('tr');
+    expect(bitcoinRow).not.toBeNull();
+    await user.click(within(bitcoinRow!).getByRole('button', { name: 'Transfer' }));
+
+    const transferDialog = await screen.findByRole('dialog', { name: 'Transfer Bitcoin' });
+    const feeCryptoSelect = within(transferDialog).getByRole('combobox', { name: 'Network fee crypto' });
+    await waitFor(() => expect(feeCryptoSelect).toHaveTextContent('Bitcoin (BTC)'));
+    expect(requestedPlatformId).toBe(PLATFORM_ID);
+    expect(requestedIncludeTracked).toBeNull();
   });
 
   it('opens transaction details from a transaction row View button', async () => {

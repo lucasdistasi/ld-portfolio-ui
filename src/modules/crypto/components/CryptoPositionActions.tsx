@@ -7,11 +7,14 @@ import { Input } from '@/shared/shadcn/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
-import { cryptoPlatforms, mockCryptoHoldings } from '@/modules/mocks/data/crypto';
+import { cryptoPlatforms } from '@/modules/mocks/data/crypto';
+import { useGetCryptoCatalog } from '@/modules/crypto/hooks/useGetCryptoCatalog';
+import type { CryptoCatalogCryptoResponse } from '@/modules/crypto/types/responses/cryptoCatalogResponse';
 
 interface CryptoPosition {
   name: string;
   ticker: string;
+  coingeckoId: string;
   quantity: number;
 }
 
@@ -29,9 +32,12 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
   const [transferOpen, setTransferOpen] = useState(false);
   const [transferQuantity, setTransferQuantity] = useState('');
   const [networkFee, setNetworkFee] = useState('');
-  const [networkFeeCryptoTicker, setNetworkFeeCryptoTicker] = useState('');
+  const [networkFeeCryptoId, setNetworkFeeCryptoId] = useState('');
   const [destinationPlatformId, setDestinationPlatformId] = useState('');
   const [sendFullQuantity, setSendFullQuantity] = useState(false);
+  const cryptoCatalogQuery = useGetCryptoCatalog({ enabled: transferOpen, platformId });
+  const feeCryptos = cryptoCatalogQuery.data?.cryptos ?? [];
+  const selectedFeeCrypto = feeCryptos.find((crypto) => crypto.coinGeckoId === networkFeeCryptoId);
 
   const destinationPlatforms = cryptoPlatforms.filter((platform) => platform.id !== platformId);
 
@@ -54,7 +60,7 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
     setTransferOpen(false);
     setTransferQuantity('');
     setNetworkFee('');
-    setNetworkFeeCryptoTicker('');
+    setNetworkFeeCryptoId('');
     setDestinationPlatformId('');
     setSendFullQuantity(false);
   };
@@ -63,7 +69,7 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
     setTransferOpen(true);
     setTransferQuantity('');
     setNetworkFee('');
-    setNetworkFeeCryptoTicker(position.ticker);
+    setNetworkFeeCryptoId(position.coingeckoId);
     setDestinationPlatformId('');
     setSendFullQuantity(false);
   };
@@ -77,7 +83,7 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
     transferQuantityValue <= position.quantity;
   const hasNetworkFee = networkFee.trim() !== '';
   const isNetworkFeeValid =
-    !hasNetworkFee || (Number.isFinite(networkFeeValue) && networkFeeValue >= 0 && networkFeeCryptoTicker !== '');
+    !hasNetworkFee || (Number.isFinite(networkFeeValue) && networkFeeValue >= 0 && selectedFeeCrypto !== undefined);
   const isTransferValid = isTransferQuantityValid && isNetworkFeeValid && destinationPlatformId !== '';
 
   const handleTransferSubmit = (event: SubmitEvent<HTMLFormElement>) => {
@@ -221,7 +227,11 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                   aria-label="Network fee amount"
                   className="bg-background border-border min-w-0 flex-1"
                 />
-                <Select value={networkFeeCryptoTicker} onValueChange={setNetworkFeeCryptoTicker}>
+                <Select
+                  value={networkFeeCryptoId}
+                  onValueChange={setNetworkFeeCryptoId}
+                  disabled={cryptoCatalogQuery.isLoading || feeCryptos.length === 0}
+                >
                   <SelectTrigger
                     id="transfer-network-fee-crypto"
                     aria-label="Network fee crypto"
@@ -230,16 +240,34 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                     <SelectValue placeholder="Select crypto" />
                   </SelectTrigger>
                   <SelectContent>
-                    {mockCryptoHoldings
-                      .filter((crypto) => crypto.ticker !== '')
-                      .map((crypto) => (
-                        <SelectItem key={crypto.ticker} value={crypto.ticker}>
-                          {crypto.ticker} — {crypto.name}
-                        </SelectItem>
-                      ))}
+                    {cryptoCatalogQuery.isLoading && (
+                      <SelectItem value="catalog-loading" disabled>
+                        Loading cryptos…
+                      </SelectItem>
+                    )}
+                    {cryptoCatalogQuery.isError && (
+                      <SelectItem value="catalog-error" disabled>
+                        Could not load cryptos
+                      </SelectItem>
+                    )}
+                    {!cryptoCatalogQuery.isLoading && !cryptoCatalogQuery.isError && feeCryptos.length === 0 && (
+                      <SelectItem value="catalog-empty" disabled>
+                        No cryptos available on this platform
+                      </SelectItem>
+                    )}
+                    {feeCryptos.map((crypto) => (
+                      <SelectItem key={crypto.coinGeckoId} value={crypto.coinGeckoId}>
+                        <CryptoCatalogOption crypto={crypto} />
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
+              {cryptoCatalogQuery.isError && (
+                <p role="alert" className="text-xs text-red-400">
+                  Could not load cryptos for this platform.
+                </p>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <Checkbox
@@ -305,4 +333,22 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
       </Dialog>
     </>
   );
+}
+
+function CryptoCatalogOption({ crypto }: { crypto: CryptoCatalogCryptoResponse }) {
+  const label = getCryptoCatalogLabel(crypto);
+
+  return (
+    <span className="flex items-center gap-2">
+      {crypto.image && (
+        <img src={crypto.image} alt="" aria-hidden="true" className="size-5 rounded-full object-contain" />
+      )}
+      {label}
+    </span>
+  );
+}
+
+function getCryptoCatalogLabel(crypto: CryptoCatalogCryptoResponse) {
+  if (crypto.name && crypto.ticker) return `${crypto.name} (${crypto.ticker})`;
+  return crypto.ticker ?? crypto.name ?? crypto.coinGeckoId;
 }
