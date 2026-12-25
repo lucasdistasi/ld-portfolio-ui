@@ -20,6 +20,7 @@ function isPlatform(value: unknown): boolean {
   return (
     isRecord(value) &&
     typeof value.platformId === 'string' &&
+    typeof value.holdingId === 'string' &&
     typeof value.platformName === 'string' &&
     typeof value.quantity === 'string' &&
     isBalance(value.balances) &&
