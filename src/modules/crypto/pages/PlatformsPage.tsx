@@ -5,14 +5,19 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { BarChart2, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { AddPlatformDialog, type NewPlatform } from '@/modules/crypto/components/AddPlatformDialog';
+import { PlatformDialog } from '@/modules/crypto/components/PlatformDialog';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { usePostPlatform } from '@/modules/crypto/hooks/usePostPlatform';
+import { usePutPlatform } from '@/modules/crypto/hooks/usePutPlatform';
 import { useGetPlatformsBalanceInsights } from '@/modules/crypto/hooks/useGetPlatformsBalanceInsights';
 import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
+import type { PlatformRequest } from '@/modules/crypto/types/requests/platformRequest';
+import type { PlatformResponse } from '@/modules/crypto/types/responses/platformResponse';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+
+type PlatformDialogState = { mode: 'add' } | { mode: 'edit'; platform: PlatformResponse } | null;
 
 const formatUsdBalance = (usdBalance: string | null) => {
   if (usdBalance === null) return '—';
@@ -31,8 +36,9 @@ const formatAllocation = (allocationPercentage: number | null) =>
 export const PlatformsPage = () => {
   useDocumentTitle('Cryptos | Platforms');
 
-  const [addDialogOpen, setAddDialogOpen] = useState(false);
-  const { mutateAsync } = usePostPlatform();
+  const [platformDialog, setPlatformDialog] = useState<PlatformDialogState>(null);
+  const { mutateAsync: addPlatform } = usePostPlatform();
+  const { mutateAsync: updatePlatform } = usePutPlatform();
   const {
     data: balanceInsights,
     isLoading: isLoadingBalanceInsights,
@@ -57,17 +63,28 @@ export const PlatformsPage = () => {
   const isLoading = isLoadingBalanceInsights || isLoadingCapabilities;
   const error = balanceInsightsError ?? capabilitiesError;
 
-  const handleAddPlatform = async (platform: NewPlatform) => {
-    await mutateAsync(platform);
+  const handleSavePlatform = async (platform: PlatformRequest) => {
+    if (platformDialog?.mode === 'edit') {
+      await updatePlatform({ platformId: platformDialog.platform.id, platform });
+      return;
+    }
+
+    await addPlatform(platform);
   };
 
   return (
     <>
-      <AddPlatformDialog open={addDialogOpen} onClose={() => setAddDialogOpen(false)} onAdd={handleAddPlatform} />
+      <PlatformDialog
+        key={platformDialog?.mode === 'edit' ? platformDialog.platform.id : 'add'}
+        open={platformDialog !== null}
+        onClose={() => setPlatformDialog(null)}
+        onSave={handleSavePlatform}
+        platform={platformDialog?.mode === 'edit' ? platformDialog.platform : undefined}
+      />
 
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Platforms</h1>
-        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setAddDialogOpen(true)}>
+        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setPlatformDialog({ mode: 'add' })}>
           Add Platform
         </Button>
       </div>
@@ -113,6 +130,12 @@ export const PlatformsPage = () => {
                           className="text-muted-foreground hover:text-foreground hover:bg-accent gap-1 disabled:pointer-events-auto disabled:cursor-not-allowed"
                           disabled={isFetchingCapabilities || !platform.canEdit}
                           title={!platform.canEdit ? 'This platform has associated crypto holdings' : undefined}
+                          onClick={() => {
+                            const editablePlatform = platformCapabilitiesById.get(platform.id);
+                            if (editablePlatform?.canEdit) {
+                              setPlatformDialog({ mode: 'edit', platform: editablePlatform });
+                            }
+                          }}
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Edit

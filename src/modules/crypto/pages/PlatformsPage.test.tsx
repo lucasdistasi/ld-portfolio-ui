@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
@@ -93,6 +93,60 @@ describe('PlatformsPage', () => {
     expect(within(ledgerRow).getAllByText('—')).toHaveLength(2);
     expect(within(ledgerRow).getByRole('button', { name: 'Edit' })).toBeEnabled();
     expect(within(ledgerRow).getByRole('button', { name: 'Delete' })).toBeEnabled();
+  });
+
+  it('updates an editable platform through the platform API', async () => {
+    const user = userEvent.setup();
+    let updatedPlatformId: string | undefined;
+    let updateRequestBody: unknown;
+
+    server.use(
+      http.get(PLATFORM_INSIGHTS_URL, () =>
+        HttpResponse.json({
+          platforms: [
+            {
+              id: 'platform-2',
+              name: 'Ledger',
+              type: 'COLD_WALLET',
+              balances: { usd: null },
+              allocationPercentage: null,
+            },
+          ],
+        }),
+      ),
+      http.put(`${PLATFORMS_URL}/:platformId`, async ({ params, request }) => {
+        updatedPlatformId = String(params.platformId);
+        updateRequestBody = await request.json();
+        return HttpResponse.json({
+          id: updatedPlatformId,
+          name: 'Trezor',
+          type: 'HOT_WALLET',
+          canEdit: true,
+          canDelete: true,
+        });
+      }),
+    );
+
+    renderPlatformsPage();
+
+    const table = await screen.findByRole('table');
+    const ledgerRow = within(table).getByRole('row', { name: /Ledger/ });
+    await user.click(within(ledgerRow).getByRole('button', { name: 'Edit' }));
+
+    expect(await screen.findByRole('heading', { name: 'Edit Platform' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveValue('Ledger');
+
+    await user.clear(screen.getByLabelText('Name'));
+    await user.type(screen.getByLabelText('Name'), 'Trezor');
+    await user.click(screen.getByRole('combobox', { name: 'Type' }));
+    await user.click(screen.getByRole('option', { name: 'HOT WALLET' }));
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }));
+
+    await waitFor(() => {
+      expect(updatedPlatformId).toBe('platform-2');
+      expect(updateRequestBody).toEqual({ name: 'Trezor', type: 'HOT_WALLET' });
+      expect(screen.queryByRole('heading', { name: 'Edit Platform' })).not.toBeInTheDocument();
+    });
   });
 
   it('shows an empty state when the insights endpoint has no platforms', async () => {

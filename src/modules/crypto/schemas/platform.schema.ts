@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const addPlatformSchema = z.object({
+export const platformSchema = z.object({
   name: z
     .string()
     .min(1, 'Name is required.')
@@ -9,4 +9,4 @@ export const addPlatformSchema = z.object({
     .refine((name) => name.trim().length > 0, 'Name cannot be blank.'),
 });
 
-export type AddPlatformForm = z.infer<typeof addPlatformSchema>;
+export type PlatformForm = z.infer<typeof platformSchema>;

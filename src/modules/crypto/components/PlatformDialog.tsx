@@ -8,31 +8,31 @@ import { Input } from '@/shared/shadcn/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { DialogError } from '@/shared/components/DialogError';
 import { ApiError } from '@/shared/errors/ApiError';
-import { addPlatformSchema, type AddPlatformForm } from '../schemas/platform.schema';
+import { platformSchema, type PlatformForm } from '../schemas/platform.schema';
 import type { PlatformRequest, PlatformType } from '../types/requests/platformRequest';
-
-export type { PlatformType } from '../types/requests/platformRequest';
-export type NewPlatform = PlatformRequest;
+import type { PlatformResponse } from '../types/responses/platformResponse';
 
 interface Props {
   open: boolean;
   onClose: () => void;
-  onAdd: (platform: NewPlatform) => Promise<void>;
+  onSave: (platform: PlatformRequest) => Promise<void>;
+  platform?: Pick<PlatformResponse, 'name' | 'type'>;
 }
 
-export function AddPlatformDialog({ open, onClose, onAdd }: Props) {
-  const [type, setType] = useState<PlatformType | ''>('');
+export function PlatformDialog({ open, onClose, onSave, platform }: Props) {
+  const [type, setType] = useState<PlatformType | ''>(platform?.type ?? '');
   const [typeError, setTypeError] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
+  const isEditing = platform !== undefined;
 
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<AddPlatformForm>({
-    resolver: zodResolver(addPlatformSchema),
-    defaultValues: { name: '' },
+  } = useForm<PlatformForm>({
+    resolver: zodResolver(platformSchema),
+    defaultValues: { name: platform?.name ?? '' },
   });
 
   const resetForm = () => {
@@ -47,7 +47,7 @@ export function AddPlatformDialog({ open, onClose, onAdd }: Props) {
     onClose();
   };
 
-  const onSubmit = async (data: AddPlatformForm) => {
+  const onSubmit = async (data: PlatformForm) => {
     setError(null);
 
     if (!type) {
@@ -57,11 +57,16 @@ export function AddPlatformDialog({ open, onClose, onAdd }: Props) {
 
     setTypeError(null);
 
+    if (isEditing && import.meta.env.MODE === 'mock') {
+      handleClose();
+      return;
+    }
+
     try {
-      await onAdd({ name: data.name, type });
+      await onSave({ name: data.name, type });
       handleClose();
     } catch (e) {
-      setError(e instanceof ApiError ? e : new ApiError('Failed to add platform'));
+      setError(e instanceof ApiError ? e : new ApiError(`Failed to ${isEditing ? 'update' : 'add'} platform`));
     }
   };
 
@@ -69,7 +74,7 @@ export function AddPlatformDialog({ open, onClose, onAdd }: Props) {
     <Dialog open={open} onOpenChange={(nextOpen) => !nextOpen && !isSubmitting && handleClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Add Platform</DialogTitle>
+          <DialogTitle>{isEditing ? 'Edit Platform' : 'Add Platform'}</DialogTitle>
         </DialogHeader>
 
         {error &&
@@ -139,7 +144,7 @@ export function AddPlatformDialog({ open, onClose, onAdd }: Props) {
               Cancel
             </Button>
             <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700" disabled={isSubmitting}>
-              {isSubmitting ? 'Adding...' : 'Add Platform'}
+              {isSubmitting ? (isEditing ? 'Saving...' : 'Adding...') : isEditing ? 'Save Changes' : 'Add Platform'}
             </Button>
           </DialogFooter>
         </form>
