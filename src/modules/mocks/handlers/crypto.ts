@@ -247,6 +247,8 @@ export const cryptoHandlers = [
       id: crypto.randomUUID(),
       name: normalizedName.toUpperCase(),
       type,
+      canEdit: true,
+      canDelete: true,
     };
 
     return HttpResponse.json(createdPlatform, { status: 201 });

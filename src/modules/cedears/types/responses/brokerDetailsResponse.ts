@@ -1,7 +1,7 @@
-import type { BrokerResponse } from './brokerResponse.ts';
+import type { BrokerSummaryResponse } from './brokerResponse.ts';
 
 export interface BrokerDetailsResponse {
-  broker: BrokerResponse;
+  broker: BrokerSummaryResponse;
   balance: {
     ars: string;
     usd: string;

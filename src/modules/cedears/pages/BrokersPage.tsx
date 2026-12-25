@@ -16,7 +16,7 @@ export const BrokersPage = () => {
   useDocumentTitle('CEDEARs | Brokers');
 
   const [dialogOpen, setDialogOpen] = useState(false);
-  const { data, isLoading, error } = useGetBrokers();
+  const { data, isLoading, isFetching, error } = useGetBrokers();
   const { mutateAsync } = usePostBroker();
   const brokers = data ?? [];
 
@@ -65,7 +65,9 @@ export const BrokersPage = () => {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="text-muted-foreground hover:text-foreground hover:bg-accent gap-1"
+                          className="text-muted-foreground hover:text-foreground hover:bg-accent gap-1 disabled:pointer-events-auto disabled:cursor-not-allowed"
+                          disabled={isFetching || !broker.canEdit}
+                          title={!broker.canEdit ? 'This broker has associated CEDEARs' : undefined}
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
@@ -83,7 +85,9 @@ export const BrokersPage = () => {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="hover:bg-accent gap-1 text-red-400 hover:text-red-300"
+                          className="hover:bg-accent gap-1 text-red-400 hover:text-red-300 disabled:pointer-events-auto disabled:cursor-not-allowed"
+                          disabled={isFetching || !broker.canDelete}
+                          title={!broker.canDelete ? 'This broker has associated CEDEARs' : undefined}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete

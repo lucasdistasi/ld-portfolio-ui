@@ -11,6 +11,7 @@ import { server } from '@/test/server';
 import { PlatformsPage } from './PlatformsPage';
 
 const PLATFORM_INSIGHTS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/platforms`;
+const PLATFORMS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/platforms`;
 
 const renderPlatformsPage = () =>
   renderWithQueryClient(
@@ -23,6 +24,26 @@ describe('PlatformsPage', () => {
   beforeEach(() => {
     localStorage.removeItem('privacy-mode');
     act(() => usePrivacyMode.setState({ isHidden: false }));
+    server.use(
+      http.get(PLATFORMS_URL, () =>
+        HttpResponse.json([
+          {
+            id: 'platform-1',
+            name: 'Binance',
+            type: 'CEX',
+            canEdit: false,
+            canDelete: false,
+          },
+          {
+            id: 'platform-2',
+            name: 'Ledger',
+            type: 'COLD_WALLET',
+            canEdit: true,
+            canDelete: true,
+          },
+        ]),
+      ),
+    );
   });
 
   afterEach(() => {
@@ -65,9 +86,13 @@ describe('PlatformsPage', () => {
     const binanceRow = within(table).getByRole('row', { name: /Binance/ });
     expect(within(binanceRow).getByText('$12,500.50')).toBeInTheDocument();
     expect(within(binanceRow).getByText('62.50%')).toBeInTheDocument();
+    expect(within(binanceRow).getByRole('button', { name: 'Edit' })).toBeDisabled();
+    expect(within(binanceRow).getByRole('button', { name: 'Delete' })).toBeDisabled();
 
     const ledgerRow = within(table).getByRole('row', { name: /Ledger/ });
     expect(within(ledgerRow).getAllByText('—')).toHaveLength(2);
+    expect(within(ledgerRow).getByRole('button', { name: 'Edit' })).toBeEnabled();
+    expect(within(ledgerRow).getByRole('button', { name: 'Delete' })).toBeEnabled();
   });
 
   it('shows an empty state when the insights endpoint has no platforms', async () => {

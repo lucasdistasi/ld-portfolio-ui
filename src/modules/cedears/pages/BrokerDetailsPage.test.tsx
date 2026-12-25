@@ -87,7 +87,14 @@ describe('BrokerDetailsPage', () => {
 
     server.use(
       http.get(BROKERS_URL, () =>
-        HttpResponse.json([{ id: BROKER_ID, name: 'Northstar Capital' } satisfies BrokerResponse]),
+        HttpResponse.json([
+          {
+            id: BROKER_ID,
+            name: 'Northstar Capital',
+            canEdit: true,
+            canDelete: true,
+          } satisfies BrokerResponse,
+        ]),
       ),
       http.get(BROKER_DETAILS_ROUTE_URL, ({ request }) => {
         detailRequests.push(new URL(request.url));

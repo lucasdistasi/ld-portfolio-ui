@@ -11,6 +11,7 @@ import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { usePostPlatform } from '@/modules/crypto/hooks/usePostPlatform';
 import { useGetPlatformsBalanceInsights } from '@/modules/crypto/hooks/useGetPlatformsBalanceInsights';
+import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 const formatUsdBalance = (usdBalance: string | null) => {
@@ -32,8 +33,29 @@ export const PlatformsPage = () => {
 
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const { mutateAsync } = usePostPlatform();
-  const { data, isLoading, error } = useGetPlatformsBalanceInsights();
-  const platforms = data?.platforms ?? [];
+  const {
+    data: balanceInsights,
+    isLoading: isLoadingBalanceInsights,
+    error: balanceInsightsError,
+  } = useGetPlatformsBalanceInsights();
+  const {
+    data: platformCapabilities = [],
+    isLoading: isLoadingCapabilities,
+    isFetching: isFetchingCapabilities,
+    error: capabilitiesError,
+  } = useGetPlatforms();
+  const platformCapabilitiesById = new Map(platformCapabilities.map((platform) => [platform.id, platform]));
+  const platforms = (balanceInsights?.platforms ?? []).map((platform) => {
+    const capabilities = platformCapabilitiesById.get(platform.id);
+
+    return {
+      ...platform,
+      canEdit: capabilities?.canEdit ?? false,
+      canDelete: capabilities?.canDelete ?? false,
+    };
+  });
+  const isLoading = isLoadingBalanceInsights || isLoadingCapabilities;
+  const error = balanceInsightsError ?? capabilitiesError;
 
   const handleAddPlatform = async (platform: NewPlatform) => {
     await mutateAsync(platform);
@@ -88,7 +110,9 @@ export const PlatformsPage = () => {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="text-muted-foreground hover:text-foreground hover:bg-accent gap-1"
+                          className="text-muted-foreground hover:text-foreground hover:bg-accent gap-1 disabled:pointer-events-auto disabled:cursor-not-allowed"
+                          disabled={isFetchingCapabilities || !platform.canEdit}
+                          title={!platform.canEdit ? 'This platform has associated crypto holdings' : undefined}
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
@@ -106,7 +130,9 @@ export const PlatformsPage = () => {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="hover:bg-accent gap-1 text-red-400 hover:text-red-300"
+                          className="hover:bg-accent gap-1 text-red-400 hover:text-red-300 disabled:pointer-events-auto disabled:cursor-not-allowed"
+                          disabled={isFetchingCapabilities || !platform.canDelete}
+                          title={!platform.canDelete ? 'This platform has associated crypto holdings' : undefined}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete

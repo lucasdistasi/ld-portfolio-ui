@@ -140,18 +140,26 @@ export const brokers: BrokerResponse[] = [
   {
     id: '1',
     name: 'Balanz',
+    canEdit: false,
+    canDelete: false,
   },
   {
     id: '2',
     name: 'Bull Market',
+    canEdit: true,
+    canDelete: true,
   },
   {
     id: '3',
     name: 'IOL',
+    canEdit: true,
+    canDelete: true,
   },
   {
     id: '4',
     name: 'PPI',
+    canEdit: true,
+    canDelete: true,
   },
 ];
 

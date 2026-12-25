@@ -6,7 +6,7 @@ export function useGetPlatforms() {
   return useQuery<PlatformResponse[]>({
     queryKey: ['getPlatforms'],
     queryFn: getPlatforms,
-    staleTime: 60_000,
+    staleTime: 0,
     gcTime: 300_000,
   });
 }

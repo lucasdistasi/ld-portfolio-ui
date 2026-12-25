@@ -6,7 +6,7 @@ export function useGetBrokers(enabled = true) {
   return useQuery<BrokerResponse[]>({
     queryKey: ['getBrokers'],
     queryFn: getBrokers,
-    staleTime: 60_000,
+    staleTime: 0,
     gcTime: 300_000,
     enabled,
   });
