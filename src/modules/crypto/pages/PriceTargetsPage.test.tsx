@@ -276,14 +276,116 @@ describe('PriceTargetsPage', () => {
     expect(deletedPriceTargetId).toBe(priceTarget.id);
   });
 
-  it('opens the edit dialog and fetches the selected price target by ID', async () => {
+  it('loads the selected price target by ID, patches it, and refreshes the list', async () => {
     const user = userEvent.setup();
     const priceTarget = cryptoPriceTargets[0];
     const priceTargetDetails = {
       ...priceTarget,
       targetPrice: { usd: '125000' },
     };
+    let listedPriceTargets = [priceTarget];
     let requestedPriceTargetId = '';
+    let patchedPriceTargetId = '';
+    let patchedRequest: { targetPrice: string } | null = null;
+
+    server.use(
+      http.get(PRICE_TARGETS_URL, () => {
+        return HttpResponse.json({
+          page: 0,
+          totalPages: listedPriceTargets.length > 0 ? 1 : 0,
+          totalElements: listedPriceTargets.length,
+          currentPageSize: listedPriceTargets.length,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: listedPriceTargets,
+        });
+      }),
+      http.get(`${PRICE_TARGETS_URL}/:priceTargetId`, ({ params }) => {
+        requestedPriceTargetId = String(params.priceTargetId);
+        return HttpResponse.json(priceTargetDetails);
+      }),
+      http.patch(`${PRICE_TARGETS_URL}/:priceTargetId`, async ({ params, request }) => {
+        patchedPriceTargetId = String(params.priceTargetId);
+        patchedRequest = (await request.json()) as typeof patchedRequest;
+        const updatedPriceTarget = {
+          ...priceTargetDetails,
+          targetPrice: { usd: patchedRequest?.targetPrice ?? '' },
+        };
+        listedPriceTargets = [updatedPriceTarget];
+        return HttpResponse.json(updatedPriceTarget);
+      }),
+    );
+
+    renderPriceTargetsPage();
+
+    const table = await screen.findByRole('table', { name: 'Crypto price targets' });
+    await user.click(within(table).getByRole('button', { name: 'Edit Bitcoin price target' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Edit price target' });
+    const targetPriceInput = within(dialog).getByRole('textbox', { name: 'Target price (USD)' });
+    expect(targetPriceInput).toHaveValue('125000');
+    expect(requestedPriceTargetId).toBe(priceTarget.id);
+
+    await user.clear(targetPriceInput);
+    await user.type(targetPriceInput, '130000');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Edit price target' })).not.toBeInTheDocument();
+    expect(await screen.findByText('$130,000.00')).toBeInTheDocument();
+    expect(patchedPriceTargetId).toBe(priceTarget.id);
+    expect(patchedRequest).toEqual({ targetPrice: '130000' });
+  });
+
+  it('validates a positive target price and closes without patching in mock mode', async () => {
+    const user = userEvent.setup();
+    const priceTarget = cryptoPriceTargets[0];
+    let patchRequestCount = 0;
+
+    vi.stubEnv('MODE', 'mock');
+    server.use(
+      http.get(PRICE_TARGETS_URL, () =>
+        HttpResponse.json({
+          page: 0,
+          totalPages: 1,
+          totalElements: 1,
+          currentPageSize: 1,
+          hasNextPage: false,
+          hasPreviousPage: false,
+          content: [priceTarget],
+        }),
+      ),
+      http.patch(`${PRICE_TARGETS_URL}/:priceTargetId`, () => {
+        patchRequestCount += 1;
+        return HttpResponse.json(priceTarget);
+      }),
+    );
+
+    renderPriceTargetsPage();
+
+    const table = await screen.findByRole('table', { name: 'Crypto price targets' });
+    await user.click(within(table).getByRole('button', { name: 'Edit Bitcoin price target' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Edit price target' });
+    const targetPriceInput = within(dialog).getByRole('textbox', { name: 'Target price (USD)' });
+    await user.clear(targetPriceInput);
+    await user.type(targetPriceInput, '0');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(await within(dialog).findByText('Target price must be greater than zero.')).toBeInTheDocument();
+    expect(patchRequestCount).toBe(0);
+
+    await user.clear(targetPriceInput);
+    await user.type(targetPriceInput, '200000');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Edit price target' })).not.toBeInTheDocument();
+    expect(patchRequestCount).toBe(0);
+  });
+
+  it('keeps the edit dialog open and shows a backend conflict when a duplicate target price is requested', async () => {
+    const user = userEvent.setup();
+    const priceTarget = cryptoPriceTargets[0];
+    const conflictMessage = "A price target already exists for crypto 'bitcoin' at the requested price";
 
     server.use(
       http.get(PRICE_TARGETS_URL, () =>
@@ -297,10 +399,19 @@ describe('PriceTargetsPage', () => {
           content: [priceTarget],
         }),
       ),
-      http.get(`${PRICE_TARGETS_URL}/:priceTargetId`, ({ params }) => {
-        requestedPriceTargetId = String(params.priceTargetId);
-        return HttpResponse.json(priceTargetDetails);
-      }),
+      http.get(`${PRICE_TARGETS_URL}/:priceTargetId`, () => HttpResponse.json(priceTarget)),
+      http.patch(`${PRICE_TARGETS_URL}/:priceTargetId`, () =>
+        HttpResponse.json(
+          {
+            type: 'about:blank',
+            title: 'Conflict',
+            status: 409,
+            detail: conflictMessage,
+            errors: [conflictMessage],
+          },
+          { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
     );
 
     renderPriceTargetsPage();
@@ -309,11 +420,14 @@ describe('PriceTargetsPage', () => {
     await user.click(within(table).getByRole('button', { name: 'Edit Bitcoin price target' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Edit price target' });
-    expect(await within(dialog).findByText('125000')).toBeInTheDocument();
-    expect(requestedPriceTargetId).toBe(priceTarget.id);
+    const targetPriceInput = within(dialog).getByRole('textbox', { name: 'Target price (USD)' });
+    await user.clear(targetPriceInput);
+    await user.type(targetPriceInput, '105000');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 
-    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('dialog', { name: 'Edit price target' })).not.toBeInTheDocument();
+    expect(await within(dialog).findByText(conflictMessage)).toBeInTheDocument();
+    expect(within(dialog).getByText('Conflict (409)')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Edit price target' })).toBeInTheDocument();
   });
 
   it('returns to the previous page when deleting the only target on a later page', async () => {
