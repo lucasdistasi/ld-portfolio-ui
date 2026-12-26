@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const addBrokerSchema = z.object({
+export const brokerSchema = z.object({
   name: z
     .string()
     .min(1, 'Broker name is required')
@@ -8,4 +8,4 @@ export const addBrokerSchema = z.object({
     .regex(/^(?!\s*$)[a-zA-Z0-9\s]+$/, 'Only letters, numbers, and spaces are allowed'),
 });
 
-export type AddBrokerForm = z.infer<typeof addBrokerSchema>;
+export type BrokerForm = z.infer<typeof brokerSchema>;

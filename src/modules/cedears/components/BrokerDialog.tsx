@@ -7,25 +7,29 @@ import { Button } from '@/shared/shadcn/components/ui/button';
 import { Input } from '@/shared/shadcn/components/ui/input';
 import { DialogError } from '@/shared/components/DialogError';
 import { ApiError } from '@/shared/errors/ApiError';
-import { addBrokerSchema, type AddBrokerForm } from '../schemas/broker.schema';
+import { brokerSchema, type BrokerForm } from '../schemas/broker.schema';
+import type { BrokerRequest } from '../types/requests/brokerRequest';
+import type { BrokerResponse } from '../types/responses/brokerResponse';
 
 interface Props {
   open: boolean;
   onClose: () => void;
-  onAdd: (name: string) => Promise<void>;
+  onSave: (broker: BrokerRequest) => Promise<void>;
+  broker?: Pick<BrokerResponse, 'name'>;
 }
 
-export function AddBrokerDialog({ open, onClose, onAdd }: Props) {
+export function BrokerDialog({ open, onClose, onSave, broker }: Props) {
   const [error, setError] = useState<ApiError | null>(null);
+  const isEditing = broker !== undefined;
 
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<AddBrokerForm>({
-    resolver: zodResolver(addBrokerSchema),
-    defaultValues: { name: '' },
+  } = useForm<BrokerForm>({
+    resolver: zodResolver(brokerSchema),
+    defaultValues: { name: broker?.name ?? '' },
   });
 
   const handleClose = () => {
@@ -34,14 +38,19 @@ export function AddBrokerDialog({ open, onClose, onAdd }: Props) {
     onClose();
   };
 
-  const onSubmit = async (data: AddBrokerForm) => {
+  const onSubmit = async (data: BrokerForm) => {
     setError(null);
 
+    if (isEditing && import.meta.env.MODE === 'mock') {
+      handleClose();
+      return;
+    }
+
     try {
-      await onAdd(data.name);
+      await onSave({ name: data.name });
       handleClose();
     } catch (e) {
-      setError(e instanceof ApiError ? e : new ApiError('Failed to add broker'));
+      setError(e instanceof ApiError ? e : new ApiError(`Failed to ${isEditing ? 'update' : 'add'} broker`));
     }
   };
 
@@ -49,7 +58,7 @@ export function AddBrokerDialog({ open, onClose, onAdd }: Props) {
     <Dialog open={open} onOpenChange={(o) => !o && !isSubmitting && handleClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Broker</DialogTitle>
+          <DialogTitle>{isEditing ? 'Edit Broker' : 'Add Broker'}</DialogTitle>
         </DialogHeader>
 
         {error &&
@@ -91,7 +100,7 @@ export function AddBrokerDialog({ open, onClose, onAdd }: Props) {
               Cancel
             </Button>
             <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700" disabled={isSubmitting}>
-              {isSubmitting ? 'Adding...' : 'Add Broker'}
+              {isSubmitting ? (isEditing ? 'Saving...' : 'Adding...') : isEditing ? 'Save Changes' : 'Add Broker'}
             </Button>
           </DialogFooter>
         </form>

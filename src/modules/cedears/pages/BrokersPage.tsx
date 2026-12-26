@@ -6,36 +6,68 @@ import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { BarChart2, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorCard } from '@/shared/components/ErrorCard';
-import { AddBrokerDialog } from '../components/AddBrokerDialog';
+import { BrokerDialog } from '../components/BrokerDialog';
+import { DeleteBrokerDialog } from '../components/DeleteBrokerDialog';
 import { useGetBrokers } from '../hooks/useGetBrokers';
 import { usePostBroker } from '../hooks/usePostBroker';
+import { usePutBroker } from '../hooks/usePutBroker';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import type { BrokerRequest } from '../types/requests/brokerRequest';
+import type { BrokerResponse } from '../types/responses/brokerResponse';
+
+type BrokerDialogState =
+  { mode: 'add' } | { mode: 'edit'; broker: BrokerResponse } | { mode: 'delete'; broker: BrokerResponse } | null;
 
 export const BrokersPage = () => {
   useDocumentTitle('CEDEARs | Brokers');
 
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [brokerDialog, setBrokerDialog] = useState<BrokerDialogState>(null);
   const { data, isLoading, isFetching, error } = useGetBrokers();
-  const { mutateAsync } = usePostBroker();
+  const { mutateAsync: addBroker } = usePostBroker();
+  const { mutateAsync: updateBroker } = usePutBroker();
   const brokers = data ?? [];
+
+  const handleSaveBroker = async (broker: BrokerRequest) => {
+    if (brokerDialog?.mode === 'edit') {
+      await updateBroker({ brokerId: brokerDialog.broker.id, broker });
+      return;
+    }
+
+    if (brokerDialog?.mode === 'add') {
+      await addBroker(broker);
+    }
+  };
 
   return (
     <>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Brokers</h1>
-        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
+        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setBrokerDialog({ mode: 'add' })}>
           Add Broker
         </Button>
       </div>
 
-      <AddBrokerDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        onAdd={async (name) => {
-          await mutateAsync({ name });
-        }}
-      />
+      {brokerDialog && (
+        <>
+          {brokerDialog.mode !== 'delete' && (
+            <BrokerDialog
+              key={brokerDialog.mode === 'edit' ? brokerDialog.broker.id : 'add'}
+              open
+              onClose={() => setBrokerDialog(null)}
+              onSave={handleSaveBroker}
+              broker={brokerDialog.mode === 'edit' ? brokerDialog.broker : undefined}
+            />
+          )}
+          {brokerDialog.mode === 'delete' && (
+            <DeleteBrokerDialog
+              broker={brokerDialog.broker}
+              onClose={() => setBrokerDialog(null)}
+              onDeleted={() => setBrokerDialog(null)}
+            />
+          )}
+        </>
+      )}
 
       {isLoading ? (
         <div role="status" aria-label="Loading brokers" className="space-y-4">
@@ -68,6 +100,11 @@ export const BrokersPage = () => {
                           className="text-muted-foreground hover:text-foreground hover:bg-accent gap-1 disabled:pointer-events-auto disabled:cursor-not-allowed"
                           disabled={isFetching || !broker.canEdit}
                           title={!broker.canEdit ? 'This broker has associated CEDEARs' : undefined}
+                          onClick={() => {
+                            if (broker.canEdit) {
+                              setBrokerDialog({ mode: 'edit', broker });
+                            }
+                          }}
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
@@ -88,6 +125,11 @@ export const BrokersPage = () => {
                           className="hover:bg-accent gap-1 text-red-400 hover:text-red-300 disabled:pointer-events-auto disabled:cursor-not-allowed"
                           disabled={isFetching || !broker.canDelete}
                           title={!broker.canDelete ? 'This broker has associated CEDEARs' : undefined}
+                          onClick={() => {
+                            if (broker.canDelete) {
+                              setBrokerDialog({ mode: 'delete', broker });
+                            }
+                          }}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete
