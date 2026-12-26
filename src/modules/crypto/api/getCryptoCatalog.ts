@@ -25,14 +25,16 @@ function isCryptoCatalogResponse(value: unknown): value is CryptoCatalogResponse
 interface GetCryptoCatalogOptions {
   includeTracked?: boolean;
   platformId?: string;
+  stablecoinsOnly?: boolean;
 }
 
 export async function getCryptoCatalog({
   includeTracked = false,
   platformId,
+  stablecoinsOnly = false,
 }: GetCryptoCatalogOptions = {}): Promise<CryptoCatalogResponse> {
   const response = await cryptoBalanceTrackerApi.get<unknown>('/v1/cryptos/catalog', {
-    params: platformId ? { platformId } : { includeTracked },
+    params: stablecoinsOnly ? { stablecoinsOnly: true } : platformId ? { platformId } : { includeTracked },
   });
 
   if (!isCryptoCatalogResponse(response.data)) {

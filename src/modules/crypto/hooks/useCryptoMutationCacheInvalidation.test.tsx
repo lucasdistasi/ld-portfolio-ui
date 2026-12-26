@@ -59,6 +59,7 @@ describe('Crypto mutation cache invalidation', () => {
       await result.current.mutateAsync({ request, idempotencyKey: 'transaction-key' });
     });
 
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['getCryptoCatalog'] });
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['getCryptoDetails'] });
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['getPlatformDetails'] });
   });
@@ -80,6 +81,7 @@ describe('Crypto mutation cache invalidation', () => {
       await result.current.mutateAsync(request);
     });
 
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['getCryptoCatalog'] });
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['getCryptoDetails'] });
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['getPlatformDetails'] });
   });

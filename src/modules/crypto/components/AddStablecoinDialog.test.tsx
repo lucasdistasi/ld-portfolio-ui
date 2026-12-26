@@ -1,15 +1,32 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
 import { AddStablecoinDialog } from './AddStablecoinDialog';
 
 const PLATFORMS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/platforms`;
+const CRYPTO_CATALOG_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/catalog`;
 const STABLECOIN_HOLDINGS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/stablecoins`;
 const PLATFORM_ID = '123e4567-e89b-12d3-a456-426614174000';
+const USER_STABLECOINS = [
+  {
+    coinGeckoId: 'tether',
+    coinMarketCapId: 825,
+    name: 'Tether',
+    ticker: 'USDT',
+    image: 'https://example.com/tether.png',
+  },
+  {
+    coinGeckoId: 'frax',
+    coinMarketCapId: 6952,
+    name: 'Frax',
+    ticker: 'FRAX',
+    image: null,
+  },
+];
 const PLATFORMS = [
   { id: PLATFORM_ID, name: 'Binance', type: 'CEX' },
   { id: '223e4567-e89b-12d3-a456-426614174000', name: 'Ledger', type: 'COLD_WALLET' },
@@ -20,15 +37,32 @@ afterEach(() => {
 });
 
 describe('AddStablecoinDialog', () => {
+  beforeEach(() => {
+    server.use(http.get(CRYPTO_CATALOG_URL, () => HttpResponse.json({ cryptos: [] })));
+  });
+
   it('shows the requested stablecoin choices and fields for Other', async () => {
     const user = userEvent.setup();
-    server.use(http.get(PLATFORMS_URL, () => HttpResponse.json(PLATFORMS)));
+    let requestedParams: [string, string][] = [];
+    server.use(
+      http.get(CRYPTO_CATALOG_URL, ({ request }) => {
+        requestedParams = [...new URL(request.url).searchParams.entries()];
+        return HttpResponse.json({ cryptos: USER_STABLECOINS });
+      }),
+      http.get(PLATFORMS_URL, () => HttpResponse.json(PLATFORMS)),
+    );
 
     renderWithQueryClient(<AddStablecoinDialog open onClose={vi.fn()} />);
 
     const stablecoinCombobox = screen.getByRole('combobox', { name: 'Stablecoin' });
     await user.click(stablecoinCombobox);
     const tetherOption = screen.getByRole('option', { name: 'Tether (USDT)' });
+    expect(screen.getAllByRole('option', { name: 'Tether (USDT)' })).toHaveLength(1);
+    expect(await screen.findByRole('option', { name: 'Frax (FRAX)' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Frax (FRAX)' }).querySelector('img')).toHaveAttribute(
+      'src',
+      '/crypto-placeholder.svg',
+    );
     const usdCoinOption = screen.getByRole('option', { name: 'USD Coin (USDC)' });
     expect(tetherOption.querySelector('img')).toHaveAttribute(
       'src',
@@ -42,6 +76,7 @@ describe('AddStablecoinDialog', () => {
     expect(screen.getByRole('option', { name: 'First Digital USD (FDUSD)' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Ethena USDe (USDe)' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Other' })).toBeInTheDocument();
+    await waitFor(() => expect(requestedParams).toEqual([['stablecoinsOnly', 'true']]));
 
     await user.click(tetherOption);
     expect(stablecoinCombobox.querySelector('img')).toHaveAttribute(
@@ -62,6 +97,52 @@ describe('AddStablecoinDialog', () => {
     await user.click(screen.getByRole('combobox', { name: 'Platform' }));
     expect(await screen.findByRole('option', { name: 'Binance' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Ledger' })).toBeInTheDocument();
+  });
+
+  it('uses the fixed platform while loading the unfiltered user stablecoin catalog', async () => {
+    const user = userEvent.setup();
+    let requestedParams: [string, string][] = [];
+    let requestBody: unknown;
+    server.use(
+      http.get(CRYPTO_CATALOG_URL, ({ request }) => {
+        requestedParams = [...new URL(request.url).searchParams.entries()];
+        return HttpResponse.json({ cryptos: USER_STABLECOINS });
+      }),
+      http.put(STABLECOIN_HOLDINGS_URL, async ({ request }) => {
+        requestBody = await request.json();
+        return HttpResponse.json({
+          id: '323e4567-e89b-12d3-a456-426614174000',
+          coinGeckoId: 'frax',
+          coinMarketCapId: 6952,
+          holding: 100,
+          platformId: PLATFORM_ID,
+        });
+      }),
+    );
+
+    renderWithQueryClient(
+      <AddStablecoinDialog open onClose={vi.fn()} platformId={PLATFORM_ID} platformName="Binance" />,
+    );
+
+    const platformInput = screen.getByLabelText('Platform');
+    expect(platformInput).toHaveValue('Binance');
+    expect(platformInput).toHaveAttribute('readonly');
+    expect(screen.queryByRole('combobox', { name: 'Platform' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('combobox', { name: 'Stablecoin' }));
+    await user.click(await screen.findByRole('option', { name: 'Frax (FRAX)' }));
+    await user.type(screen.getByLabelText('Quantity'), '100');
+    await user.click(screen.getByRole('button', { name: 'Add Stablecoin' }));
+
+    await waitFor(() =>
+      expect(requestBody).toEqual({
+        coinGeckoId: 'frax',
+        coinMarketCapId: 6952,
+        quantity: 100,
+        platformId: PLATFORM_ID,
+      }),
+    );
+    expect(requestedParams).toEqual([['stablecoinsOnly', 'true']]);
   });
 
   it('requires a stablecoin selection before submitting', async () => {

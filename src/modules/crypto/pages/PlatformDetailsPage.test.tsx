@@ -120,6 +120,19 @@ describe('PlatformDetailsPage', () => {
     expect(screen.getByRole('dialog', { name: 'Add Transaction' })).toBeInTheDocument();
   });
 
+  it('opens Add Stablecoin with the current platform fixed', async () => {
+    const user = userEvent.setup();
+    renderPlatformDetailsPage();
+
+    await screen.findByRole('heading', { name: 'Binance' });
+    await user.click(screen.getByRole('button', { name: 'Add Stablecoin' }));
+
+    expect(screen.getByRole('dialog', { name: 'Add Stablecoin' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Platform')).toHaveValue('Binance');
+    expect(screen.getByLabelText('Platform')).toHaveAttribute('readonly');
+    expect(screen.queryByRole('combobox', { name: 'Platform' })).not.toBeInTheDocument();
+  });
+
   it('keeps the page action and heading visible while loading platform details', async () => {
     let finishRequest!: () => void;
     const pendingResponse = new Promise<void>((resolve) => {

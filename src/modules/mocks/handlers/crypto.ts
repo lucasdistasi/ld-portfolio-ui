@@ -48,7 +48,15 @@ function badRequest(detail: string, errors = [detail]) {
 export const cryptoHandlers = [
   http.get(`${api}/v1/cryptos/catalog`, ({ request }) => {
     const url = new URL(request.url);
+    const stablecoinsOnly = url.searchParams.get('stablecoinsOnly') === 'true';
     const platformId = url.searchParams.get('platformId');
+
+    if (stablecoinsOnly) {
+      const stablecoinIds = new Set(['tether', 'usd-coin']);
+      return HttpResponse.json({
+        cryptos: cryptoCatalog.filter(({ coinGeckoId }) => stablecoinIds.has(coinGeckoId)),
+      });
+    }
 
     if (platformId) {
       const platformDetails = [cryptoPlatformDetails, cryptoPlatformDetailsUnpriced].find(

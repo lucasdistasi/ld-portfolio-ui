@@ -6,14 +6,16 @@ interface UseGetCryptoCatalogOptions {
   enabled?: boolean;
   includeTracked?: boolean;
   platformId?: string;
+  stablecoinsOnly?: boolean;
 }
 
 export function useGetCryptoCatalog({
   enabled = true,
   includeTracked = false,
   platformId,
+  stablecoinsOnly = false,
 }: UseGetCryptoCatalogOptions = {}) {
-  const params = platformId ? { platformId } : { includeTracked };
+  const params = stablecoinsOnly ? { stablecoinsOnly: true } : platformId ? { platformId } : { includeTracked };
 
   return useQuery<CryptoCatalogResponse>({
     queryKey: ['getCryptoCatalog', params],
