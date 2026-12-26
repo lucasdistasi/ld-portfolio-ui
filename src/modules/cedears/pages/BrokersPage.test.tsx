@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { delay, http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BrokerResponse } from '@/modules/cedears/types/responses/brokerResponse';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
@@ -33,6 +33,10 @@ async function openAndSubmitBrokerDialog(user: ReturnType<typeof userEvent.setup
 }
 
 describe('Cedears BrokersPage', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('announces loading before rendering brokers', async () => {
     server.use(
       http.get(BROKERS_URL, async () => {
@@ -85,6 +89,79 @@ describe('Cedears BrokersPage', () => {
     expect(await screen.findByRole('cell', { name: 'Balanz' })).toBeInTheDocument();
     expect(getRequests.length).toBeGreaterThan(1);
     expect(screen.queryByRole('dialog', { name: 'Add Broker' })).not.toBeInTheDocument();
+  });
+
+  it('updates an editable broker through the broker API', async () => {
+    const user = userEvent.setup();
+    const brokers: BrokerResponse[] = [makeBroker('broker-1', 'IOL')];
+    let updatedBrokerId: string | undefined;
+    let updateRequestBody: unknown;
+
+    server.use(
+      http.get(BROKERS_URL, () => HttpResponse.json(brokers)),
+      http.put(`${BROKERS_URL}/:brokerId`, async ({ params, request }) => {
+        const brokerId = String(params.brokerId);
+        updatedBrokerId = brokerId;
+        updateRequestBody = await request.json();
+        const requestBody = updateRequestBody as { name: string };
+        const updatedBroker = makeBroker(brokerId, requestBody.name.toUpperCase());
+        brokers[0] = updatedBroker;
+        return HttpResponse.json(updatedBroker);
+      }),
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BrokersPage />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByRole('cell', { name: 'IOL' })).toBeInTheDocument();
+    const brokerRow = within(screen.getByRole('row', { name: /IOL/ }));
+    await user.click(brokerRow.getByRole('button', { name: 'Edit' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Edit Broker' });
+    const nameInput = within(dialog).getByRole('textbox', { name: 'Broker Name' });
+    expect(nameInput).toHaveValue('IOL');
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Balanz');
+    await user.click(within(dialog).getByRole('button', { name: 'Save Changes' }));
+
+    await waitFor(() => {
+      expect(updatedBrokerId).toBe('broker-1');
+      expect(updateRequestBody).toEqual({ name: 'Balanz' });
+    });
+    expect(await screen.findByRole('cell', { name: 'BALANZ' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Edit Broker' })).not.toBeInTheDocument();
+  });
+
+  it('closes an edit dialog without calling the API in mock mode', async () => {
+    vi.stubEnv('MODE', 'mock');
+    const user = userEvent.setup();
+    let putRequests = 0;
+
+    server.use(
+      http.get(BROKERS_URL, () => HttpResponse.json([makeBroker('broker-1', 'IOL')] satisfies BrokerResponse[])),
+      http.put(`${BROKERS_URL}/:brokerId`, () => {
+        putRequests += 1;
+        return HttpResponse.json(makeBroker('broker-1', 'BALANZ'));
+      }),
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BrokersPage />
+      </MemoryRouter>,
+    );
+
+    const brokerRow = within(await screen.findByRole('row', { name: /IOL/ }));
+    await user.click(brokerRow.getByRole('button', { name: 'Edit' }));
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }));
+
+    await waitFor(() => {
+      expect(putRequests).toBe(0);
+      expect(screen.queryByRole('dialog', { name: 'Edit Broker' })).not.toBeInTheDocument();
+    });
   });
 
   it('prevents duplicate submissions and closing the dialog while a broker is being added', async () => {
