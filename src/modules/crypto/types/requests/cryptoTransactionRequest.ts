@@ -1,7 +1,4 @@
-export interface CryptoAssetRequest {
-  coingeckoId: string;
-  coinMarketCapId: number;
-}
+import type { CryptoAssetRequest } from './cryptoAssetRequest.ts';
 
 export interface CryptoTransactionFeeRequest {
   amount: string;
