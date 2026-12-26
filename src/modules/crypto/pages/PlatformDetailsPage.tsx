@@ -167,6 +167,7 @@ function PlatformDetailsContent({
                     <div className="flex items-center justify-end gap-2">
                       <CryptoPositionActions
                         position={{
+                          holdingId: row.holdingId,
                           name: cryptoName,
                           ticker: row.symbol ?? '',
                           coingeckoId: row.coingeckoId,

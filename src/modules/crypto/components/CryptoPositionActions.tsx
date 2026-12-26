@@ -12,6 +12,7 @@ import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
 import type { CryptoCatalogCryptoResponse } from '@/modules/crypto/types/responses/cryptoCatalogResponse';
 
 interface CryptoPosition {
+  holdingId: string;
   name: string;
   ticker: string;
   coingeckoId: string;
