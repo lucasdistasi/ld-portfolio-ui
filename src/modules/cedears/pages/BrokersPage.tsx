@@ -7,6 +7,7 @@ import { BarChart2, Pencil, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { BrokerDialog } from '../components/BrokerDialog';
+import { DeleteBrokerDialog } from '../components/DeleteBrokerDialog';
 import { useGetBrokers } from '../hooks/useGetBrokers';
 import { usePostBroker } from '../hooks/usePostBroker';
 import { usePutBroker } from '../hooks/usePutBroker';
@@ -15,7 +16,8 @@ import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import type { BrokerRequest } from '../types/requests/brokerRequest';
 import type { BrokerResponse } from '../types/responses/brokerResponse';
 
-type BrokerDialogState = { mode: 'add' } | { mode: 'edit'; broker: BrokerResponse } | null;
+type BrokerDialogState =
+  { mode: 'add' } | { mode: 'edit'; broker: BrokerResponse } | { mode: 'delete'; broker: BrokerResponse } | null;
 
 export const BrokersPage = () => {
   useDocumentTitle('CEDEARs | Brokers');
@@ -47,13 +49,24 @@ export const BrokersPage = () => {
       </div>
 
       {brokerDialog && (
-        <BrokerDialog
-          key={brokerDialog.mode === 'edit' ? brokerDialog.broker.id : 'add'}
-          open
-          onClose={() => setBrokerDialog(null)}
-          onSave={handleSaveBroker}
-          broker={brokerDialog.mode === 'edit' ? brokerDialog.broker : undefined}
-        />
+        <>
+          {brokerDialog.mode !== 'delete' && (
+            <BrokerDialog
+              key={brokerDialog.mode === 'edit' ? brokerDialog.broker.id : 'add'}
+              open
+              onClose={() => setBrokerDialog(null)}
+              onSave={handleSaveBroker}
+              broker={brokerDialog.mode === 'edit' ? brokerDialog.broker : undefined}
+            />
+          )}
+          {brokerDialog.mode === 'delete' && (
+            <DeleteBrokerDialog
+              broker={brokerDialog.broker}
+              onClose={() => setBrokerDialog(null)}
+              onDeleted={() => setBrokerDialog(null)}
+            />
+          )}
+        </>
       )}
 
       {isLoading ? (
@@ -112,6 +125,11 @@ export const BrokersPage = () => {
                           className="hover:bg-accent gap-1 text-red-400 hover:text-red-300 disabled:pointer-events-auto disabled:cursor-not-allowed"
                           disabled={isFetching || !broker.canDelete}
                           title={!broker.canDelete ? 'This broker has associated CEDEARs' : undefined}
+                          onClick={() => {
+                            if (broker.canDelete) {
+                              setBrokerDialog({ mode: 'delete', broker });
+                            }
+                          }}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete

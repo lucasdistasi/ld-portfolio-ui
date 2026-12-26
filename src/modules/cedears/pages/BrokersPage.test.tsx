@@ -164,6 +164,102 @@ describe('Cedears BrokersPage', () => {
     });
   });
 
+  it('deletes a broker after confirmation and refreshes the broker list', async () => {
+    const user = userEvent.setup();
+    let brokers = [makeBroker('broker-1', 'IOL')];
+    let deletedBrokerId: string | undefined;
+
+    server.use(
+      http.get(BROKERS_URL, () => HttpResponse.json(brokers)),
+      http.delete(`${BROKERS_URL}/:brokerId`, ({ params }) => {
+        deletedBrokerId = String(params.brokerId);
+        brokers = [];
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BrokersPage />
+      </MemoryRouter>,
+    );
+
+    const brokerRow = within(await screen.findByRole('row', { name: /IOL/ }));
+    await user.click(brokerRow.getByRole('button', { name: 'Delete' }));
+    expect(await screen.findByRole('heading', { name: 'Delete IOL?' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Delete Broker' }));
+
+    await waitFor(() => {
+      expect(deletedBrokerId).toBe('broker-1');
+      expect(screen.queryByRole('heading', { name: 'Delete IOL?' })).not.toBeInTheDocument();
+    });
+    expect(await screen.findByText('No brokers found')).toBeInTheDocument();
+  });
+
+  it('closes a confirmed delete without calling the API in mock mode', async () => {
+    vi.stubEnv('MODE', 'mock');
+    const user = userEvent.setup();
+    let deleteRequests = 0;
+
+    server.use(
+      http.get(BROKERS_URL, () => HttpResponse.json([makeBroker('broker-1', 'IOL')] satisfies BrokerResponse[])),
+      http.delete(`${BROKERS_URL}/:brokerId`, () => {
+        deleteRequests += 1;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BrokersPage />
+      </MemoryRouter>,
+    );
+
+    const brokerRow = within(await screen.findByRole('row', { name: /IOL/ }));
+    await user.click(brokerRow.getByRole('button', { name: 'Delete' }));
+    await user.click(screen.getByRole('button', { name: 'Delete Broker' }));
+
+    await waitFor(() => {
+      expect(deleteRequests).toBe(0);
+      expect(screen.queryByRole('heading', { name: 'Delete IOL?' })).not.toBeInTheDocument();
+    });
+  });
+
+  it('keeps the delete confirmation open when the service rejects deletion', async () => {
+    const user = userEvent.setup();
+
+    server.use(
+      http.get(BROKERS_URL, () => HttpResponse.json([makeBroker('broker-1', 'IOL')] satisfies BrokerResponse[])),
+      http.delete(`${BROKERS_URL}/:brokerId`, () =>
+        HttpResponse.json(
+          {
+            type: 'about:blank',
+            title: 'Conflict',
+            status: 409,
+            detail: 'Broker has associated cedears',
+            errors: ['Cannot delete broker'],
+          },
+          { status: 409, headers: { 'Content-Type': 'application/problem+json' } },
+        ),
+      ),
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BrokersPage />
+      </MemoryRouter>,
+    );
+
+    const brokerRow = within(await screen.findByRole('row', { name: /IOL/ }));
+    await user.click(brokerRow.getByRole('button', { name: 'Delete' }));
+    await user.click(screen.getByRole('button', { name: 'Delete Broker' }));
+
+    expect(await screen.findByText('Conflict (409)')).toBeInTheDocument();
+    expect(screen.getByText('Cannot delete broker')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Delete IOL?' })).toBeInTheDocument();
+  });
+
   it('prevents duplicate submissions and closing the dialog while a broker is being added', async () => {
     const user = userEvent.setup();
     let postRequests = 0;
