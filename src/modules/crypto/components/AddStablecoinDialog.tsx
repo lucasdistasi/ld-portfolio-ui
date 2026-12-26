@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ApiError } from '@/shared/errors/ApiError';
@@ -8,16 +8,31 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Input } from '@/shared/shadcn/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
+import { useGetCryptoCatalog } from '@/modules/crypto/hooks/useGetCryptoCatalog';
 import { useUpsertStablecoinHolding } from '@/modules/crypto/hooks/useUpsertStablecoinHolding';
-import { stablecoinHoldingSchema, type StablecoinHoldingForm } from '@/modules/crypto/schemas/stablecoinHolding.schema';
+import {
+  createStablecoinHoldingSchema,
+  type StablecoinHoldingForm,
+} from '@/modules/crypto/schemas/stablecoinHolding.schema';
+import type { CryptoCatalogCryptoResponse } from '@/modules/crypto/types/responses/cryptoCatalogResponse';
 import { STABLECOIN_OPTIONS } from './addTransactionDialog.options';
 
 interface Props {
   open: boolean;
   onClose: () => void;
+  platformId?: string;
+  platformName?: string;
 }
 
-const STABLECOIN_CHOICES = STABLECOIN_OPTIONS.map(
+interface StablecoinChoice {
+  value: string;
+  label: string;
+  imageUrl: string;
+  coingeckoId: string;
+  coinmarketcapId: string;
+}
+
+const PREDEFINED_STABLECOIN_CHOICES = STABLECOIN_OPTIONS.map(
   ({ value, symbol, label, imageUrl, coingeckoId, coinmarketcapId }) => ({
     value,
     label: `${label.split(' — ')[1]} (${symbol})`,
@@ -27,13 +42,46 @@ const STABLECOIN_CHOICES = STABLECOIN_OPTIONS.map(
   }),
 );
 
-const EMPTY_FORM: StablecoinHoldingForm = {
+function mergeStablecoinChoices(userStablecoins: CryptoCatalogCryptoResponse[]): StablecoinChoice[] {
+  const choicesByCoinGeckoId = new Map<string, StablecoinChoice>();
+
+  PREDEFINED_STABLECOIN_CHOICES.forEach((choice) => {
+    choicesByCoinGeckoId.set(choice.coingeckoId.toLowerCase(), choice);
+  });
+
+  userStablecoins.forEach((crypto) => {
+    const key = crypto.coinGeckoId.toLowerCase();
+    if (choicesByCoinGeckoId.has(key)) return;
+
+    const name = crypto.name?.trim();
+    const ticker = crypto.ticker?.trim();
+    const label = name
+      ? ticker
+        ? `${name} (${ticker})`
+        : name
+      : ticker
+        ? `${ticker} (${crypto.coinGeckoId})`
+        : crypto.coinGeckoId;
+
+    choicesByCoinGeckoId.set(key, {
+      value: `catalog:${key}`,
+      label,
+      imageUrl: crypto.image ?? '/crypto-placeholder.svg',
+      coingeckoId: crypto.coinGeckoId,
+      coinmarketcapId: String(crypto.coinMarketCapId),
+    });
+  });
+
+  return [...choicesByCoinGeckoId.values()];
+}
+
+const createEmptyForm = (platformId = ''): StablecoinHoldingForm => ({
   stablecoinSelection: '',
   coingeckoId: '',
   coinmarketcapId: '',
   quantity: '',
-  platformId: '',
-};
+  platformId,
+});
 
 function StablecoinOptionLabel({ imageUrl, children }: { imageUrl: string; children: ReactNode }) {
   return (
@@ -53,26 +101,40 @@ function StablecoinOptionLabel({ imageUrl, children }: { imageUrl: string; child
   );
 }
 
-export function AddStablecoinDialog({ open, onClose }: Props) {
+export function AddStablecoinDialog({ open, onClose, platformId, platformName }: Props) {
   const [apiError, setApiError] = useState<ApiError | null>(null);
+  const { data: stablecoinCatalog } = useGetCryptoCatalog({ enabled: open, stablecoinsOnly: true });
+  const stablecoinChoices = useMemo(
+    () => mergeStablecoinChoices(stablecoinCatalog?.cryptos ?? []),
+    [stablecoinCatalog?.cryptos],
+  );
+  const schema = useMemo(
+    () => createStablecoinHoldingSchema(stablecoinChoices.map(({ value }) => value)),
+    [stablecoinChoices],
+  );
   const {
     control,
     register,
     handleSubmit,
     reset,
+    setValue,
     clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<StablecoinHoldingForm>({
-    resolver: zodResolver(stablecoinHoldingSchema),
-    defaultValues: EMPTY_FORM,
+    resolver: zodResolver(schema),
+    defaultValues: createEmptyForm(platformId),
   });
-  const { data: platforms = [], isLoading, isError } = useGetPlatforms();
+  const { data: platforms = [], isLoading, isError } = useGetPlatforms({ enabled: open && !platformId });
   const { mutateAsync } = useUpsertStablecoinHolding();
   const stablecoinSelection = useWatch({ control, name: 'stablecoinSelection' });
-  const selectedStablecoin = STABLECOIN_CHOICES.find(({ value }) => value === stablecoinSelection);
+  const selectedStablecoin = stablecoinChoices.find(({ value }) => value === stablecoinSelection);
+
+  useEffect(() => {
+    if (platformId) setValue('platformId', platformId);
+  }, [platformId, setValue]);
 
   const handleClose = () => {
-    reset(EMPTY_FORM);
+    reset(createEmptyForm(platformId));
     setApiError(null);
     onClose();
   };
@@ -156,7 +218,7 @@ export function AddStablecoinDialog({ open, onClose }: Props) {
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {STABLECOIN_CHOICES.map((stablecoin) => (
+                      {stablecoinChoices.map((stablecoin) => (
                         <SelectItem key={stablecoin.value} value={stablecoin.value}>
                           <StablecoinOptionLabel imageUrl={stablecoin.imageUrl}>
                             {stablecoin.label}
@@ -241,47 +303,60 @@ export function AddStablecoinDialog({ open, onClose }: Props) {
               <label htmlFor="stablecoin-platform" className="text-muted-foreground text-xs">
                 Platform
               </label>
-              <Controller
-                control={control}
-                name="platformId"
-                render={({ field }) => (
-                  <Select
-                    value={field.value}
-                    onValueChange={(value) => {
-                      field.onChange(value);
-                      clearErrors('platformId');
-                    }}
-                  >
-                    <SelectTrigger
-                      id="stablecoin-platform"
-                      aria-label="Platform"
-                      aria-invalid={!!errors.platformId}
-                      className={`bg-background border-border w-full ${
-                        errors.platformId ? 'border-red-500 focus-visible:ring-red-500' : ''
-                      }`}
+              {platformId ? (
+                <>
+                  <Input
+                    id="stablecoin-platform"
+                    aria-label="Platform"
+                    value={platformName ?? platformId}
+                    readOnly
+                    className="bg-background border-border"
+                  />
+                  <input type="hidden" {...register('platformId')} />
+                </>
+              ) : (
+                <Controller
+                  control={control}
+                  name="platformId"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={(value) => {
+                        field.onChange(value);
+                        clearErrors('platformId');
+                      }}
                     >
-                      <SelectValue placeholder="Select a platform" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {isLoading ? (
-                        <SelectItem value="loading" disabled>
-                          Loading platforms...
-                        </SelectItem>
-                      ) : platforms.length > 0 ? (
-                        platforms.map((platform) => (
-                          <SelectItem key={platform.id} value={platform.id}>
-                            {platform.name}
+                      <SelectTrigger
+                        id="stablecoin-platform"
+                        aria-label="Platform"
+                        aria-invalid={!!errors.platformId}
+                        className={`bg-background border-border w-full ${
+                          errors.platformId ? 'border-red-500 focus-visible:ring-red-500' : ''
+                        }`}
+                      >
+                        <SelectValue placeholder="Select a platform" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {isLoading ? (
+                          <SelectItem value="loading" disabled>
+                            Loading platforms...
                           </SelectItem>
-                        ))
-                      ) : (
-                        <SelectItem value="no-platforms" disabled>
-                          No platforms found
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
+                        ) : platforms.length > 0 ? (
+                          platforms.map((platform) => (
+                            <SelectItem key={platform.id} value={platform.id}>
+                              {platform.name}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value="no-platforms" disabled>
+                            No platforms found
+                          </SelectItem>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              )}
               {errors.platformId?.message && <p className="mt-1 text-xs text-red-400">{errors.platformId.message}</p>}
               {isError && <p className="text-xs text-red-400">Could not load platforms.</p>}
             </div>

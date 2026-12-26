@@ -9,6 +9,7 @@ export function useUpsertStablecoinHolding() {
     onSuccess: () => {
       void Promise.all([
         queryClient.invalidateQueries({ queryKey: ['getAllCryptoInsights'] }),
+        queryClient.invalidateQueries({ queryKey: ['getCryptoCatalog'] }),
         queryClient.invalidateQueries({ queryKey: ['getCryptoChanges'] }),
         queryClient.invalidateQueries({ queryKey: ['getAssetChanges'] }),
         queryClient.invalidateQueries({ queryKey: ['getCryptoDetails'] }),

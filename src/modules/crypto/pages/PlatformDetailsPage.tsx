@@ -6,6 +6,8 @@ import { Button } from '@/shared/shadcn/components/ui/button';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { DistributionChart } from '@/modules/crypto/components/DistributionChart';
 import { AddTransactionDialog } from '@/modules/crypto/components/AddTransactionDialog';
+import { AddStablecoinButton } from '@/modules/crypto/components/AddStablecoinButton';
+import { AddStablecoinDialog } from '@/modules/crypto/components/AddStablecoinDialog';
 import { CryptoPositionActions } from '@/modules/crypto/components/CryptoPositionActions';
 import { useGetPlatformDetails } from '@/modules/crypto/hooks/useGetPlatformDetails';
 import { toPlatformDetailsCryptoDistributionEntries } from '@/modules/crypto/utils/distributionAdapters';
@@ -19,6 +21,7 @@ import type { PlatformDetailsResponse } from '@/modules/crypto/types/responses/p
 export const PlatformDetailsPage = () => {
   const { id = '' } = useParams<{ id: string }>();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [stablecoinDialogOpen, setStablecoinDialogOpen] = useState(false);
   const { data, isLoading, error } = useGetPlatformDetails(id);
 
   const platformName = data?.platformInfo.name ?? 'Platform details';
@@ -28,9 +31,12 @@ export const PlatformDetailsPage = () => {
     <>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">{platformName}</h1>
-        <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
-          Add Crypto Transaction
-        </Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <AddStablecoinButton onClick={() => setStablecoinDialogOpen(true)} />
+          <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
+            Add Crypto Transaction
+          </Button>
+        </div>
       </div>
 
       {isLoading && !data ? (
@@ -49,6 +55,12 @@ export const PlatformDetailsPage = () => {
       ) : null}
 
       <AddTransactionDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
+      <AddStablecoinDialog
+        open={stablecoinDialogOpen}
+        onClose={() => setStablecoinDialogOpen(false)}
+        platformId={id}
+        platformName={data?.platformInfo.name}
+      />
     </>
   );
 };

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AddTransactionDialog } from '@/modules/crypto/components/AddTransactionDialog';
+import { AddStablecoinButton } from '@/modules/crypto/components/AddStablecoinButton';
 import { AddStablecoinDialog } from '@/modules/crypto/components/AddStablecoinDialog';
-import { STABLECOIN_OPTIONS } from '@/modules/crypto/components/addTransactionDialog.options';
 import { useGetAllCryptoInsights } from '@/modules/crypto/hooks/useGetAllCryptoInsights';
 import type { AllCryptoInsightResponse } from '@/modules/crypto/types/responses/allCryptoInsightsResponse';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
@@ -18,9 +18,6 @@ import { Eye } from 'lucide-react';
 
 type SortField = 'rank' | 'name' | 'price' | 'change24h' | 'change7d' | 'change30d' | 'balance';
 type SortDir = 'asc' | 'desc';
-
-const TETHER_IMAGE_URL =
-  STABLECOIN_OPTIONS.find(({ value }) => value === 'usdt')?.imageUrl ?? '/crypto-placeholder.svg';
 
 const currencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -121,19 +118,7 @@ const CryptosPage = () => {
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Cryptos</h1>
         <div className="flex flex-wrap justify-end gap-2">
-          <Button className="bg-[#26A17B] text-white hover:bg-[#218F6B]" onClick={() => setStablecoinDialogOpen(true)}>
-            <img
-              src={TETHER_IMAGE_URL}
-              alt=""
-              aria-hidden="true"
-              className="size-5 rounded-full object-contain"
-              onError={(event) => {
-                event.currentTarget.onerror = null;
-                event.currentTarget.src = '/crypto-placeholder.svg';
-              }}
-            />
-            Add Stablecoin
-          </Button>
+          <AddStablecoinButton onClick={() => setStablecoinDialogOpen(true)} />
           <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
             Add Crypto Transaction
           </Button>
