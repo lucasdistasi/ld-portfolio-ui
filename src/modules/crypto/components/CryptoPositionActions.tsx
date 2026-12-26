@@ -1,5 +1,7 @@
 import { useRef, useState, type SubmitEvent } from 'react';
 import { ArrowLeftRight, CircleHelp, Pencil } from 'lucide-react';
+import { ApiError } from '@/shared/errors/ApiError';
+import { DialogError } from '@/shared/components/DialogError';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Checkbox } from '@/shared/shadcn/components/ui/checkbox';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/shared/shadcn/components/ui/dialog';
@@ -8,8 +10,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
 import { useGetCryptoCatalog } from '@/modules/crypto/hooks/useGetCryptoCatalog';
+import { useMakeCryptoTransfer } from '@/modules/crypto/hooks/useMakeCryptoTransfer';
 import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
 import type { CryptoCatalogCryptoResponse } from '@/modules/crypto/types/responses/cryptoCatalogResponse';
+import type { CryptoTransferRequest } from '@/modules/crypto/types/requests/cryptoTransferRequest';
+import { createUuidV7 } from '@/modules/crypto/utils/createUuidV7';
 
 interface CryptoPosition {
   holdingId: string;
@@ -36,8 +41,11 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
   const [networkFeeCryptoId, setNetworkFeeCryptoId] = useState('');
   const [destinationPlatformId, setDestinationPlatformId] = useState('');
   const [sendFullQuantity, setSendFullQuantity] = useState(false);
+  const [transferError, setTransferError] = useState<ApiError | null>(null);
+  const previousTransferAttemptRef = useRef<{ request: CryptoTransferRequest; idempotencyKey: string } | null>(null);
   const cryptoCatalogQuery = useGetCryptoCatalog({ enabled: transferOpen, platformId });
   const platformsQuery = useGetPlatforms({ enabled: transferOpen });
+  const { mutateAsync: makeTransfer, isPending: isTransferPending } = useMakeCryptoTransfer();
   const feeCryptos = cryptoCatalogQuery.data?.cryptos ?? [];
   const selectedFeeCrypto = feeCryptos.find((crypto) => crypto.coinGeckoId === networkFeeCryptoId);
 
@@ -65,6 +73,8 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
     setNetworkFeeCryptoId('');
     setDestinationPlatformId('');
     setSendFullQuantity(false);
+    setTransferError(null);
+    previousTransferAttemptRef.current = null;
   };
 
   const openTransferDialog = () => {
@@ -74,6 +84,8 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
     setNetworkFeeCryptoId(position.coingeckoId);
     setDestinationPlatformId('');
     setSendFullQuantity(false);
+    setTransferError(null);
+    previousTransferAttemptRef.current = null;
   };
 
   const transferQuantityValue = Number(transferQuantity);
@@ -85,13 +97,49 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
     transferQuantityValue <= position.quantity;
   const hasNetworkFee = networkFee.trim() !== '';
   const isNetworkFeeValid =
-    !hasNetworkFee || (Number.isFinite(networkFeeValue) && networkFeeValue >= 0 && selectedFeeCrypto !== undefined);
+    !hasNetworkFee || (Number.isFinite(networkFeeValue) && networkFeeValue > 0 && selectedFeeCrypto !== undefined);
   const isTransferValid = isTransferQuantityValid && isNetworkFeeValid && destinationPlatformId !== '';
 
-  const handleTransferSubmit = (event: SubmitEvent<HTMLFormElement>) => {
+  const handleTransferSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!isTransferValid) return;
-    closeTransferDialog();
+    if (!isTransferValid || isTransferPending) return;
+
+    setTransferError(null);
+    if (import.meta.env.MODE === 'mock') {
+      closeTransferDialog();
+      return;
+    }
+
+    const fee =
+      hasNetworkFee && selectedFeeCrypto
+        ? {
+            amount: networkFee.trim(),
+            asset: {
+              coingeckoId: selectedFeeCrypto.coinGeckoId,
+              coinMarketCapId: selectedFeeCrypto.coinMarketCapId,
+            },
+          }
+        : undefined;
+    const request: CryptoTransferRequest = {
+      holdingId: position.holdingId,
+      targetPlatformId: destinationPlatformId,
+      quantityToTransfer: transferQuantity.trim(),
+      sendFullQuantity,
+      ...(fee ? { fee } : {}),
+    };
+    const previousAttempt = previousTransferAttemptRef.current;
+    const isRetryOfSameRequest =
+      previousAttempt !== null && JSON.stringify(previousAttempt.request) === JSON.stringify(request);
+    const idempotencyKey = isRetryOfSameRequest ? previousAttempt.idempotencyKey : createUuidV7();
+
+    previousTransferAttemptRef.current = { request, idempotencyKey };
+
+    try {
+      await makeTransfer({ request, idempotencyKey });
+      closeTransferDialog();
+    } catch (error) {
+      setTransferError(error instanceof ApiError ? error : new ApiError('Failed to transfer crypto'));
+    }
   };
 
   return (
@@ -168,13 +216,26 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
         </DialogContent>
       </Dialog>
 
-      <Dialog open={transferOpen} onOpenChange={(open) => !open && closeTransferDialog()}>
-        <DialogContent className="max-w-md">
+      <Dialog open={transferOpen} onOpenChange={(open) => !open && !isTransferPending && closeTransferDialog()}>
+        <DialogContent
+          className="max-w-md"
+          closeDisabled={isTransferPending}
+          onEscapeKeyDown={(event) => isTransferPending && event.preventDefault()}
+        >
           <DialogHeader>
             <DialogTitle>Transfer {position.name}</DialogTitle>
           </DialogHeader>
 
-          <form className="space-y-4 px-6 py-4" onSubmit={handleTransferSubmit}>
+          {transferError &&
+            (transferError.problem ? (
+              <DialogError problem={transferError.problem} />
+            ) : (
+              <div role="alert" className="mx-6 mt-6 mb-2 rounded-md border border-red-500/30 bg-red-500/5 p-3">
+                <p className="text-sm text-red-400">{transferError.message}</p>
+              </div>
+            ))}
+
+          <form className="space-y-4 px-6 py-4" onSubmit={(event) => void handleTransferSubmit(event)}>
             <div className="flex flex-col gap-1">
               <div className="flex items-center justify-between">
                 <label htmlFor="transfer-quantity" className="text-muted-foreground text-xs">
@@ -185,6 +246,7 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                   variant="link"
                   size="xs"
                   className="h-auto p-0 text-xs"
+                  disabled={isTransferPending}
                   onClick={() => setTransferQuantity(String(position.quantity))}
                 >
                   Max
@@ -198,7 +260,11 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                 max={isPrivacyModeEnabled ? undefined : position.quantity}
                 step={isPrivacyModeEnabled ? undefined : 'any'}
                 value={transferQuantity}
-                onChange={(event) => setTransferQuantity(event.target.value)}
+                onChange={(event) => {
+                  setTransferQuantity(event.target.value);
+                  setTransferError(null);
+                }}
+                disabled={isTransferPending}
                 aria-invalid={transferQuantity.trim() !== '' && !isTransferQuantityValid}
                 aria-describedby="transfer-quantity-hint"
                 className="bg-background border-border"
@@ -225,14 +291,22 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                   min={isPrivacyModeEnabled ? undefined : '0'}
                   step={isPrivacyModeEnabled ? undefined : 'any'}
                   value={networkFee}
-                  onChange={(event) => setNetworkFee(event.target.value)}
+                  onChange={(event) => {
+                    setNetworkFee(event.target.value);
+                    setTransferError(null);
+                  }}
+                  disabled={isTransferPending}
+                  aria-invalid={hasNetworkFee && !isNetworkFeeValid}
                   aria-label="Network fee amount"
                   className="bg-background border-border min-w-0 flex-1"
                 />
                 <Select
                   value={networkFeeCryptoId}
-                  onValueChange={setNetworkFeeCryptoId}
-                  disabled={cryptoCatalogQuery.isLoading || feeCryptos.length === 0}
+                  onValueChange={(value) => {
+                    setNetworkFeeCryptoId(value);
+                    setTransferError(null);
+                  }}
+                  disabled={isTransferPending || cryptoCatalogQuery.isLoading || feeCryptos.length === 0}
                 >
                   <SelectTrigger
                     id="transfer-network-fee-crypto"
@@ -270,12 +344,19 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                   Could not load cryptos for this platform.
                 </p>
               )}
+              {hasNetworkFee && !isNetworkFeeValid && (
+                <p className="text-xs text-red-400">Enter a fee greater than zero and select a fee crypto.</p>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <Checkbox
                 id="send-full-quantity"
                 checked={sendFullQuantity}
-                onCheckedChange={(checked) => setSendFullQuantity(checked === true)}
+                disabled={isTransferPending}
+                onCheckedChange={(checked) => {
+                  setSendFullQuantity(checked === true);
+                  setTransferError(null);
+                }}
               />
               <label htmlFor="send-full-quantity" className="text-sm">
                 Send full quantity
@@ -302,8 +383,11 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
               </label>
               <Select
                 value={destinationPlatformId}
-                onValueChange={setDestinationPlatformId}
-                disabled={platformsQuery.isLoading || destinationPlatforms.length === 0}
+                onValueChange={(value) => {
+                  setDestinationPlatformId(value);
+                  setTransferError(null);
+                }}
+                disabled={isTransferPending || platformsQuery.isLoading || destinationPlatforms.length === 0}
               >
                 <SelectTrigger
                   id="transfer-to-platform"
@@ -345,12 +429,17 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                 type="button"
                 variant="ghost"
                 className="text-muted-foreground hover:bg-accent"
+                disabled={isTransferPending}
                 onClick={closeTransferDialog}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700" disabled={!isTransferValid}>
-                Transfer
+              <Button
+                type="submit"
+                className="bg-blue-600 text-white hover:bg-blue-700"
+                disabled={!isTransferValid || isTransferPending}
+              >
+                {isTransferPending ? 'Transferring…' : 'Transfer'}
               </Button>
             </DialogFooter>
           </form>

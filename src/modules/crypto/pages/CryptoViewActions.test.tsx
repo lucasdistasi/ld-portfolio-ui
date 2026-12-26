@@ -2,8 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { cryptoBitcoinDetails, cryptoPlatformDetails } from '@/modules/mocks/data/crypto';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cryptoBitcoinDetails, cryptoPlatformDetails, cryptoPlatforms } from '@/modules/mocks/data/crypto';
 import { cryptoCatalog } from '@/modules/mocks/data/cryptoCatalog';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { cryptoHandlers } from '@/modules/mocks/handlers/crypto';
@@ -18,10 +18,15 @@ import { env } from '@/shared/config/env';
 const PLATFORM_ID = '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60';
 const CRYPTO_CATALOG_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/catalog`;
 const PLATFORMS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/platforms`;
+const TRANSFER_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/transfers`;
 
 describe('crypto row view actions', () => {
   beforeEach(() => {
     server.use(...cryptoHandlers, ...transactionHandlers);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('links each platform crypto holding to its CoinGecko detail route', async () => {
@@ -145,6 +150,125 @@ describe('crypto row view actions', () => {
     expect(screen.queryByRole('option', { name: 'Binance' })).not.toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Coinbase' })).not.toBeInTheDocument();
     expect(platformRequests).toBe(1);
+  });
+
+  it('sends a validated transfer and reuses the idempotency key only for retries of the same request', async () => {
+    const user = userEvent.setup();
+    const transferAttempts: { body: unknown; idempotencyKey: string | null }[] = [];
+    server.use(
+      http.post(TRANSFER_URL, async ({ request }) => {
+        transferAttempts.push({
+          body: await request.json(),
+          idempotencyKey: request.headers.get('Idempotency-Key'),
+        });
+
+        if (transferAttempts.length < 3) {
+          return HttpResponse.json(
+            { title: 'Temporary failure', status: 503, errors: ['Please retry'] },
+            { status: 503 },
+          );
+        }
+
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter initialEntries={['/cryptos/bitcoin']}>
+        <Routes>
+          <Route path="/cryptos/:id" element={<CryptoDetailsPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const binanceCell = await screen.findByRole('cell', { name: 'Binance' });
+    const binanceRow = binanceCell.closest('tr');
+    expect(binanceRow).not.toBeNull();
+    await user.click(within(binanceRow!).getByRole('button', { name: 'Transfer' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Transfer Bitcoin' });
+
+    const quantityInput = within(dialog).getByLabelText('Quantity to transfer');
+    await user.type(quantityInput, '0.05');
+    const feeInput = within(dialog).getByLabelText('Network fee amount');
+    await user.type(feeInput, '0');
+    expect(within(dialog).getByRole('button', { name: 'Transfer' })).toBeDisabled();
+
+    await user.clear(feeInput);
+    await user.type(feeInput, '0.001');
+    await waitFor(() =>
+      expect(within(dialog).getByRole('combobox', { name: 'Network fee crypto' })).toHaveTextContent('Bitcoin (BTC)'),
+    );
+    await user.click(within(dialog).getByRole('combobox', { name: 'To platform' }));
+    await user.click(await screen.findByRole('option', { name: 'Coinbase' }));
+
+    const submitButton = within(dialog).getByRole('button', { name: 'Transfer' });
+    await user.click(submitButton);
+    expect(await screen.findByText('Temporary failure (503)')).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Transfer Bitcoin' })).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Transfer' }));
+    expect(await screen.findByText('Temporary failure (503)')).toBeInTheDocument();
+
+    await user.clear(quantityInput);
+    await user.type(quantityInput, '0.04');
+    await user.click(within(dialog).getByRole('button', { name: 'Transfer' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Transfer Bitcoin' })).not.toBeInTheDocument());
+
+    const sourceHoldingId = cryptoBitcoinDetails.platforms.find(
+      ({ platformId }) => platformId === PLATFORM_ID,
+    )?.holdingId;
+    const destinationPlatformId = cryptoPlatforms.find(({ name }) => name === 'Coinbase')?.id;
+    expect(transferAttempts).toHaveLength(3);
+    expect(transferAttempts[0]?.body).toEqual({
+      holdingId: sourceHoldingId,
+      targetPlatformId: destinationPlatformId,
+      quantityToTransfer: '0.05',
+      sendFullQuantity: false,
+      fee: {
+        amount: '0.001',
+        asset: {
+          coingeckoId: cryptoCatalog[0]?.coinGeckoId,
+          coinMarketCapId: cryptoCatalog[0]?.coinMarketCapId,
+        },
+      },
+    });
+    expect(transferAttempts[0]?.idempotencyKey).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(transferAttempts[1]?.idempotencyKey).toBe(transferAttempts[0]?.idempotencyKey);
+    expect(transferAttempts[2]?.idempotencyKey).not.toBe(transferAttempts[0]?.idempotencyKey);
+  });
+
+  it('validates and closes without sending a transfer in mock mode', async () => {
+    const user = userEvent.setup();
+    let transferRequestCount = 0;
+    vi.stubEnv('MODE', 'mock');
+    server.use(
+      http.post(TRANSFER_URL, () => {
+        transferRequestCount += 1;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter initialEntries={['/cryptos/bitcoin']}>
+        <Routes>
+          <Route path="/cryptos/:id" element={<CryptoDetailsPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const binanceCell = await screen.findByRole('cell', { name: 'Binance' });
+    const binanceRow = binanceCell.closest('tr');
+    expect(binanceRow).not.toBeNull();
+    await user.click(within(binanceRow!).getByRole('button', { name: 'Transfer' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Transfer Bitcoin' });
+    await user.type(within(dialog).getByLabelText('Quantity to transfer'), '0.05');
+    await user.click(within(dialog).getByRole('combobox', { name: 'To platform' }));
+    await user.click(await screen.findByRole('option', { name: 'Coinbase' }));
+
+    await user.click(within(dialog).getByRole('button', { name: 'Transfer' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Transfer Bitcoin' })).not.toBeInTheDocument();
+    expect(transferRequestCount).toBe(0);
   });
 
   it('loads the fee crypto catalog for the source platform on platform details', async () => {
