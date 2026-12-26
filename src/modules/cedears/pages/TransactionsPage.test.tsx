@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse, delay } from 'msw';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PageResponse } from '@/shared/types/pageResponse';
 import type { CedearTransactionResponse } from '@/modules/transactions/types/responses/cedearTransactionResponse';
 import { env } from '@/shared/config/env';
@@ -12,6 +12,7 @@ import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { selectOptionWithKeyboard } from '@/test/selectOptionWithKeyboard';
 import { TransactionsPage } from './TransactionsPage';
 import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
+import { cedearHandlers } from '@/modules/mocks/handlers/cedears';
 
 const TRANSACTIONS_URL = `${env.api.transactionServiceApiBaseUrl}/v1/cedear-transactions`;
 const CEDEARS_TRANSACTIONS_URL = `${env.api.cedearsBalanceTrackerApiBaseUrl}/v1/transactions`;
@@ -114,6 +115,7 @@ describe('Cedears TransactionsPage', () => {
   afterEach(() => {
     localStorage.removeItem('privacy-mode');
     act(() => usePrivacyMode.setState({ isHidden: false }));
+    vi.unstubAllEnvs();
   });
 
   it('announces loading and then renders transactions returned by the API', async () => {
@@ -442,6 +444,38 @@ describe('Cedears TransactionsPage', () => {
     expect(await screen.findByRole('cell', { name: 'AAPL' })).toBeInTheDocument();
     expect(requests.length).toBeGreaterThan(1);
     expect(screen.queryByRole('dialog', { name: 'Add Cedear Transaction' })).not.toBeInTheDocument();
+  });
+
+  it('closes after a mock transaction POST without adding the transaction to the list', async () => {
+    vi.stubEnv('MODE', 'mock');
+    const user = userEvent.setup();
+    server.use(
+      http.get(TRANSACTIONS_URL, () => HttpResponse.json(pageResponse([transaction()], 0, 10))),
+      http.get(BROKERS_URL, () =>
+        HttpResponse.json([
+          {
+            id: 'broker-1',
+            name: 'IOL',
+            canEdit: true,
+            canDelete: true,
+          } satisfies BrokerResponse,
+        ]),
+      ),
+      ...cedearHandlers,
+    );
+
+    renderWithQueryClient(<TransactionsPage />);
+    expect(await screen.findByRole('cell', { name: 'SPY' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Add Cedear Transaction' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Cedear Transaction' });
+    await fillTransactionForm(user, dialog, { ticker: 'AAPL', quantity: '3', subtotal: '1250.50' });
+    await user.click(within(dialog).getByRole('button', { name: 'Add Transaction' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Add Cedear Transaction' })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole('cell', { name: 'AAPL' })).not.toBeInTheDocument();
   });
 
   it('keeps the transaction dialog open and displays API validation errors', async () => {

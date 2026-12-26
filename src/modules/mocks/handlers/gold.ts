@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw/http';
 import { env } from '@/shared/config/env.ts';
+import type { GoldTransactionRequest } from '@/modules/gold/types/requests/goldItemRequest.ts';
 import {
   createGoldBalanceHistory,
   goldBalanceByType,
@@ -14,6 +15,22 @@ const aurumApi = env.api.aurumBalanceTrackerApiBaseUrl;
 const goldApi = env.api.goldServiceApiBaseUrl;
 
 export const goldHandlers = [
+  http.post(`${aurumApi}/v1/aurum`, async ({ request }) => {
+    const transaction = (await request.json()) as GoldTransactionRequest;
+    const vault = goldVaults.find(({ id }) => id === transaction.vaultId);
+    const createdItem = {
+      id: crypto.randomUUID(),
+      price: transaction.usdPrice.toFixed(2),
+      grams: transaction.grams.toFixed(2),
+      karat: transaction.karat,
+      type: transaction.type,
+      description: transaction.description,
+      supplier: transaction.supplier,
+      vault: vault ?? { id: transaction.vaultId, name: '' },
+    };
+
+    return HttpResponse.json(createdItem, { status: 201 });
+  }),
   http.get(`${aurumApi}/v1/aurum`, ({ request }) =>
     HttpResponse.json(createPageResponse(goldItems, new URL(request.url))),
   ),
@@ -35,7 +52,6 @@ export const goldHandlers = [
   http.post(`${aurumApi}/v1/vaults`, async ({ request }) => {
     const { name } = (await request.json()) as { name: string };
     const vault = { id: crypto.randomUUID(), name: name.trim().toUpperCase() };
-    goldVaults.push(vault);
     return HttpResponse.json(vault, { status: 201 });
   }),
   http.get(`${aurumApi}/v1/total-balance`, () => HttpResponse.json(totalGoldBalance)),

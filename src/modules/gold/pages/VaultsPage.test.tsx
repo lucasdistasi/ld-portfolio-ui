@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse, delay } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { VaultResponse } from '@/modules/gold/types/responses/vaultResponse';
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
@@ -11,6 +11,10 @@ import { VaultsPage } from './VaultsPage';
 const VAULTS_URL = `${env.api.aurumBalanceTrackerApiBaseUrl}/v1/vaults`;
 
 describe('Gold VaultsPage', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('announces loading and renders the vaults returned by the API', async () => {
     const vaults: VaultResponse[] = [
       {
@@ -68,6 +72,32 @@ describe('Gold VaultsPage', () => {
     expect(await screen.findByRole('cell', { name: 'GUEST SAFE' })).toBeInTheDocument();
     expect(requests.length).toBeGreaterThan(1);
     expect(screen.queryByRole('dialog', { name: 'Add Vault' })).not.toBeInTheDocument();
+  });
+
+  it('closes after a mock POST without adding the vault to the list', async () => {
+    vi.stubEnv('MODE', 'mock');
+    const user = userEvent.setup();
+    let postRequests = 0;
+    server.use(
+      http.get(VAULTS_URL, () => HttpResponse.json([{ id: 'vault-1', name: 'HOME SAFE' }])),
+      http.post(VAULTS_URL, () => {
+        postRequests += 1;
+        return HttpResponse.json({ id: 'vault-2', name: 'GUEST SAFE' }, { status: 201 });
+      }),
+    );
+
+    renderWithQueryClient(<VaultsPage />);
+    await screen.findByRole('cell', { name: 'HOME SAFE' });
+    await user.click(screen.getByRole('button', { name: 'Add Vault' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Vault' });
+    await user.type(within(dialog).getByRole('textbox', { name: 'Vault Name' }), 'Guest Safe');
+    await user.click(within(dialog).getByRole('button', { name: 'Add Vault' }));
+
+    await waitFor(() => {
+      expect(postRequests).toBe(1);
+      expect(screen.queryByRole('dialog', { name: 'Add Vault' })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole('cell', { name: 'GUEST SAFE' })).not.toBeInTheDocument();
   });
 
   it('keeps the vault dialog open and displays server validation errors', async () => {

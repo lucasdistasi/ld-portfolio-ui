@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse, delay } from 'msw';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PageResponse } from '@/shared/types/pageResponse';
 import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse';
 import type { AurumResponse } from '@/modules/gold/types/responses/aurumResponse';
@@ -10,6 +10,7 @@ import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { selectOptionWithKeyboard } from '@/test/selectOptionWithKeyboard';
 import { server } from '@/test/server';
 import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
+import { goldHandlers } from '@/modules/mocks/handlers/gold';
 import { TransactionsPage } from './TransactionsPage';
 
 const TRANSACTIONS_URL = `${env.api.transactionServiceApiBaseUrl}/v1/gold-transactions`;
@@ -85,6 +86,7 @@ describe('Gold TransactionsPage', () => {
   afterEach(() => {
     localStorage.removeItem('privacy-mode');
     act(() => usePrivacyMode.setState({ isHidden: false }));
+    vi.unstubAllEnvs();
   });
 
   it('announces loading and renders transaction values from the API', async () => {
@@ -360,5 +362,30 @@ describe('Gold TransactionsPage', () => {
 
     await waitFor(() => expect(submittedItem).toMatchObject({ grams: 12.5, arsPrice: 1250000.5, usdPrice: 1250.5 }));
     expect(screen.queryByRole('dialog', { name: 'Add Gold Transaction' })).not.toBeInTheDocument();
+  });
+
+  it('closes after a mock POST without adding an optimistic transaction row', async () => {
+    vi.stubEnv('MODE', 'mock');
+    const user = userEvent.setup();
+    const existingTransaction = transaction({ date: '2026-09-10' });
+    server.use(
+      http.get(TRANSACTIONS_URL, () => HttpResponse.json(pageResponse([existingTransaction], 0, 10))),
+      ...goldHandlers,
+    );
+
+    renderWithQueryClient(<TransactionsPage />);
+    await screen.findByRole('cell', { name: 'September 10, 2026' });
+    await user.click(screen.getByRole('button', { name: 'Add Gold Transaction' }));
+
+    const dialog = screen.getByRole('dialog', { name: 'Add Gold Transaction' });
+    await fillItemForm(user, dialog);
+    fireEvent.change(within(dialog).getByLabelText('Date'), { target: { value: '2026-11-12' } });
+    await user.click(within(dialog).getByRole('button', { name: 'Add Item' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Add Gold Transaction' })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByText('Processing...')).not.toBeInTheDocument();
+    expect(screen.queryByRole('cell', { name: 'November 12, 2026' })).not.toBeInTheDocument();
   });
 });

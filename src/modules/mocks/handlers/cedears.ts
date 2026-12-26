@@ -17,6 +17,20 @@ import type { BrokerDetailsResponse } from '@/modules/cedears/types/responses/br
 const api = env.api.cedearsBalanceTrackerApiBaseUrl;
 
 export const cedearHandlers = [
+  http.post(`${api}/v1/brokers`, async ({ request }) => {
+    const { name } = (await request.json()) as { name: string };
+
+    return HttpResponse.json(
+      {
+        id: crypto.randomUUID(),
+        name,
+        canEdit: true,
+        canDelete: true,
+      },
+      { status: 201 },
+    );
+  }),
+  http.post(`${api}/v1/transactions`, () => new HttpResponse(null, { status: 204 })),
   http.get(`${api}/brokers/:brokerId`, ({ params }) => {
     const broker = brokers.find(({ id }) => id === String(params.brokerId));
 
