@@ -17,6 +17,7 @@ import { env } from '@/shared/config/env';
 
 const PLATFORM_ID = '3f1d4e8a-4b2c-4d9e-9f3a-1c2b3d4e5f60';
 const CRYPTO_CATALOG_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/catalog`;
+const PLATFORMS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/platforms`;
 
 describe('crypto row view actions', () => {
   beforeEach(() => {
@@ -108,6 +109,42 @@ describe('crypto row view actions', () => {
     expect(screen.queryByRole('option', { name: 'Binance' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('option', { name: 'Coinbase' }));
     await user.click(within(transferDialog).getByRole('button', { name: 'Cancel' }));
+  });
+
+  it('loads destination platforms from the API when Transfer opens and excludes the source platform', async () => {
+    const user = userEvent.setup();
+    let platformRequests = 0;
+    server.use(
+      http.get(PLATFORMS_URL, () => {
+        platformRequests += 1;
+        return HttpResponse.json([
+          { id: PLATFORM_ID, name: 'Binance', type: 'CEX', canEdit: false, canDelete: false },
+          { id: 'destination-platform-id', name: 'Live Destination', type: 'DEX', canEdit: false, canDelete: false },
+        ]);
+      }),
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter initialEntries={['/cryptos/bitcoin']}>
+        <Routes>
+          <Route path="/cryptos/:id" element={<CryptoDetailsPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const binanceCell = await screen.findByRole('cell', { name: 'Binance' });
+    const binanceRow = binanceCell.closest('tr');
+    expect(binanceRow).not.toBeNull();
+    expect(platformRequests).toBe(0);
+
+    await user.click(within(binanceRow!).getByRole('button', { name: 'Transfer' }));
+    const transferDialog = await screen.findByRole('dialog', { name: 'Transfer Bitcoin' });
+    await user.click(within(transferDialog).getByRole('combobox', { name: 'To platform' }));
+
+    expect(await screen.findByRole('option', { name: 'Live Destination' })).toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Binance' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('option', { name: 'Coinbase' })).not.toBeInTheDocument();
+    expect(platformRequests).toBe(1);
   });
 
   it('loads the fee crypto catalog for the source platform on platform details', async () => {

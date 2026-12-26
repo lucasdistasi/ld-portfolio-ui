@@ -157,6 +157,7 @@ function CryptoDetailsContent({
                   <div className="flex items-center justify-end gap-2">
                     <CryptoPositionActions
                       position={{
+                        holdingId: row.holdingId,
                         name: cryptoName,
                         ticker: cryptoTicker,
                         coingeckoId: cryptoCoingeckoId,
