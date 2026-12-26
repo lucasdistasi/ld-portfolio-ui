@@ -7,8 +7,8 @@ import { Input } from '@/shared/shadcn/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/shadcn/components/ui/select';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { usePrivacyMode } from '@/shared/hooks/usePrivacyMode';
-import { cryptoPlatforms } from '@/modules/mocks/data/crypto';
 import { useGetCryptoCatalog } from '@/modules/crypto/hooks/useGetCryptoCatalog';
+import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
 import type { CryptoCatalogCryptoResponse } from '@/modules/crypto/types/responses/cryptoCatalogResponse';
 
 interface CryptoPosition {
@@ -36,10 +36,11 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
   const [destinationPlatformId, setDestinationPlatformId] = useState('');
   const [sendFullQuantity, setSendFullQuantity] = useState(false);
   const cryptoCatalogQuery = useGetCryptoCatalog({ enabled: transferOpen, platformId });
+  const platformsQuery = useGetPlatforms({ enabled: transferOpen });
   const feeCryptos = cryptoCatalogQuery.data?.cryptos ?? [];
   const selectedFeeCrypto = feeCryptos.find((crypto) => crypto.coinGeckoId === networkFeeCryptoId);
 
-  const destinationPlatforms = cryptoPlatforms.filter((platform) => platform.id !== platformId);
+  const destinationPlatforms = (platformsQuery.data ?? []).filter((platform) => platform.id !== platformId);
 
   const closeEditDialog = () => {
     setEditOpen(false);
@@ -298,13 +299,17 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
               <label htmlFor="transfer-to-platform" className="text-muted-foreground text-xs">
                 To platform
               </label>
-              <Select value={destinationPlatformId} onValueChange={setDestinationPlatformId}>
+              <Select
+                value={destinationPlatformId}
+                onValueChange={setDestinationPlatformId}
+                disabled={platformsQuery.isLoading || destinationPlatforms.length === 0}
+              >
                 <SelectTrigger
                   id="transfer-to-platform"
                   aria-label="To platform"
                   className="bg-background border-border w-full"
                 >
-                  <SelectValue placeholder="Select a platform" />
+                  <SelectValue placeholder={platformsQuery.isLoading ? 'Loading platforms…' : 'Select a platform'} />
                 </SelectTrigger>
                 <SelectContent>
                   {destinationPlatforms.map((platform) => (
@@ -314,6 +319,25 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                   ))}
                 </SelectContent>
               </Select>
+              {platformsQuery.isError && (
+                <p role="alert" className="text-xs text-red-400">
+                  Could not load platforms.{' '}
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="xs"
+                    className="h-auto p-0 text-xs"
+                    onClick={() => void platformsQuery.refetch()}
+                  >
+                    Retry
+                  </Button>
+                </p>
+              )}
+              {!platformsQuery.isLoading && !platformsQuery.isError && destinationPlatforms.length === 0 && (
+                <p role="status" className="text-muted-foreground text-xs">
+                  No destination platforms available.
+                </p>
+              )}
             </div>
             <DialogFooter className="gap-2 p-0">
               <Button
