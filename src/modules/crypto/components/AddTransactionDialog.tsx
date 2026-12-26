@@ -11,7 +11,7 @@ import { useGetTransactionHoldings } from '@/modules/crypto/hooks/useGetTransact
 import { useMakeCEXTransaction } from '@/modules/crypto/hooks/useMakeCEXTransaction';
 import type { TransactionHoldingResponse } from '@/modules/crypto/types/responses/transactionHoldingsResponse';
 import type { CryptoTransactionRequest } from '@/modules/crypto/types/requests/cryptoTransactionRequest';
-import { createUuidV7 } from '@/modules/crypto/utils/createUuidV7';
+import { createUuidV7 } from '@/shared/utils/createUuidV7';
 import { TransactionFeeDateStep } from './TransactionFeeDateStep';
 import { TransactionOperationStep } from './TransactionOperationStep';
 import { TransactionReviewStep } from './TransactionReviewStep';

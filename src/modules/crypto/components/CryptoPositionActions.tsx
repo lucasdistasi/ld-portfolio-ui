@@ -1,5 +1,6 @@
 import { useRef, useState, type SubmitEvent } from 'react';
 import { ArrowLeftRight, CircleHelp, Pencil } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/shared/errors/ApiError';
 import { DialogError } from '@/shared/components/DialogError';
 import { Button } from '@/shared/shadcn/components/ui/button';
@@ -14,14 +15,15 @@ import { useMakeCryptoTransfer } from '@/modules/crypto/hooks/useMakeCryptoTrans
 import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
 import type { CryptoCatalogCryptoResponse } from '@/modules/crypto/types/responses/cryptoCatalogResponse';
 import type { CryptoTransferRequest } from '@/modules/crypto/types/requests/cryptoTransferRequest';
-import { createUuidV7 } from '@/modules/crypto/utils/createUuidV7';
+import { createUuidV7 } from '@/shared/utils/createUuidV7';
+import { addDecimalStrings, compareDecimalStrings, isPositiveDecimalWithinPrecision } from './transactionAmountMath';
 
 interface CryptoPosition {
   holdingId: string;
   name: string;
   ticker: string;
   coingeckoId: string;
-  quantity: number;
+  quantity: string;
 }
 
 interface Props {
@@ -31,6 +33,7 @@ interface Props {
 }
 
 export function CryptoPositionActions({ position, platformId, platformName }: Props) {
+  const queryClient = useQueryClient();
   const isPrivacyModeEnabled = usePrivacyMode((state) => state.isHidden);
   const [editOpen, setEditOpen] = useState(false);
   const [editQuantity, setEditQuantity] = useState('');
@@ -42,12 +45,15 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
   const [destinationPlatformId, setDestinationPlatformId] = useState('');
   const [sendFullQuantity, setSendFullQuantity] = useState(false);
   const [transferError, setTransferError] = useState<ApiError | null>(null);
+  const [isRefreshingSourceBalance, setIsRefreshingSourceBalance] = useState(false);
+  const sourceBalanceRefreshCountRef = useRef(0);
   const previousTransferAttemptRef = useRef<{ request: CryptoTransferRequest; idempotencyKey: string } | null>(null);
   const cryptoCatalogQuery = useGetCryptoCatalog({ enabled: transferOpen, platformId });
   const platformsQuery = useGetPlatforms({ enabled: transferOpen });
   const { mutateAsync: makeTransfer, isPending: isTransferPending } = useMakeCryptoTransfer();
   const feeCryptos = cryptoCatalogQuery.data?.cryptos ?? [];
   const selectedFeeCrypto = feeCryptos.find((crypto) => crypto.coinGeckoId === networkFeeCryptoId);
+  const transferCrypto = feeCryptos.find((crypto) => crypto.coinGeckoId === position.coingeckoId);
 
   const destinationPlatforms = (platformsQuery.data ?? []).filter((platform) => platform.id !== platformId);
 
@@ -77,6 +83,20 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
     previousTransferAttemptRef.current = null;
   };
 
+  const refreshSourceBalance = async () => {
+    sourceBalanceRefreshCountRef.current += 1;
+    setIsRefreshingSourceBalance(true);
+    try {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['getCryptoDetails', position.coingeckoId] }),
+        queryClient.invalidateQueries({ queryKey: ['getPlatformDetails', platformId] }),
+      ]);
+    } finally {
+      sourceBalanceRefreshCountRef.current -= 1;
+      if (sourceBalanceRefreshCountRef.current === 0) setIsRefreshingSourceBalance(false);
+    }
+  };
+
   const openTransferDialog = () => {
     setTransferOpen(true);
     setTransferQuantity('');
@@ -86,19 +106,68 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
     setSendFullQuantity(false);
     setTransferError(null);
     previousTransferAttemptRef.current = null;
+    void refreshSourceBalance();
   };
 
-  const transferQuantityValue = Number(transferQuantity);
-  const networkFeeValue = Number(networkFee);
+  const transferQuantityAmount = transferQuantity.trim();
+  const networkFeeAmount = networkFee.trim();
+  const hasTransferQuantity = transferQuantityAmount !== '';
+  const hasNetworkFee = networkFeeAmount !== '';
+  const isTransferQuantityAmountValid = hasTransferQuantity && isPositiveDecimalWithinPrecision(transferQuantityAmount);
+  const quantityToAvailableComparison = isTransferQuantityAmountValid
+    ? compareDecimalStrings(transferQuantityAmount, position.quantity)
+    : null;
+  const isNetworkFeeAmountValid = !hasNetworkFee || isPositiveDecimalWithinPrecision(networkFeeAmount);
+  const isNetworkFeeValid = !hasNetworkFee || (isNetworkFeeAmountValid && selectedFeeCrypto !== undefined);
+  const feeIsTransferAsset =
+    hasNetworkFee &&
+    isNetworkFeeAmountValid &&
+    transferCrypto !== undefined &&
+    selectedFeeCrypto?.coinGeckoId === transferCrypto.coinGeckoId &&
+    selectedFeeCrypto.coinMarketCapId === transferCrypto.coinMarketCapId;
+  const quantityToFeeComparison =
+    feeIsTransferAsset && isTransferQuantityAmountValid
+      ? compareDecimalStrings(transferQuantityAmount, networkFeeAmount)
+      : null;
+  const sourceDebitWithFee =
+    feeIsTransferAsset && isTransferQuantityAmountValid
+      ? addDecimalStrings(transferQuantityAmount, networkFeeAmount)
+      : null;
+  const sourceDebitToAvailableComparison =
+    sourceDebitWithFee !== null ? compareDecimalStrings(sourceDebitWithFee, position.quantity) : null;
+  const sourceBalanceCoversSameAssetFee = !feeIsTransferAsset
+    ? true
+    : sendFullQuantity
+      ? sourceDebitToAvailableComparison !== null && sourceDebitToAvailableComparison <= 0
+      : quantityToFeeComparison === 1;
   const isTransferQuantityValid =
-    transferQuantity.trim() !== '' &&
-    Number.isFinite(transferQuantityValue) &&
-    transferQuantityValue > 0 &&
-    transferQuantityValue <= position.quantity;
-  const hasNetworkFee = networkFee.trim() !== '';
-  const isNetworkFeeValid =
-    !hasNetworkFee || (Number.isFinite(networkFeeValue) && networkFeeValue > 0 && selectedFeeCrypto !== undefined);
-  const isTransferValid = isTransferQuantityValid && isNetworkFeeValid && destinationPlatformId !== '';
+    isTransferQuantityAmountValid &&
+    quantityToAvailableComparison !== null &&
+    quantityToAvailableComparison <= 0 &&
+    sourceBalanceCoversSameAssetFee;
+  const exceedsAvailableQuantity = quantityToAvailableComparison === 1;
+  const exceedsAvailableWithSameAssetFee =
+    feeIsTransferAsset && sendFullQuantity && sourceDebitToAvailableComparison === 1;
+  const transferQuantityError = !hasTransferQuantity
+    ? null
+    : !isTransferQuantityAmountValid
+      ? 'Enter a positive quantity with at most 20 integer and 18 decimal digits.'
+      : exceedsAvailableQuantity
+        ? 'Quantity cannot exceed the available amount.'
+        : exceedsAvailableWithSameAssetFee
+          ? 'Available balance must cover the quantity plus the network fee.'
+          : feeIsTransferAsset && !sendFullQuantity && quantityToFeeComparison !== null
+            ? 'Quantity must be greater than the fee when it is paid in the transferred crypto.'
+            : null;
+  const networkFeeError = !hasNetworkFee
+    ? null
+    : !isNetworkFeeAmountValid
+      ? 'Enter a positive fee with at most 20 integer and 18 decimal digits.'
+      : !selectedFeeCrypto && !cryptoCatalogQuery.isLoading && !cryptoCatalogQuery.isError
+        ? 'Select a fee crypto.'
+        : null;
+  const isTransferValid =
+    isTransferQuantityValid && isNetworkFeeValid && destinationPlatformId !== '' && !isRefreshingSourceBalance;
 
   const handleTransferSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -246,8 +315,11 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                   variant="link"
                   size="xs"
                   className="h-auto p-0 text-xs"
-                  disabled={isTransferPending}
-                  onClick={() => setTransferQuantity(String(position.quantity))}
+                  disabled={isTransferPending || isRefreshingSourceBalance}
+                  onClick={() => {
+                    setTransferQuantity(position.quantity);
+                    setTransferError(null);
+                  }}
                 >
                   Max
                 </Button>
@@ -264,20 +336,30 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                   setTransferQuantity(event.target.value);
                   setTransferError(null);
                 }}
-                disabled={isTransferPending}
-                aria-invalid={transferQuantity.trim() !== '' && !isTransferQuantityValid}
+                disabled={isTransferPending || isRefreshingSourceBalance}
+                aria-invalid={hasTransferQuantity && !isTransferQuantityValid}
                 aria-describedby="transfer-quantity-hint"
                 className="bg-background border-border"
               />
-              <p id="transfer-quantity-hint" className="text-muted-foreground text-xs">
-                Available:{' '}
-                <SensitiveValue>
-                  {position.quantity.toLocaleString('en-US', { maximumFractionDigits: 4 })}
-                </SensitiveValue>
-              </p>
-              {transferQuantity.trim() !== '' && !isTransferQuantityValid && (
-                <p className="text-xs text-red-400">
-                  Enter a quantity greater than zero and no more than the available amount.
+              <div className="flex items-center justify-between">
+                <p id="transfer-quantity-hint" className="text-muted-foreground text-xs">
+                  Available: <SensitiveValue>{position.quantity}</SensitiveValue>
+                </p>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="xs"
+                  className="h-auto p-0 text-xs"
+                  disabled={isTransferPending || isRefreshingSourceBalance}
+                  onClick={() => void refreshSourceBalance()}
+                >
+                  Refresh balance
+                </Button>
+              </div>
+              {transferQuantityError && <p className="text-xs text-red-400">{transferQuantityError}</p>}
+              {isRefreshingSourceBalance && (
+                <p role="status" className="text-muted-foreground text-xs">
+                  Refreshing source balance…
                 </p>
               )}
             </div>
@@ -295,7 +377,7 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                     setNetworkFee(event.target.value);
                     setTransferError(null);
                   }}
-                  disabled={isTransferPending}
+                  disabled={isTransferPending || isRefreshingSourceBalance}
                   aria-invalid={hasNetworkFee && !isNetworkFeeValid}
                   aria-label="Network fee amount"
                   className="bg-background border-border min-w-0 flex-1"
@@ -306,7 +388,12 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                     setNetworkFeeCryptoId(value);
                     setTransferError(null);
                   }}
-                  disabled={isTransferPending || cryptoCatalogQuery.isLoading || feeCryptos.length === 0}
+                  disabled={
+                    isTransferPending ||
+                    isRefreshingSourceBalance ||
+                    cryptoCatalogQuery.isLoading ||
+                    feeCryptos.length === 0
+                  }
                 >
                   <SelectTrigger
                     id="transfer-network-fee-crypto"
@@ -344,15 +431,13 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                   Could not load cryptos for this platform.
                 </p>
               )}
-              {hasNetworkFee && !isNetworkFeeValid && (
-                <p className="text-xs text-red-400">Enter a fee greater than zero and select a fee crypto.</p>
-              )}
+              {networkFeeError && <p className="text-xs text-red-400">{networkFeeError}</p>}
             </div>
             <div className="flex items-center gap-2">
               <Checkbox
                 id="send-full-quantity"
                 checked={sendFullQuantity}
-                disabled={isTransferPending}
+                disabled={isTransferPending || isRefreshingSourceBalance}
                 onCheckedChange={(checked) => {
                   setSendFullQuantity(checked === true);
                   setTransferError(null);
@@ -387,7 +472,12 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                   setDestinationPlatformId(value);
                   setTransferError(null);
                 }}
-                disabled={isTransferPending || platformsQuery.isLoading || destinationPlatforms.length === 0}
+                disabled={
+                  isTransferPending ||
+                  isRefreshingSourceBalance ||
+                  platformsQuery.isLoading ||
+                  destinationPlatforms.length === 0
+                }
               >
                 <SelectTrigger
                   id="transfer-to-platform"
@@ -429,7 +519,7 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                 type="button"
                 variant="ghost"
                 className="text-muted-foreground hover:bg-accent"
-                disabled={isTransferPending}
+                disabled={isTransferPending || isRefreshingSourceBalance}
                 onClick={closeTransferDialog}
               >
                 Cancel
@@ -437,7 +527,7 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
               <Button
                 type="submit"
                 className="bg-blue-600 text-white hover:bg-blue-700"
-                disabled={!isTransferValid || isTransferPending}
+                disabled={!isTransferValid || isTransferPending || isRefreshingSourceBalance}
               >
                 {isTransferPending ? 'Transferring…' : 'Transfer'}
               </Button>

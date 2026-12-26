@@ -161,7 +161,7 @@ function CryptoDetailsContent({
                         name: cryptoName,
                         ticker: cryptoTicker,
                         coingeckoId: cryptoCoingeckoId,
-                        quantity: Number(row.quantity),
+                        quantity: row.quantity,
                       }}
                       platformId={row.platformId}
                       platformName={row.platformName}
