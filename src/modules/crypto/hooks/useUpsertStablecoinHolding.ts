@@ -11,6 +11,8 @@ export function useUpsertStablecoinHolding() {
         queryClient.invalidateQueries({ queryKey: ['getAllCryptoInsights'] }),
         queryClient.invalidateQueries({ queryKey: ['getCryptoChanges'] }),
         queryClient.invalidateQueries({ queryKey: ['getAssetChanges'] }),
+        queryClient.invalidateQueries({ queryKey: ['getCryptoDetails'] }),
+        queryClient.invalidateQueries({ queryKey: ['getPlatformDetails'] }),
       ]);
     },
   });
