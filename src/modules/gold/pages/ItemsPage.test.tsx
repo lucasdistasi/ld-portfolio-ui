@@ -329,6 +329,7 @@ describe('Gold ItemsPage', () => {
     const user = userEvent.setup();
     const submittedItem = item({ id: 'gold-2', description: 'Gold bar 12.5 g', grams: '12.50' });
     let requestBody: unknown;
+    let idempotencyKey: string | null = null;
     let submitted = false;
     const requests: URL[] = [];
 
@@ -341,6 +342,7 @@ describe('Gold ItemsPage', () => {
       http.get(VAULTS_URL, () => HttpResponse.json([homeVault])),
       http.post(AURUM_URL, async ({ request }) => {
         requestBody = await request.json();
+        idempotencyKey = request.headers.get('Idempotency-Key');
         submitted = true;
         return HttpResponse.json({ id: 'gold-2', price: '1250.50', grams: '12.50', karat: 24 }, { status: 201 });
       }),
@@ -363,6 +365,7 @@ describe('Gold ItemsPage', () => {
         supplier: 'Casa de Moneda',
       }),
     );
+    expect(idempotencyKey).toMatch(/^[0-9a-f-]{36}$/i);
     expect(await screen.findByRole('cell', { name: 'Gold bar 12.5 g' })).toBeInTheDocument();
     expect(requests.length).toBeGreaterThan(1);
     expect(screen.queryByRole('dialog', { name: 'Add Gold Transaction' })).not.toBeInTheDocument();
