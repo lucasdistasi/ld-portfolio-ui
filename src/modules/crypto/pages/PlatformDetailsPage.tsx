@@ -9,6 +9,7 @@ import { AddTransactionDialog } from '@/modules/crypto/components/AddTransaction
 import { AddStablecoinButton } from '@/modules/crypto/components/AddStablecoinButton';
 import { AddStablecoinDialog } from '@/modules/crypto/components/AddStablecoinDialog';
 import { CryptoPositionActions } from '@/modules/crypto/components/CryptoPositionActions';
+import { BalanceCurrencyIcon } from '@/modules/crypto/components/BalanceCurrencyIcon';
 import { useGetPlatformDetails } from '@/modules/crypto/hooks/useGetPlatformDetails';
 import { toPlatformDetailsCryptoDistributionEntries } from '@/modules/crypto/utils/distributionAdapters';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
@@ -94,7 +95,8 @@ function PlatformDetailsContent({
       <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium tracking-wide uppercase">
+              <BalanceCurrencyIcon currency="USD" />
               Total Value (USD)
             </CardTitle>
           </CardHeader>
@@ -111,13 +113,13 @@ function PlatformDetailsContent({
 
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium tracking-wide uppercase">
+              <BalanceCurrencyIcon currency="BTC" />
               Total Value (BTC)
             </CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-semibold">
-              {/* TODO: Read the BTC balance when the platform insights endpoint adds it to the response. */}
               {details.balances.btc == null ? (
                 '—'
               ) : (

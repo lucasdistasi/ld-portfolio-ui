@@ -29,8 +29,12 @@ describe('CryptoDetailsPage', () => {
   it('shows every platform in the table and only the top limit plus backend Others in the chart', async () => {
     const { queryClient } = renderCryptoDetails('bitcoin');
 
-    expect(await screen.findByRole('heading', { name: 'Bitcoin Distribution' })).toBeInTheDocument();
+    const cryptoHeading = await screen.findByRole('heading', { name: /Bitcoin.*BTC/ });
+    expect(cryptoHeading.querySelector('img')).toHaveAttribute('src', cryptoBitcoinDetails.cryptoInfo.image);
     expect(await screen.findByText('Total Value (USD)')).toBeInTheDocument();
+
+    const usdCard = screen.getByText('Total Value (USD)').closest<HTMLElement>('[data-slot="card"]');
+    expect(usdCard?.querySelector('img')).toHaveAttribute('alt', 'Tether');
     expect(screen.getByText('Total Quantity')).toBeInTheDocument();
     expect(screen.getByText('$10,000.00')).toBeInTheDocument();
     expect(screen.getByText('0.5')).toBeInTheDocument();
@@ -57,7 +61,7 @@ describe('CryptoDetailsPage', () => {
   it('does not add an Others chart entry when the endpoint returns others null', async () => {
     renderCryptoDetails('ethereum');
 
-    expect(await screen.findByRole('heading', { name: 'Ethereum Distribution' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Ethereum.*ETH/ })).toBeInTheDocument();
 
     const table = await screen.findByRole('table');
     const tableRows = within(table).getAllByRole('row').slice(1);
@@ -73,6 +77,8 @@ describe('CryptoDetailsPage', () => {
     renderCryptoDetails('unpriced-crypto');
 
     expect(await screen.findByText('Total Quantity')).toBeInTheDocument();
+    const cryptoHeading = screen.getByRole('heading', { name: 'Unpriced-crypto' });
+    expect(cryptoHeading.querySelector('img')).toHaveAttribute('src', '/crypto-placeholder.svg');
     expect(screen.queryByText('$0.00')).not.toBeInTheDocument();
     expect(screen.queryByText('0.0%')).not.toBeInTheDocument();
     expect(screen.queryByText('0.00%')).not.toBeInTheDocument();
@@ -97,7 +103,7 @@ describe('CryptoDetailsPage', () => {
 
     renderCryptoDetails('bitcoin');
 
-    expect(screen.getByRole('heading', { name: 'Bitcoin Distribution' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Bitcoin' })).toBeInTheDocument();
     expect(screen.getByRole('status', { name: 'Loading crypto details' })).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
 
@@ -123,7 +129,7 @@ describe('CryptoDetailsPage', () => {
     renderCryptoDetails('bitcoin');
 
     expect(await screen.findByText('Error (503)')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Bitcoin Distribution' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Bitcoin' })).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
   });
 });

@@ -4,6 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { CryptoPositionActions } from '@/modules/crypto/components/CryptoPositionActions';
+import { BalanceCurrencyIcon } from '@/modules/crypto/components/BalanceCurrencyIcon';
 import { DistributionChart } from '@/modules/crypto/components/DistributionChart';
 import { useGetCryptoDetails } from '@/modules/crypto/hooks/useGetCryptoDetails';
 import {
@@ -26,7 +27,24 @@ export const CryptoDetailsPage = () => {
 
   return (
     <>
-      <h1 className="mb-6 text-2xl font-semibold">{title} Distribution</h1>
+      <h1 className="mb-6 flex items-center gap-3 text-2xl font-semibold">
+        {data && (
+          <img
+            src={data.cryptoInfo.image ?? '/crypto-placeholder.svg'}
+            alt=""
+            aria-hidden="true"
+            className="size-9 shrink-0 rounded-full object-cover"
+            onError={(event) => {
+              event.currentTarget.onerror = null;
+              event.currentTarget.src = '/crypto-placeholder.svg';
+            }}
+          />
+        )}
+        <span>{title}</span>
+        {data?.cryptoInfo.symbol && (
+          <span className="text-muted-foreground text-lg font-medium">({data.cryptoInfo.symbol})</span>
+        )}
+      </h1>
 
       {isLoading && !data ? (
         <div role="status" aria-label="Loading crypto details" className="space-y-6">
@@ -84,7 +102,8 @@ function CryptoDetailsContent({
       <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
-            <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
+            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium tracking-wide uppercase">
+              <BalanceCurrencyIcon currency="USD" />
               Total Value (USD)
             </CardTitle>
           </CardHeader>
