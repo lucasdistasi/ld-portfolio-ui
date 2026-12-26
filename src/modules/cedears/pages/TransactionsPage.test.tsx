@@ -389,6 +389,7 @@ describe('Cedears TransactionsPage', () => {
     const requests: URL[] = [];
     let getCount = 0;
     let submittedTransaction: unknown;
+    let idempotencyKey: string | null = null;
 
     server.use(
       http.get(TRANSACTIONS_URL, ({ request }) => {
@@ -409,6 +410,7 @@ describe('Cedears TransactionsPage', () => {
       ),
       http.post(CEDEARS_TRANSACTIONS_URL, async ({ request }) => {
         submittedTransaction = await request.json();
+        idempotencyKey = request.headers.get('Idempotency-Key');
         return new HttpResponse(null, { status: 204 });
       }),
     );
@@ -436,6 +438,7 @@ describe('Cedears TransactionsPage', () => {
         date: '2026-01-15T12:00',
       }),
     );
+    expect(idempotencyKey).toMatch(/^[0-9a-f-]{36}$/i);
     expect(await screen.findByRole('cell', { name: 'AAPL' })).toBeInTheDocument();
     expect(requests.length).toBeGreaterThan(1);
     expect(screen.queryByRole('dialog', { name: 'Add Cedear Transaction' })).not.toBeInTheDocument();

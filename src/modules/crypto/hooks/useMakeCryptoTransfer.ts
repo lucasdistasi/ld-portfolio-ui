@@ -22,13 +22,13 @@ export function useMakeCryptoTransfer() {
     },
   });
 
-  function invalidateTransferQueries() {
-    return Promise.all([
+  async function invalidateTransferQueries() {
+    await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['getCryptoDetails'] }),
       queryClient.invalidateQueries({ queryKey: ['getPlatformDetails'] }),
       queryClient.invalidateQueries({ queryKey: ['getAllCryptoInsights'] }),
       queryClient.invalidateQueries({ queryKey: ['getPlatformsBalanceInsights'] }),
       queryClient.invalidateQueries({ queryKey: ['getPlatformDistribution'] }),
-    ]).then(() => undefined);
+    ]);
   }
 }
