@@ -34,8 +34,12 @@ describe('PlatformDetailsPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'Binance' })).toBeInTheDocument();
     expect(screen.getByText('Total Value (USD)')).toBeInTheDocument();
+    const usdCard = screen.getByText('Total Value (USD)').closest<HTMLElement>('[data-slot="card"]');
+    expect(usdCard?.querySelector('img')).toHaveAttribute('alt', 'Tether');
     expect(screen.getByText('$47,676.40')).toBeInTheDocument();
     expect(screen.getByText('Total Value (BTC)')).toBeInTheDocument();
+    const btcCard = screen.getByText('Total Value (BTC)').closest<HTMLElement>('[data-slot="card"]');
+    expect(btcCard?.querySelector('img')).toHaveAttribute('alt', 'Bitcoin');
     expect(screen.getByText('₿ 0.7640')).toBeInTheDocument();
 
     const table = await screen.findByRole('table');
@@ -94,7 +98,7 @@ describe('PlatformDetailsPage', () => {
     });
   });
 
-  it('shows an em dash for BTC when the backend has not added that balance yet', async () => {
+  it('shows an em dash when the response omits its optional BTC balance', async () => {
     const responseWithoutBtc = {
       ...cryptoPlatformDetails,
       balances: { usd: cryptoPlatformDetails.balances.usd },

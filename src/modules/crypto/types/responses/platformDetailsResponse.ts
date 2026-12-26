@@ -15,7 +15,6 @@ export interface PlatformDetailsInfoResponse {
 
 export interface PlatformDetailsBalanceResponse {
   usd: string | null;
-  /** TODO - Optional future backend field, currently supplied by the MSW fixture only. */
   btc?: string | null;
 }
 
