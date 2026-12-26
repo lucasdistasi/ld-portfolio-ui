@@ -125,6 +125,8 @@ export const TransactionsPage = () => {
             usdPrice: Number(data.usdPrice),
           });
 
+          if (import.meta.env.MODE === 'mock') return;
+
           queryClient.setQueryData<PageResponse<GoldTransactionResponse>>(
             [
               'getGoldTransactions',

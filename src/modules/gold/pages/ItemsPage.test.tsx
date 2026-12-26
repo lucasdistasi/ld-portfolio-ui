@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse, delay } from 'msw';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PageResponse } from '@/shared/types/pageResponse';
 import type { AurumResponse } from '@/modules/gold/types/responses/aurumResponse';
 import type { GoldTransactionResponse } from '@/modules/transactions/types/responses/goldTransactionResponse';
@@ -110,6 +110,7 @@ describe('Gold ItemsPage', () => {
   afterEach(() => {
     localStorage.removeItem('privacy-mode');
     act(() => usePrivacyMode.setState({ isHidden: false }));
+    vi.unstubAllEnvs();
   });
 
   it('announces loading and renders item details and PnL from the API', async () => {
@@ -369,6 +370,28 @@ describe('Gold ItemsPage', () => {
     expect(await screen.findByRole('cell', { name: 'Gold bar 12.5 g' })).toBeInTheDocument();
     expect(requests.length).toBeGreaterThan(1);
     expect(screen.queryByRole('dialog', { name: 'Add Gold Transaction' })).not.toBeInTheDocument();
+  });
+
+  it('closes after a mock POST without adding the item to the list', async () => {
+    vi.stubEnv('MODE', 'mock');
+    const user = userEvent.setup();
+    let postRequests = 0;
+    server.use(
+      http.get(AURUM_URL, () => HttpResponse.json(pageResponse([item()], 0, 10))),
+      http.get(VAULTS_URL, () => HttpResponse.json([homeVault])),
+      http.post(AURUM_URL, () => {
+        postRequests += 1;
+        return HttpResponse.json(item({ id: 'gold-2' }), { status: 201 });
+      }),
+    );
+
+    await submitGoldItemForm(user);
+
+    await waitFor(() => {
+      expect(postRequests).toBe(1);
+      expect(screen.queryByRole('dialog', { name: 'Add Gold Transaction' })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole('cell', { name: 'Gold bar 12.5 g' })).not.toBeInTheDocument();
   });
 
   it('keeps the transaction dialog open and reports API validation failures', async () => {

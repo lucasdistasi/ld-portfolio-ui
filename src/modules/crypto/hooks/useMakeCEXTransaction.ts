@@ -20,6 +20,8 @@ export function useMakeCEXTransaction() {
         queryClient.invalidateQueries({ queryKey: ['getCryptoChanges'] }),
         queryClient.invalidateQueries({ queryKey: ['getAssetChanges'] }),
         queryClient.invalidateQueries({ queryKey: ['getCryptoTransactions'] }),
+        queryClient.invalidateQueries({ queryKey: ['getCryptoDetails'] }),
+        queryClient.invalidateQueries({ queryKey: ['getPlatformDetails'] }),
       ]);
     },
   });

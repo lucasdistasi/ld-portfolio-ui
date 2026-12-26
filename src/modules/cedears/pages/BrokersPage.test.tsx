@@ -7,6 +7,7 @@ import type { BrokerResponse } from '@/modules/cedears/types/responses/brokerRes
 import { env } from '@/shared/config/env';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
+import { cedearHandlers } from '@/modules/mocks/handlers/cedears';
 import { BrokersPage } from './BrokersPage';
 
 const BROKERS_URL = `${env.api.cedearsBalanceTrackerApiBaseUrl}/v1/brokers`;
@@ -89,6 +90,30 @@ describe('Cedears BrokersPage', () => {
     expect(await screen.findByRole('cell', { name: 'Balanz' })).toBeInTheDocument();
     expect(getRequests.length).toBeGreaterThan(1);
     expect(screen.queryByRole('dialog', { name: 'Add Broker' })).not.toBeInTheDocument();
+  });
+
+  it('closes the add dialog after a mock POST without adding the broker to the list', async () => {
+    vi.stubEnv('MODE', 'mock');
+    const user = userEvent.setup();
+
+    server.use(
+      http.get(BROKERS_URL, () => HttpResponse.json([makeBroker('broker-1', 'IOL')] satisfies BrokerResponse[])),
+      ...cedearHandlers,
+    );
+
+    renderWithQueryClient(
+      <MemoryRouter>
+        <BrokersPage />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByRole('cell', { name: 'IOL' })).toBeInTheDocument();
+    await openAndSubmitBrokerDialog(user, 'Balanz');
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Add Broker' })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole('cell', { name: 'Balanz' })).not.toBeInTheDocument();
   });
 
   it('updates an editable broker through the broker API', async () => {
