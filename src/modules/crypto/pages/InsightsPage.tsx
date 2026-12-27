@@ -22,10 +22,7 @@ import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useGetCryptoChanges } from '@/modules/crypto/hooks/useGetCryptoChanges.ts';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
-
-const BTC_IMAGE_URL = 'https://assets.coingecko.com/coins/images/1/standard/bitcoin.png?1696501400';
-const USDT_IMAGE_URL = 'https://assets.coingecko.com/coins/images/325/standard/Tether.png?1696501661';
-const USDC_IMAGE_URL = 'https://assets.coingecko.com/coins/images/6319/standard/USDC.png?1769615602';
+import { CRYPTO_IMAGES } from '../constants/cryptoImages';
 
 const MAX_AMOUNT_FONT_SIZE = 24;
 const MIN_AMOUNT_FONT_SIZE = 12;
@@ -184,7 +181,7 @@ function BitcoinValueCard({ summary }: { summary: CryptoInsightsSummaryResponse 
               {btcBalance === null ? '—' : <SensitiveValue>₿ {Number(btcBalance).toFixed(4)}</SensitiveValue>}
             </p>
           </div>
-          <img src={BTC_IMAGE_URL} alt="Bitcoin" className="h-10 w-10 shrink-0 rounded-full object-contain" />
+          <img src={CRYPTO_IMAGES.bitcoin} alt="Bitcoin" className="h-10 w-10 shrink-0 rounded-full object-contain" />
         </div>
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -229,12 +226,12 @@ function LiquidityCard({ summary }: { summary: CryptoInsightsSummaryResponse }) 
           </div>
           <div className="relative h-10 w-[68px] shrink-0" aria-label="USDT and USDC">
             <img
-              src={USDC_IMAGE_URL}
+              src={CRYPTO_IMAGES.usdCoin}
               alt="USDC"
               className="absolute top-0 right-0 h-10 w-10 rounded-full object-contain opacity-70"
             />
             <img
-              src={USDT_IMAGE_URL}
+              src={CRYPTO_IMAGES.tether}
               alt="USDT"
               className="absolute top-0 left-0 z-10 h-10 w-10 rounded-full object-contain"
             />

@@ -1,11 +1,7 @@
-import { STABLECOIN_OPTIONS } from './addTransactionDialog.options';
-
-const TETHER_IMAGE_URL =
-  STABLECOIN_OPTIONS.find(({ value }) => value === 'usdt')?.imageUrl ?? '/crypto-placeholder.svg';
-const BITCOIN_IMAGE_URL = 'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400';
+import { CRYPTO_IMAGES } from '../constants/cryptoImages';
 
 export function BalanceCurrencyIcon({ currency }: { currency: 'USD' | 'BTC' }) {
-  const imageUrl = currency === 'USD' ? TETHER_IMAGE_URL : BITCOIN_IMAGE_URL;
+  const imageUrl = currency === 'USD' ? CRYPTO_IMAGES.tether : CRYPTO_IMAGES.bitcoin;
   const alt = currency === 'USD' ? 'Tether' : 'Bitcoin';
 
   return (

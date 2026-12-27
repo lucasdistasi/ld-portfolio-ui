@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { env } from '@/shared/config/env';
+import { CRYPTO_IMAGES } from '@/modules/crypto/constants/cryptoImages';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
 import { AddStablecoinDialog } from './AddStablecoinDialog';
@@ -65,14 +66,8 @@ describe('AddStablecoinDialog', () => {
       '/crypto-placeholder.svg',
     );
     const usdCoinOption = screen.getByRole('option', { name: 'USD Coin (USDC)' });
-    expect(tetherOption.querySelector('img')).toHaveAttribute(
-      'src',
-      'https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661',
-    );
-    expect(usdCoinOption.querySelector('img')).toHaveAttribute(
-      'src',
-      'https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602',
-    );
+    expect(tetherOption.querySelector('img')).toHaveAttribute('src', CRYPTO_IMAGES.tether);
+    expect(usdCoinOption.querySelector('img')).toHaveAttribute('src', CRYPTO_IMAGES.usdCoin);
     expect(screen.getByRole('option', { name: 'Dai (DAI)' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'First Digital USD (FDUSD)' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Ethena USDe (USDe)' })).toBeInTheDocument();
@@ -80,10 +75,7 @@ describe('AddStablecoinDialog', () => {
     await waitFor(() => expect(requestedParams).toEqual([['stablecoinsOnly', 'true']]));
 
     await user.click(tetherOption);
-    expect(stablecoinCombobox.querySelector('img')).toHaveAttribute(
-      'src',
-      'https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661',
-    );
+    expect(stablecoinCombobox.querySelector('img')).toHaveAttribute('src', CRYPTO_IMAGES.tether);
 
     await user.click(stablecoinCombobox);
     await user.click(screen.getByRole('option', { name: 'Other' }));

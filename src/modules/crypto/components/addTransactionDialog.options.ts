@@ -1,4 +1,5 @@
 import type { FeeAssetOption, StablecoinOption } from './addTransactionDialog.types';
+import { CRYPTO_IMAGES } from '../constants/cryptoImages';
 
 export const STABLECOIN_OPTIONS: readonly StablecoinOption[] = [
   {
@@ -7,7 +8,7 @@ export const STABLECOIN_OPTIONS: readonly StablecoinOption[] = [
     label: 'USDT — Tether',
     coingeckoId: 'tether',
     coinmarketcapId: '825',
-    imageUrl: 'https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661',
+    imageUrl: CRYPTO_IMAGES.tether,
   },
   {
     value: 'usdc',
@@ -15,7 +16,7 @@ export const STABLECOIN_OPTIONS: readonly StablecoinOption[] = [
     label: 'USDC — USD Coin',
     coingeckoId: 'usd-coin',
     coinmarketcapId: '3408',
-    imageUrl: 'https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602',
+    imageUrl: CRYPTO_IMAGES.usdCoin,
   },
   {
     value: 'dai',
@@ -23,7 +24,7 @@ export const STABLECOIN_OPTIONS: readonly StablecoinOption[] = [
     label: 'DAI — Dai',
     coingeckoId: 'dai',
     coinmarketcapId: '4943',
-    imageUrl: 'https://coin-images.coingecko.com/coins/images/9956/large/Badge_Dai.png?1696509996',
+    imageUrl: CRYPTO_IMAGES.dai,
   },
   {
     value: 'fdusd',
@@ -31,7 +32,7 @@ export const STABLECOIN_OPTIONS: readonly StablecoinOption[] = [
     label: 'FDUSD — First Digital USD',
     coingeckoId: 'first-digital-usd',
     coinmarketcapId: '26081',
-    imageUrl: 'https://coin-images.coingecko.com/coins/images/31079/large/FDUSD_icon_black.png?1731097953',
+    imageUrl: CRYPTO_IMAGES.firstDigitalUsd,
   },
   {
     value: 'usde',
@@ -39,7 +40,7 @@ export const STABLECOIN_OPTIONS: readonly StablecoinOption[] = [
     label: 'USDe — Ethena USDe',
     coingeckoId: 'ethena-usde',
     coinmarketcapId: '29470',
-    imageUrl: 'https://coin-images.coingecko.com/coins/images/33613/large/usde.png?1733810059',
+    imageUrl: CRYPTO_IMAGES.ethenaUsde,
   },
 ];
 
