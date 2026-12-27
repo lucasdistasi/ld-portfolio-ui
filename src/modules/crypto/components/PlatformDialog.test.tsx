@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/shared/errors/ApiError';
@@ -25,6 +25,40 @@ describe('PlatformDialog', () => {
       expect(onSave).toHaveBeenCalledWith({ name: 'Ledger', type: 'HOT_WALLET' });
       expect(onClose).toHaveBeenCalledOnce();
     });
+  });
+
+  it('disables platform fields while saving is pending', async () => {
+    const user = userEvent.setup();
+    let resolveSave!: () => void;
+    const savePending = new Promise<void>((resolve) => {
+      resolveSave = resolve;
+    });
+    const onSave = vi.fn().mockReturnValue(savePending);
+    const onClose = vi.fn();
+
+    render(<PlatformDialog open onClose={onClose} onSave={onSave} />);
+
+    const nameInput = screen.getByLabelText('Name');
+    const typeSelect = screen.getByRole('combobox', { name: 'Type' });
+    await user.type(nameInput, 'Ledger');
+    await user.click(typeSelect);
+    await user.click(screen.getByRole('option', { name: 'CEX' }));
+    await user.click(screen.getByRole('button', { name: 'Add Platform' }));
+
+    expect(await screen.findByRole('button', { name: 'Adding...' })).toBeDisabled();
+    expect(nameInput).toBeDisabled();
+    expect(typeSelect).toBeDisabled();
+
+    await user.type(nameInput, 'Trezor');
+    await user.click(typeSelect);
+    expect(nameInput).toHaveValue('Ledger');
+    expect(screen.queryByRole('option', { name: 'DEX' })).not.toBeInTheDocument();
+
+    await act(async () => {
+      resolveSave();
+      await savePending;
+    });
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
   });
 
   it('loads the existing platform and updates it with the edited values', async () => {

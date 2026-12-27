@@ -89,64 +89,67 @@ export function PlatformDialog({ open, onClose, onSave, platform }: Props) {
             </div>
           ))}
 
-        <form className="space-y-4 px-6 py-4" onSubmit={(event) => void handleSubmit(onSubmit)(event)}>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="platform-name" className="text-muted-foreground text-xs">
-              Name
-            </label>
-            <Input
-              id="platform-name"
-              autoComplete="off"
-              maxLength={64}
-              {...register('name')}
-              aria-invalid={!!errors.name}
-              className={`bg-background border-border ${errors.name ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
-            />
-            {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name.message}</p>}
-          </div>
+        <form onSubmit={(event) => void handleSubmit(onSubmit)(event)}>
+          <fieldset disabled={isSubmitting} className="m-0 min-w-0 space-y-4 border-0 px-6 py-4">
+            <div className="flex flex-col gap-1">
+              <label htmlFor="platform-name" className="text-muted-foreground text-xs">
+                Name
+              </label>
+              <Input
+                id="platform-name"
+                autoComplete="off"
+                maxLength={64}
+                {...register('name')}
+                aria-invalid={!!errors.name}
+                className={`bg-background border-border ${errors.name ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
+              />
+              {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name.message}</p>}
+            </div>
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="platform-type" className="text-muted-foreground text-xs">
-              Type
-            </label>
-            <Select
-              value={type}
-              onValueChange={(value) => {
-                setType(value as PlatformType);
-                setTypeError(null);
-              }}
-            >
-              <SelectTrigger
-                id="platform-type"
-                className={`bg-background border-border w-full ${typeError ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
-                aria-invalid={!!typeError}
+            <div className="flex flex-col gap-1">
+              <label htmlFor="platform-type" className="text-muted-foreground text-xs">
+                Type
+              </label>
+              <Select
+                value={type}
+                disabled={isSubmitting}
+                onValueChange={(value) => {
+                  setType(value as PlatformType);
+                  setTypeError(null);
+                }}
               >
-                <SelectValue placeholder="Select a type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="CEX">CEX</SelectItem>
-                <SelectItem value="DEX">DEX</SelectItem>
-                <SelectItem value="HOT_WALLET">HOT WALLET</SelectItem>
-                <SelectItem value="COLD_WALLET">COLD WALLET</SelectItem>
-              </SelectContent>
-            </Select>
-            {typeError && <p className="mt-1 text-xs text-red-400">{typeError}</p>}
-          </div>
+                <SelectTrigger
+                  id="platform-type"
+                  className={`bg-background border-border w-full ${typeError ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
+                  aria-invalid={!!typeError}
+                >
+                  <SelectValue placeholder="Select a type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="CEX">CEX</SelectItem>
+                  <SelectItem value="DEX">DEX</SelectItem>
+                  <SelectItem value="HOT_WALLET">HOT WALLET</SelectItem>
+                  <SelectItem value="COLD_WALLET">COLD WALLET</SelectItem>
+                </SelectContent>
+              </Select>
+              {typeError && <p className="mt-1 text-xs text-red-400">{typeError}</p>}
+            </div>
 
-          <DialogFooter className="gap-2 p-0">
-            <Button
-              type="button"
-              variant="ghost"
-              className="text-muted-foreground hover:bg-accent"
-              onClick={handleClose}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700" disabled={isSubmitting}>
-              {getSubmitLabel(isEditing, isSubmitting)}
-            </Button>
-          </DialogFooter>
+            <DialogFooter className="gap-2 p-0">
+              <Button
+                type="button"
+                variant="ghost"
+                className="text-muted-foreground hover:bg-accent"
+                onClick={handleClose}
+                disabled={isSubmitting}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700" disabled={isSubmitting}>
+                {getSubmitLabel(isEditing, isSubmitting)}
+              </Button>
+            </DialogFooter>
+          </fieldset>
         </form>
       </DialogContent>
     </Dialog>

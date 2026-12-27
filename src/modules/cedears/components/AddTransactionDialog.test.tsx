@@ -151,6 +151,18 @@ describe('AddTransactionDialog', () => {
 
     expect(onAdd).toHaveBeenCalledTimes(1);
     expect(within(dialog).getByRole('button', { name: 'Adding...' })).toBeDisabled();
+    const tickerInput = within(dialog).getByRole('textbox', { name: 'Ticker' });
+    const brokerSelect = within(dialog).getByRole('combobox', { name: 'Broker' });
+    const transactionTypeSelect = within(dialog).getByRole('combobox', { name: 'Transaction type' });
+    expect(tickerInput).toBeDisabled();
+    expect(tickerInput).toHaveValue('SPY');
+    expect(brokerSelect).toBeDisabled();
+    expect(transactionTypeSelect).toBeDisabled();
+
+    await user.type(tickerInput, 'QQQ');
+    await user.click(brokerSelect);
+    expect(tickerInput).toHaveValue('SPY');
+    expect(screen.queryByRole('option', { name: 'IOL' })).not.toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('button', { name: 'Adding...' }));
     expect(onAdd).toHaveBeenCalledTimes(1);

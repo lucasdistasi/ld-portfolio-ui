@@ -27,12 +27,6 @@ const DialogContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { closeDisabled?: boolean }
 >(({ className, children, closeDisabled, ...props }, ref) => {
-  const {
-    onPointerDownOutside: externalOnPointerDownOutside,
-    onFocusOutside: externalOnFocusOutside,
-    ...restProps
-  } = props;
-
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -42,15 +36,7 @@ const DialogContent = React.forwardRef<
           'border-border bg-card text-card-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-1/2 left-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-xl border shadow-xl duration-200',
           className,
         )}
-        onPointerDownOutside={(e) => {
-          e.preventDefault();
-          externalOnPointerDownOutside?.(e);
-        }}
-        onFocusOutside={(e) => {
-          e.preventDefault();
-          externalOnFocusOutside?.(e);
-        }}
-        {...restProps}
+        {...props}
       >
         {children}
         <DialogClose
