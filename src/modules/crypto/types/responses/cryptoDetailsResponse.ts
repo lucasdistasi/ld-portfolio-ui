@@ -19,10 +19,12 @@ export interface CryptoDetailsInfoResponse {
 
 export interface CryptoDetailsPriceResponse {
   usd: string | null;
+  btc: string | null;
 }
 
 export interface CryptoDetailsBalanceResponse {
   usd: string | null;
+  btc: string | null;
 }
 
 export interface CryptoDetailsValuationResponse {

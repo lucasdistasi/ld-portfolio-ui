@@ -478,11 +478,13 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     image: 'https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400',
     price: {
       usd: '20000.00',
+      btc: '1',
     },
   },
   quantity: '0.5',
   balances: {
     usd: '10000.00',
+    btc: '0.5',
   },
   topPlatformsLimit: 10,
   platforms: [
@@ -493,6 +495,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
       quantity: '0.1',
       balances: {
         usd: '2000.00',
+        btc: '0.1',
       },
       allocationPercentage: 20,
     },
@@ -503,6 +506,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
       quantity: '0.075',
       balances: {
         usd: '1500.00',
+        btc: '0.075',
       },
       allocationPercentage: 15,
     },
@@ -513,6 +517,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
       quantity: '0.06',
       balances: {
         usd: '1200.00',
+        btc: '0.06',
       },
       allocationPercentage: 12,
     },
@@ -523,6 +528,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
       quantity: '0.05',
       balances: {
         usd: '1000.00',
+        btc: '0.05',
       },
       allocationPercentage: 10,
     },
@@ -533,6 +539,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
       quantity: '0.045',
       balances: {
         usd: '900.00',
+        btc: '0.045',
       },
       allocationPercentage: 9,
     },
@@ -543,6 +550,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
       quantity: '0.04',
       balances: {
         usd: '800.00',
+        btc: '0.04',
       },
       allocationPercentage: 8,
     },
@@ -553,6 +561,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
       quantity: '0.035',
       balances: {
         usd: '700.00',
+        btc: '0.035',
       },
       allocationPercentage: 7,
     },
@@ -563,6 +572,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
       quantity: '0.03',
       balances: {
         usd: '600.00',
+        btc: '0.03',
       },
       allocationPercentage: 6,
     },
@@ -573,6 +583,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
       quantity: '0.025',
       balances: {
         usd: '500.00',
+        btc: '0.025',
       },
       allocationPercentage: 5,
     },
@@ -583,6 +594,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
       quantity: '0.015',
       balances: {
         usd: '300.00',
+        btc: '0.015',
       },
       allocationPercentage: 3,
     },
@@ -593,6 +605,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
       quantity: '0.015',
       balances: {
         usd: '300.00',
+        btc: '0.015',
       },
       allocationPercentage: 3,
     },
@@ -603,6 +616,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
       quantity: '0.01',
       balances: {
         usd: '200.00',
+        btc: '0.01',
       },
       allocationPercentage: 2,
     },
@@ -612,6 +626,7 @@ export const cryptoBitcoinDetails: CryptoDetailsResponse = {
     quantity: '0.025',
     balances: {
       usd: '500.00',
+      btc: '0.025',
     },
     allocationPercentage: 5,
     platformCount: 2,
@@ -626,11 +641,13 @@ export const cryptoEthereumDetails: CryptoDetailsResponse = {
     image: 'https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628',
     price: {
       usd: '3500.00',
+      btc: '0.0525',
     },
   },
   quantity: '2.5',
   balances: {
     usd: '8750.00',
+    btc: '0.13125',
   },
   topPlatformsLimit: 10,
   platforms: [
@@ -641,6 +658,7 @@ export const cryptoEthereumDetails: CryptoDetailsResponse = {
       quantity: '1.75',
       balances: {
         usd: '6125.00',
+        btc: '0.091875',
       },
       allocationPercentage: 70,
     },
@@ -651,6 +669,7 @@ export const cryptoEthereumDetails: CryptoDetailsResponse = {
       quantity: '0.75',
       balances: {
         usd: '2625.00',
+        btc: '0.039375',
       },
       allocationPercentage: 30,
     },
@@ -666,12 +685,14 @@ export const cryptoUnpricedDetails: CryptoDetailsResponse = {
     image: null,
     price: {
       usd: null,
+      btc: null,
     },
     valuationStatus: 'UNAVAILABLE',
   },
   quantity: '0.5',
   balances: {
     usd: null,
+    btc: null,
   },
   valuation: {
     complete: false,
@@ -686,6 +707,7 @@ export const cryptoUnpricedDetails: CryptoDetailsResponse = {
       quantity: '0.5',
       balances: {
         usd: null,
+        btc: null,
       },
       allocationPercentage: null,
     },

@@ -9,7 +9,7 @@ const isNullableString = (value: unknown): value is string | null => value === n
 const isNullableNumber = (value: unknown): value is number | null => value === null || typeof value === 'number';
 
 function isBalance(value: unknown): boolean {
-  return isRecord(value) && isNullableString(value.usd);
+  return isRecord(value) && isNullableString(value.usd) && isNullableString(value.btc);
 }
 
 function isValuation(value: unknown): boolean {
@@ -50,6 +50,7 @@ function isCryptoDetailsResponse(value: unknown): value is CryptoDetailsResponse
     isNullableString(cryptoInfo.image) &&
     isRecord(cryptoInfo.price) &&
     isNullableString(cryptoInfo.price.usd) &&
+    isNullableString(cryptoInfo.price.btc) &&
     (cryptoInfo.valuationStatus === undefined ||
       cryptoInfo.valuationStatus === null ||
       cryptoInfo.valuationStatus === 'UNAVAILABLE');
