@@ -118,7 +118,6 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [step, setStep] = useState<DialogStep>(1);
   const [apiError, setApiError] = useState<ApiError | null>(null);
-  const [idempotencyKey, setIdempotencyKey] = useState(createUuidV7);
   const previousAttemptRef = useRef<{ request: CryptoTransactionRequest; key: string } | null>(null);
   const { mutateAsync, isPending: isSubmitting } = useMakeCEXTransaction();
   const {
@@ -488,13 +487,9 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
     const previousAttempt = previousAttemptRef.current;
     const isRetryOfSameRequest =
       previousAttempt !== null && JSON.stringify(previousAttempt.request) === JSON.stringify(request);
-    let requestKey = idempotencyKey;
-    if (previousAttempt) {
-      requestKey = isRetryOfSameRequest ? previousAttempt.key : createUuidV7();
-    }
+    const requestKey = isRetryOfSameRequest ? previousAttempt.key : createUuidV7();
 
     previousAttemptRef.current = { request, key: requestKey };
-    setIdempotencyKey(requestKey);
 
     try {
       await mutateAsync({ request, idempotencyKey: requestKey });
