@@ -406,7 +406,6 @@ describe('Gold ItemsPage', () => {
             title: 'Invalid gold item',
             status: 422,
             detail: 'The gold transaction could not be saved.',
-            instance: '/v1/aurum',
             errors: ['The selected vault is unavailable.'],
           },
           { status: 422 },

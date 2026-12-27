@@ -372,7 +372,6 @@ describe('Cedears BrokersPage', () => {
             title: 'Broker already exists',
             status: 409,
             detail: 'A broker with this name already exists.',
-            instance: '/v1/brokers',
             errors: ['Choose a different broker name.'],
           },
           { status: 409 },

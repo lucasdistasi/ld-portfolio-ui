@@ -224,7 +224,6 @@ describe('CedearsPage', () => {
             title: 'Service unavailable',
             status: 503,
             detail: 'The CEDEAR service is temporarily unavailable.',
-            instance: '/v1/insights/cedears',
             errors: [],
           },
           { status: 503 },

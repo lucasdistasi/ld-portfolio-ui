@@ -291,7 +291,6 @@ describe('Cedears InsightsPage', () => {
               title: 'Service unavailable',
               status: 503,
               detail: 'Balance history is unavailable for this range.',
-              instance: '/v1/insights/balances/history',
               errors: [],
             },
             { status: 503 },

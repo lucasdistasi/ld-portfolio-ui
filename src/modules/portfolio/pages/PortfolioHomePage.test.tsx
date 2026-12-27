@@ -185,13 +185,12 @@ function registerDashboardHandlers() {
   return historyRequests;
 }
 
-function serviceUnavailable(instance: string) {
+function serviceUnavailable(endpoint: string) {
   return HttpResponse.json(
     {
       title: 'Service unavailable',
       status: 503,
-      detail: `The portfolio service is unavailable (${instance}).`,
-      instance,
+      detail: `The portfolio service is unavailable (${endpoint}).`,
       errors: [],
     },
     { status: 503 },

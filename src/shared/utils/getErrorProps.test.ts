@@ -8,7 +8,6 @@ const problem: ProblemDetailResponse = {
   title: 'Validation failed',
   status: 422,
   detail: 'One or more fields are invalid.',
-  instance: '/v1/transactions',
   errors: ['Ticker is required'],
 };
 

@@ -39,7 +39,6 @@ describe('ErrorPage', () => {
       title: 'Service unavailable',
       status: 503,
       detail: 'The service is temporarily unavailable.',
-      instance: '/api',
       errors: [],
     };
     renderErrorPage(new ApiError('Request failed', problem));

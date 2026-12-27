@@ -25,13 +25,12 @@ afterEach(() => {
   act(() => usePrivacyMode.setState({ isHidden: false }));
 });
 
-function serviceUnavailable(instance: string) {
+function serviceUnavailable(endpoint: string) {
   return HttpResponse.json(
     {
       title: 'Service unavailable',
       status: 503,
-      detail: `The gold service is unavailable (${instance}).`,
-      instance,
+      detail: `The gold service is unavailable (${endpoint}).`,
       errors: [],
     },
     { status: 503 },
