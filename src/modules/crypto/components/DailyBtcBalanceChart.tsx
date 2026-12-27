@@ -75,9 +75,8 @@ export function DailyBtcBalanceChart() {
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="text-foreground text-base font-semibold">{RANGE_LABELS[range]}</CardTitle>
-          {isLoading ? (
-            <Skeleton className="h-5 w-28" />
-          ) : hasValuedData && absoluteChange !== null ? (
+          {isLoading && <Skeleton className="h-5 w-28" />}
+          {!isLoading && hasValuedData && absoluteChange !== null && (
             <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
               <TrendIcon className="h-4 w-4" />
               <SensitiveValue>
@@ -90,7 +89,7 @@ export function DailyBtcBalanceChart() {
                 </span>
               )}
             </span>
-          ) : null}
+          )}
         </div>
 
         <div className="md:hidden">
@@ -129,9 +128,8 @@ export function DailyBtcBalanceChart() {
       </CardHeader>
 
       <CardContent className="pt-2">
-        {isLoading ? (
-          <Skeleton className="h-96 w-full" />
-        ) : error ? (
+        {isLoading && <Skeleton className="h-96 w-full" />}
+        {!isLoading && error && (
           <div role="alert" className="flex h-96 flex-col items-center justify-center gap-3">
             <p className="text-sm font-medium text-red-400">
               {errorMessage ?? 'Unable to load BTC balance history. Please try again.'}
@@ -140,13 +138,15 @@ export function DailyBtcBalanceChart() {
               {isFetching ? 'Retrying…' : 'Retry'}
             </Button>
           </div>
-        ) : !hasValuedData ? (
+        )}
+        {!isLoading && !error && !hasValuedData && (
           <div className="flex h-96 items-center justify-center">
             <p className="text-muted-foreground text-center text-sm">
               Not enough valued BTC history for this time range. Try selecting a different range.
             </p>
           </div>
-        ) : (
+        )}
+        {!isLoading && !error && hasValuedData && (
           <ChartContainer config={chartConfig} className="h-96 w-full">
             <AreaChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
               <defs>

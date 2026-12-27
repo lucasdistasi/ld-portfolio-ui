@@ -144,11 +144,17 @@ export function PlatformDialog({ open, onClose, onSave, platform }: Props) {
               Cancel
             </Button>
             <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700" disabled={isSubmitting}>
-              {isSubmitting ? (isEditing ? 'Saving...' : 'Adding...') : isEditing ? 'Save Changes' : 'Add Platform'}
+              {getSubmitLabel(isEditing, isSubmitting)}
             </Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
   );
+}
+
+function getSubmitLabel(isEditing: boolean, isSubmitting: boolean) {
+  if (isSubmitting) return isEditing ? 'Saving...' : 'Adding...';
+  if (isEditing) return 'Save Changes';
+  return 'Add Platform';
 }

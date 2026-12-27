@@ -35,9 +35,6 @@ interface Props {
 export function CryptoPositionActions({ position, platformId, platformName }: Props) {
   const queryClient = useQueryClient();
   const isPrivacyModeEnabled = usePrivacyMode((state) => state.isHidden);
-  const [editOpen, setEditOpen] = useState(false);
-  const [editQuantity, setEditQuantity] = useState('');
-  const editQuantityInputRef = useRef<HTMLInputElement>(null);
   const [transferOpen, setTransferOpen] = useState(false);
   const [transferQuantity, setTransferQuantity] = useState('');
   const [networkFee, setNetworkFee] = useState('');
@@ -56,21 +53,6 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
   const transferCrypto = feeCryptos.find((crypto) => crypto.coinGeckoId === position.coingeckoId);
 
   const destinationPlatforms = (platformsQuery.data ?? []).filter((platform) => platform.id !== platformId);
-
-  const closeEditDialog = () => {
-    setEditOpen(false);
-    setEditQuantity('');
-  };
-
-  const openEditDialog = () => {
-    setEditQuantity(String(position.quantity));
-    setEditOpen(true);
-  };
-
-  const handleEditSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    closeEditDialog();
-  };
 
   const closeTransferDialog = () => {
     setTransferOpen(false);
@@ -135,11 +117,13 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
       : null;
   const sourceDebitToAvailableComparison =
     sourceDebitWithFee !== null ? compareDecimalStrings(sourceDebitWithFee, position.quantity) : null;
-  const sourceBalanceCoversSameAssetFee = !feeIsTransferAsset
-    ? true
-    : sendFullQuantity
-      ? sourceDebitToAvailableComparison !== null && sourceDebitToAvailableComparison <= 0
-      : quantityToFeeComparison === 1;
+  let sourceBalanceCoversSameAssetFee = true;
+  if (feeIsTransferAsset && sendFullQuantity) {
+    sourceBalanceCoversSameAssetFee =
+      sourceDebitToAvailableComparison !== null && sourceDebitToAvailableComparison <= 0;
+  } else if (feeIsTransferAsset) {
+    sourceBalanceCoversSameAssetFee = quantityToFeeComparison === 1;
+  }
   const isTransferQuantityValid =
     isTransferQuantityAmountValid &&
     quantityToAvailableComparison !== null &&
@@ -148,24 +132,27 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
   const exceedsAvailableQuantity = quantityToAvailableComparison === 1;
   const exceedsAvailableWithSameAssetFee =
     feeIsTransferAsset && sendFullQuantity && sourceDebitToAvailableComparison === 1;
-  const transferQuantityError = !hasTransferQuantity
-    ? null
-    : !isTransferQuantityAmountValid
-      ? 'Enter a positive quantity with at most 20 integer and 18 decimal digits.'
-      : exceedsAvailableQuantity
-        ? 'Quantity cannot exceed the available amount.'
-        : exceedsAvailableWithSameAssetFee
-          ? 'Available balance must cover the quantity plus the network fee.'
-          : feeIsTransferAsset && !sendFullQuantity && quantityToFeeComparison !== null
-            ? 'Quantity must be greater than the fee when it is paid in the transferred crypto.'
-            : null;
-  const networkFeeError = !hasNetworkFee
-    ? null
-    : !isNetworkFeeAmountValid
-      ? 'Enter a positive fee with at most 20 integer and 18 decimal digits.'
-      : !selectedFeeCrypto && !cryptoCatalogQuery.isLoading && !cryptoCatalogQuery.isError
-        ? 'Select a fee crypto.'
-        : null;
+  let transferQuantityError: string | null = null;
+  if (hasTransferQuantity) {
+    if (!isTransferQuantityAmountValid) {
+      transferQuantityError = 'Enter a positive quantity with at most 20 integer and 18 decimal digits.';
+    } else if (exceedsAvailableQuantity) {
+      transferQuantityError = 'Quantity cannot exceed the available amount.';
+    } else if (exceedsAvailableWithSameAssetFee) {
+      transferQuantityError = 'Available balance must cover the quantity plus the network fee.';
+    } else if (feeIsTransferAsset && !sendFullQuantity && quantityToFeeComparison !== null) {
+      transferQuantityError = 'Quantity must be greater than the fee when it is paid in the transferred crypto.';
+    }
+  }
+
+  let networkFeeError: string | null = null;
+  if (hasNetworkFee) {
+    if (!isNetworkFeeAmountValid) {
+      networkFeeError = 'Enter a positive fee with at most 20 integer and 18 decimal digits.';
+    } else if (!selectedFeeCrypto && !cryptoCatalogQuery.isLoading && !cryptoCatalogQuery.isError) {
+      networkFeeError = 'Select a fee crypto.';
+    }
+  }
   const isTransferValid =
     isTransferQuantityValid && isNetworkFeeValid && destinationPlatformId !== '' && !isRefreshingSourceBalance;
 
@@ -217,8 +204,9 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
         type="button"
         size="sm"
         variant="ghost"
-        className="text-muted-foreground hover:text-foreground hover:bg-accent gap-1"
-        onClick={openEditDialog}
+        className="text-muted-foreground gap-1 disabled:pointer-events-auto disabled:cursor-not-allowed"
+        disabled
+        title="Editing crypto holdings is not available yet."
       >
         <Pencil className="h-3.5 w-3.5" />
         Edit
@@ -234,57 +222,6 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
         Transfer
       </Button>
 
-      <Dialog open={editOpen} onOpenChange={(open) => !open && closeEditDialog()}>
-        <DialogContent
-          className="max-w-md"
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            editQuantityInputRef.current?.focus();
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle>Edit {position.name}</DialogTitle>
-          </DialogHeader>
-
-          <form className="space-y-4 px-6 py-4" onSubmit={handleEditSubmit}>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="edit-platform-name" className="text-muted-foreground text-xs">
-                Platform
-              </label>
-              <Input id="edit-platform-name" value={platformName} readOnly className="bg-muted/40 border-border" />
-            </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="edit-crypto-quantity" className="text-muted-foreground text-xs">
-                Quantity
-              </label>
-              <Input
-                id="edit-crypto-quantity"
-                type={isPrivacyModeEnabled ? 'password' : 'number'}
-                inputMode={isPrivacyModeEnabled ? 'decimal' : undefined}
-                step={isPrivacyModeEnabled ? undefined : 'any'}
-                value={editQuantity}
-                onChange={(event) => setEditQuantity(event.target.value)}
-                className="bg-background border-border"
-                ref={editQuantityInputRef}
-              />
-            </div>
-            <DialogFooter className="gap-2 p-0">
-              <Button
-                type="button"
-                variant="ghost"
-                className="text-muted-foreground hover:bg-accent"
-                onClick={closeEditDialog}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700">
-                Save
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
       <Dialog open={transferOpen} onOpenChange={(open) => !open && !isTransferPending && closeTransferDialog()}>
         <DialogContent
           className="max-w-md"
@@ -295,14 +232,12 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
             <DialogTitle>Transfer {position.name}</DialogTitle>
           </DialogHeader>
 
-          {transferError &&
-            (transferError.problem ? (
-              <DialogError problem={transferError.problem} />
-            ) : (
-              <div role="alert" className="mx-6 mt-6 mb-2 rounded-md border border-red-500/30 bg-red-500/5 p-3">
-                <p className="text-sm text-red-400">{transferError.message}</p>
-              </div>
-            ))}
+          {transferError?.problem && <DialogError problem={transferError.problem} />}
+          {transferError && !transferError.problem && (
+            <div role="alert" className="mx-6 mt-6 mb-2 rounded-md border border-red-500/30 bg-red-500/5 p-3">
+              <p className="text-sm text-red-400">{transferError.message}</p>
+            </div>
+          )}
 
           <form className="space-y-4 px-6 py-4" onSubmit={(event) => void handleTransferSubmit(event)}>
             <div className="flex flex-col gap-1">

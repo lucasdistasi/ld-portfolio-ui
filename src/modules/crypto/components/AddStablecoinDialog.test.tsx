@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { env } from '@/shared/config/env';
+import { CRYPTO_IMAGES } from '@/modules/crypto/constants/cryptoImages';
 import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
 import { AddStablecoinDialog } from './AddStablecoinDialog';
@@ -64,14 +66,8 @@ describe('AddStablecoinDialog', () => {
       '/crypto-placeholder.svg',
     );
     const usdCoinOption = screen.getByRole('option', { name: 'USD Coin (USDC)' });
-    expect(tetherOption.querySelector('img')).toHaveAttribute(
-      'src',
-      'https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661',
-    );
-    expect(usdCoinOption.querySelector('img')).toHaveAttribute(
-      'src',
-      'https://coin-images.coingecko.com/coins/images/6319/large/USDC.png?1769615602',
-    );
+    expect(tetherOption.querySelector('img')).toHaveAttribute('src', CRYPTO_IMAGES.tether);
+    expect(usdCoinOption.querySelector('img')).toHaveAttribute('src', CRYPTO_IMAGES.usdCoin);
     expect(screen.getByRole('option', { name: 'Dai (DAI)' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'First Digital USD (FDUSD)' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Ethena USDe (USDe)' })).toBeInTheDocument();
@@ -79,10 +75,7 @@ describe('AddStablecoinDialog', () => {
     await waitFor(() => expect(requestedParams).toEqual([['stablecoinsOnly', 'true']]));
 
     await user.click(tetherOption);
-    expect(stablecoinCombobox.querySelector('img')).toHaveAttribute(
-      'src',
-      'https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661',
-    );
+    expect(stablecoinCombobox.querySelector('img')).toHaveAttribute('src', CRYPTO_IMAGES.tether);
 
     await user.click(stablecoinCombobox);
     await user.click(screen.getByRole('option', { name: 'Other' }));
@@ -91,12 +84,40 @@ describe('AddStablecoinDialog', () => {
     expect(screen.getByLabelText('CoinGecko ID')).toBeInTheDocument();
     expect(screen.getByLabelText('CoinMarketCap ID')).toBeInTheDocument();
     expect(screen.getByLabelText('Quantity')).toHaveAttribute('type', 'number');
+    expect(screen.getByRole('note')).toHaveTextContent(
+      'This replaces the current balance with the quantity entered instead of adding to it.',
+    );
     expect(screen.getByText('Total quantity owned on the selected platform.')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Platform' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('combobox', { name: 'Platform' }));
     expect(await screen.findByRole('option', { name: 'Binance' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Ledger' })).toBeInTheDocument();
+  });
+
+  it('shows the balance information when reopened', async () => {
+    const user = userEvent.setup();
+    function DialogToggle() {
+      const [open, setOpen] = useState(false);
+
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open Add Stablecoin
+          </button>
+          <AddStablecoinDialog open={open} onClose={() => setOpen(false)} />
+        </>
+      );
+    }
+
+    renderWithQueryClient(<DialogToggle />);
+
+    await user.click(screen.getByRole('button', { name: 'Open Add Stablecoin' }));
+    expect(await screen.findByRole('note')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Open Add Stablecoin' }));
+    expect(await screen.findByRole('note')).toBeInTheDocument();
   });
 
   it('uses the fixed platform while loading the unfiltered user stablecoin catalog', async () => {

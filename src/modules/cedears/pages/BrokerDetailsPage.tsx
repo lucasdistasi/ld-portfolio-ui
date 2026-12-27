@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { useGetBrokerDetails } from '@/modules/cedears/hooks/useGetBrokerDetails';
@@ -13,6 +12,7 @@ import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import type { CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
+import { BackToLink } from '@/shared/components/BackNavigation';
 
 const formatAmount = (value: string) =>
   Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -43,17 +43,11 @@ export const BrokerDetailsPage = () => {
   return (
     <>
       <div className="mb-6">
-        <Link
-          to="/cedears/brokers"
-          className="text-muted-foreground hover:text-foreground mb-3 inline-flex items-center gap-2 text-sm"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Brokers
-        </Link>
+        <BackToLink fallbackTo="/cedears/brokers" fallbackLabel="Brokers" />
         <h1 className="text-center text-3xl font-semibold sm:text-4xl">{details?.broker.name ?? 'Broker details'}</h1>
       </div>
 
-      {isLoading ? (
+      {isLoading && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <Skeleton className="h-32 rounded-lg" />
@@ -61,13 +55,15 @@ export const BrokerDetailsPage = () => {
           </div>
           <Skeleton className="h-96 rounded-lg" />
         </div>
-      ) : error ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : !id ? (
+      )}
+      {!isLoading && error && <ErrorCard {...getErrorProps(error)} />}
+      {!isLoading && !error && !id && (
         <p className="text-muted-foreground py-12 text-center">A broker ID is required to view details.</p>
-      ) : details === undefined ? (
+      )}
+      {!isLoading && !error && id && details === undefined && (
         <ErrorCard title="No broker data" detail="The broker details could not be loaded." />
-      ) : (
+      )}
+      {!isLoading && !error && id && details !== undefined && (
         <>
           <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
             <StatCard
@@ -80,13 +76,15 @@ export const BrokerDetailsPage = () => {
             />
           </div>
 
-          {details === null ? (
+          {details === null && (
             <p className="text-muted-foreground rounded-lg border py-12 text-center">
               No CEDEARs found for this broker.
             </p>
-          ) : cedears.length === 0 ? (
+          )}
+          {details !== null && cedears.length === 0 && (
             <p className="text-muted-foreground rounded-lg border py-12 text-center">No CEDEAR positions found.</p>
-          ) : (
+          )}
+          {details !== null && cedears.length > 0 && (
             <>
               <div className="mb-6">
                 <BrokerCedearsDistributionChart

@@ -15,6 +15,7 @@ import type { CedearsCurrency } from '@/modules/cedears/types/responses/topCedea
 import { sortByBalance } from '@/modules/cedears/utils/sortByBalance';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { Eye } from 'lucide-react';
+import { useBackToState } from '@/shared/hooks/useBackToState';
 
 const amountColumnClass = 'min-w-[9rem] text-center';
 const percentageColumnClass = 'min-w-[5.5rem] text-center';
@@ -28,8 +29,11 @@ const formatBalance = (val: string | null | undefined, locale: string) =>
 const formatSensitivePnl = (val: string | null | undefined, locale: string) =>
   val != null && val.trim() !== '' ? <SensitiveValue>{formatPrice(val, locale)}</SensitiveValue> : '-';
 
-const changeColor = (val: number) =>
-  val > 0 ? 'text-emerald-400' : val < 0 ? 'text-red-400' : 'text-muted-foreground';
+const changeColor = (val: number) => {
+  if (val > 0) return 'text-emerald-400';
+  if (val < 0) return 'text-red-400';
+  return 'text-muted-foreground';
+};
 
 const changeSign = (val: number) => (val > 0 ? '+' : '');
 
@@ -50,6 +54,7 @@ const formatPnlColor = (val: string | null | undefined) => {
 
 const CedearsPage = () => {
   useDocumentTitle('CEDEARs');
+  const backToState = useBackToState('CEDEARs');
 
   const [search, setSearch] = useState('');
   const [currency, setCurrency] = useState<CedearsCurrency>('ARS');
@@ -248,7 +253,7 @@ const CedearsPage = () => {
                           {cedear.ratio != null ? `${cedear.ratio}:1` : '-'}
                         </TableCell>
                         <TableCell className="pr-6 text-center">
-                          <Link to={`/cedears/${cedear.ticker}`}>
+                          <Link to={`/cedears/${cedear.ticker}`} state={backToState}>
                             <Button
                               size="sm"
                               variant="ghost"

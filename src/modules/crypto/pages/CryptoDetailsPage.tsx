@@ -17,6 +17,8 @@ import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { Eye } from 'lucide-react';
 import type { CryptoDetailsResponse } from '@/modules/crypto/types/responses/cryptoDetailsResponse';
+import { BackToLink } from '@/shared/components/BackNavigation';
+import { useBackToState } from '@/shared/hooks/useBackToState';
 
 export const CryptoDetailsPage = () => {
   const { id = '' } = useParams<{ id: string }>();
@@ -27,26 +29,29 @@ export const CryptoDetailsPage = () => {
 
   return (
     <>
-      <h1 className="mb-6 flex items-center gap-3 text-2xl font-semibold">
-        {data && (
-          <img
-            src={data.cryptoInfo.image ?? '/crypto-placeholder.svg'}
-            alt=""
-            aria-hidden="true"
-            className="size-9 shrink-0 rounded-full object-cover"
-            onError={(event) => {
-              event.currentTarget.onerror = null;
-              event.currentTarget.src = '/crypto-placeholder.svg';
-            }}
-          />
-        )}
-        <span>{title}</span>
-        {data?.cryptoInfo.symbol && (
-          <span className="text-muted-foreground text-lg font-medium">({data.cryptoInfo.symbol})</span>
-        )}
-      </h1>
+      <div className="mb-6">
+        <BackToLink fallbackTo="/cryptos" fallbackLabel="Cryptos" />
+        <h1 className="flex items-center gap-3 text-2xl font-semibold">
+          {data && (
+            <img
+              src={data.cryptoInfo.image ?? '/crypto-placeholder.svg'}
+              alt=""
+              aria-hidden="true"
+              className="size-9 shrink-0 rounded-full object-cover"
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src = '/crypto-placeholder.svg';
+              }}
+            />
+          )}
+          <span>{title}</span>
+          {data?.cryptoInfo.symbol && (
+            <span className="text-muted-foreground text-lg font-medium">({data.cryptoInfo.symbol})</span>
+          )}
+        </h1>
+      </div>
 
-      {isLoading && !data ? (
+      {isLoading && !data && (
         <div role="status" aria-label="Loading crypto details" className="space-y-6">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <Skeleton className="h-28 w-full rounded-lg" />
@@ -55,16 +60,16 @@ export const CryptoDetailsPage = () => {
           <Skeleton className="h-[26rem] w-full rounded-lg" />
           <Skeleton className="h-72 w-full rounded-lg" />
         </div>
-      ) : error && !data ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : data ? (
+      )}
+      {!isLoading && error && !data && <ErrorCard {...getErrorProps(error)} />}
+      {data && (
         <CryptoDetailsContent
           details={data}
           cryptoName={title}
           cryptoTicker={data.cryptoInfo.symbol ?? ''}
           cryptoCoingeckoId={data.cryptoInfo.coingeckoId}
         />
-      ) : null}
+      )}
     </>
   );
 };
@@ -105,6 +110,7 @@ function CryptoDetailsContent({
   cryptoTicker: string;
   cryptoCoingeckoId: string;
 }) {
+  const backToState = useBackToState(cryptoName);
   const chartData = toCryptoDetailsPlatformDistributionEntries(details);
 
   return (
@@ -228,7 +234,7 @@ function CryptoDetailsContent({
                       aria-label={`View ${row.platformName} details`}
                       className="hover:bg-accent cursor-pointer gap-1 text-blue-400 hover:text-blue-300"
                     >
-                      <Link to={`/cryptos/platforms/${row.platformId}`}>
+                      <Link to={`/cryptos/platforms/${row.platformId}`} state={backToState}>
                         <Eye className="h-3.5 w-3.5" />
                         View
                       </Link>

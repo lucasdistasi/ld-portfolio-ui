@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { CRYPTO_IMAGES } from '@/modules/crypto/constants/cryptoImages';
 import { allCryptoInsights } from '@/modules/mocks/data/crypto';
 import { cryptoHandlers } from '@/modules/mocks/handlers/crypto';
 import { env } from '@/shared/config/env';
@@ -68,10 +69,7 @@ describe('CryptosPage', () => {
 
     const addStablecoinButton = screen.getByRole('button', { name: 'Add Stablecoin' });
     expect(addStablecoinButton).toBeInTheDocument();
-    expect(addStablecoinButton.querySelector('img')).toHaveAttribute(
-      'src',
-      'https://coin-images.coingecko.com/coins/images/325/large/Tether.png?1696501661',
-    );
+    expect(addStablecoinButton.querySelector('img')).toHaveAttribute('src', CRYPTO_IMAGES.tether);
     expect(screen.getByRole('button', { name: 'Add Crypto Transaction' })).toBeInTheDocument();
     expect(screen.queryByRole('columnheader', { name: 'Market Cap' })).not.toBeInTheDocument();
   });

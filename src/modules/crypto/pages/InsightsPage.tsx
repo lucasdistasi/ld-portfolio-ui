@@ -22,10 +22,7 @@ import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useGetCryptoChanges } from '@/modules/crypto/hooks/useGetCryptoChanges.ts';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
-
-const BTC_IMAGE_URL = 'https://assets.coingecko.com/coins/images/1/standard/bitcoin.png?1696501400';
-const USDT_IMAGE_URL = 'https://assets.coingecko.com/coins/images/325/standard/Tether.png?1696501661';
-const USDC_IMAGE_URL = 'https://assets.coingecko.com/coins/images/6319/standard/USDC.png?1769615602';
+import { CRYPTO_IMAGES } from '../constants/cryptoImages';
 
 const MAX_AMOUNT_FONT_SIZE = 24;
 const MIN_AMOUNT_FONT_SIZE = 12;
@@ -184,7 +181,7 @@ function BitcoinValueCard({ summary }: { summary: CryptoInsightsSummaryResponse 
               {btcBalance === null ? '—' : <SensitiveValue>₿ {Number(btcBalance).toFixed(4)}</SensitiveValue>}
             </p>
           </div>
-          <img src={BTC_IMAGE_URL} alt="Bitcoin" className="h-10 w-10 shrink-0 rounded-full object-contain" />
+          <img src={CRYPTO_IMAGES.bitcoin} alt="Bitcoin" className="h-10 w-10 shrink-0 rounded-full object-contain" />
         </div>
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -229,12 +226,12 @@ function LiquidityCard({ summary }: { summary: CryptoInsightsSummaryResponse }) 
           </div>
           <div className="relative h-10 w-[68px] shrink-0" aria-label="USDT and USDC">
             <img
-              src={USDC_IMAGE_URL}
+              src={CRYPTO_IMAGES.usdCoin}
               alt="USDC"
               className="absolute top-0 right-0 h-10 w-10 rounded-full object-contain opacity-70"
             />
             <img
-              src={USDT_IMAGE_URL}
+              src={CRYPTO_IMAGES.tether}
               alt="USDT"
               className="absolute top-0 left-0 z-10 h-10 w-10 rounded-full object-contain"
             />
@@ -321,15 +318,15 @@ export const InsightsPage = () => {
 
       <MarketTicker ariaLabel="Crypto price changes" assets={tickerAssets} />
 
-      {isLoading && !summary ? (
+      {isLoading && !summary && (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-5">
           {Array.from({ length: 5 }, (_, index) => (
             <Skeleton key={index} className="h-44 w-full rounded-lg" />
           ))}
         </div>
-      ) : error && !summary ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : summary ? (
+      )}
+      {!isLoading && error && !summary && <ErrorCard {...getErrorProps(error)} />}
+      {summary && (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-5">
           <TotalHoldingsCard summary={summary} />
           <BitcoinValueCard summary={summary} />
@@ -337,32 +334,36 @@ export const InsightsPage = () => {
           <PerformerCard title="Best 24h Performer" performer={summary.topPerformers24h.best} />
           <PerformerCard title="Worst 24h Performer" performer={summary.topPerformers24h.worst} />
         </div>
-      ) : null}
+      )}
 
       <DailyBalanceChart />
       <DailyBtcBalanceChart />
 
       <div className="flex flex-col gap-6 xl:flex-row">
-        {cryptoDistributionQuery.data ? (
+        {cryptoDistributionQuery.data && (
           <DistributionChart
             title="Crypto Distribution"
             data={toCryptoDistributionEntries(cryptoDistributionQuery.data)}
           />
-        ) : cryptoDistributionQuery.isLoading ? (
+        )}
+        {!cryptoDistributionQuery.data && cryptoDistributionQuery.isLoading && (
           <Skeleton className="h-[26rem] flex-1 rounded-lg" />
-        ) : cryptoDistributionQuery.error ? (
+        )}
+        {!cryptoDistributionQuery.data && !cryptoDistributionQuery.isLoading && cryptoDistributionQuery.error && (
           <ErrorCard {...getErrorProps(cryptoDistributionQuery.error)} />
-        ) : null}
-        {platformDistributionQuery.data ? (
+        )}
+        {platformDistributionQuery.data && (
           <DistributionChart
             title="Platform Distribution"
             data={toPlatformDistributionEntries(platformDistributionQuery.data)}
           />
-        ) : platformDistributionQuery.isLoading ? (
+        )}
+        {!platformDistributionQuery.data && platformDistributionQuery.isLoading && (
           <Skeleton className="h-[26rem] flex-1 rounded-lg" />
-        ) : platformDistributionQuery.error ? (
+        )}
+        {!platformDistributionQuery.data && !platformDistributionQuery.isLoading && platformDistributionQuery.error && (
           <ErrorCard {...getErrorProps(platformDistributionQuery.error)} />
-        ) : null}
+        )}
       </div>
     </div>
   );

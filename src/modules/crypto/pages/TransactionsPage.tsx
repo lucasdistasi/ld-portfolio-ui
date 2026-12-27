@@ -333,18 +333,19 @@ export const TransactionsPage = () => {
         </div>
       </form>
 
-      {isLoading ? (
-        <TransactionTableSkeleton />
-      ) : error ? (
+      {isLoading && <TransactionTableSkeleton />}
+      {!isLoading && error && (
         <div className="space-y-3">
           <ErrorCard {...getErrorProps(error)} />
           <Button variant="outline" onClick={() => void refetch()}>
             Retry
           </Button>
         </div>
-      ) : transactions.length === 0 ? (
+      )}
+      {!isLoading && !error && transactions.length === 0 && (
         <p className="text-muted-foreground py-12 text-center">No transactions found.</p>
-      ) : (
+      )}
+      {!isLoading && !error && transactions.length > 0 && (
         <div className="border-border bg-card overflow-hidden rounded-lg border">
           <Table className="table-fixed">
             <TableHeader>

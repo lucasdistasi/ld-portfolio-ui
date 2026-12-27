@@ -47,17 +47,19 @@ export function TransactionOperationStep({
             <SelectValue placeholder="Select a platform" />
           </SelectTrigger>
           <SelectContent>
-            {isLoadingPlatforms ? (
+            {isLoadingPlatforms && (
               <SelectItem value="loading-platforms" disabled>
                 Loading platforms...
               </SelectItem>
-            ) : platforms.length > 0 ? (
+            )}
+            {!isLoadingPlatforms &&
+              platforms.length > 0 &&
               platforms.map((platform) => (
                 <SelectItem key={platform.id} value={platform.id}>
                   {platform.name}
                 </SelectItem>
-              ))
-            ) : (
+              ))}
+            {!isLoadingPlatforms && platforms.length === 0 && (
               <SelectItem value="no-cex-platforms" disabled>
                 No CEX platforms found
               </SelectItem>

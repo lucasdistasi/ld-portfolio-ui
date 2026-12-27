@@ -1,4 +1,4 @@
-import { TrendingDown, TrendingUp } from 'lucide-react';
+import { TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react';
 
 interface TrendBadgeProps {
   value: number;
@@ -7,8 +7,15 @@ interface TrendBadgeProps {
 }
 
 export function TrendBadge({ value, prefix = '', suffix = '' }: TrendBadgeProps) {
-  const trendColor = value > 0 ? 'text-emerald-400' : value < 0 ? 'text-red-400' : 'text-muted-foreground';
-  const Icon = value > 0 ? TrendingUp : value < 0 ? TrendingDown : null;
+  let trendColor = 'text-muted-foreground';
+  let Icon: LucideIcon | null = null;
+  if (value > 0) {
+    trendColor = 'text-emerald-400';
+    Icon = TrendingUp;
+  } else if (value < 0) {
+    trendColor = 'text-red-400';
+    Icon = TrendingDown;
+  }
 
   return (
     <span className={`inline-flex items-center gap-1 text-sm font-medium ${trendColor}`}>

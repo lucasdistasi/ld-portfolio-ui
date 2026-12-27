@@ -16,6 +16,7 @@ import { useGetPlatformsBalanceInsights } from '@/modules/crypto/hooks/useGetPla
 import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
 import type { PlatformRequest } from '@/modules/crypto/types/requests/platformRequest';
 import type { PlatformResponse } from '@/modules/crypto/types/responses/platformResponse';
+import { useBackToState } from '@/shared/hooks/useBackToState';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 type PlatformDialogState =
@@ -40,6 +41,7 @@ const formatAllocation = (allocationPercentage: number | null) =>
 
 export const PlatformsPage = () => {
   useDocumentTitle('Cryptos | Platforms');
+  const backToState = useBackToState('Platforms');
 
   const [platformDialog, setPlatformDialog] = useState<PlatformDialogState>(null);
   const { mutateAsync: addPlatform } = usePostPlatform();
@@ -105,16 +107,17 @@ export const PlatformsPage = () => {
         </Button>
       </div>
 
-      {isLoading ? (
+      {isLoading && (
         <div className="space-y-4">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-48 w-full rounded-lg" />
         </div>
-      ) : error ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : platforms.length === 0 ? (
+      )}
+      {!isLoading && error && <ErrorCard {...getErrorProps(error)} />}
+      {!isLoading && !error && platforms.length === 0 && (
         <p className="text-muted-foreground py-12 text-center">No platforms found</p>
-      ) : (
+      )}
+      {!isLoading && !error && platforms.length > 0 && (
         <Card className="bg-card border-border text-card-foreground">
           <CardContent className="p-0">
             <Table>
@@ -156,7 +159,7 @@ export const PlatformsPage = () => {
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
                         </Button>
-                        <Link to={`/cryptos/platforms/${platform.id}`}>
+                        <Link to={`/cryptos/platforms/${platform.id}`} state={backToState}>
                           <Button
                             size="sm"
                             variant="ghost"

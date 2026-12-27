@@ -15,12 +15,14 @@ import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import type { BrokerRequest } from '../types/requests/brokerRequest';
 import type { BrokerResponse } from '../types/responses/brokerResponse';
+import { useBackToState } from '@/shared/hooks/useBackToState';
 
 type BrokerDialogState =
   { mode: 'add' } | { mode: 'edit'; broker: BrokerResponse } | { mode: 'delete'; broker: BrokerResponse } | null;
 
 export const BrokersPage = () => {
   useDocumentTitle('CEDEARs | Brokers');
+  const backToState = useBackToState('Brokers');
 
   const [brokerDialog, setBrokerDialog] = useState<BrokerDialogState>(null);
   const { data, isLoading, isFetching, error } = useGetBrokers();
@@ -69,16 +71,17 @@ export const BrokersPage = () => {
         </>
       )}
 
-      {isLoading ? (
+      {isLoading && (
         <div role="status" aria-label="Loading brokers" className="space-y-4">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-48 w-full rounded-lg" />
         </div>
-      ) : error ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : brokers.length === 0 ? (
+      )}
+      {!isLoading && error && <ErrorCard {...getErrorProps(error)} />}
+      {!isLoading && !error && brokers.length === 0 && (
         <p className="text-muted-foreground py-12 text-center">No brokers found</p>
-      ) : (
+      )}
+      {!isLoading && !error && brokers.length > 0 && (
         <Card className="bg-card border-border text-card-foreground">
           <CardContent className="p-0">
             <Table>
@@ -109,7 +112,7 @@ export const BrokersPage = () => {
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
                         </Button>
-                        <Link to={`/cedears/brokers/${broker.id}`}>
+                        <Link to={`/cedears/brokers/${broker.id}`} state={backToState}>
                           <Button
                             size="sm"
                             variant="ghost"

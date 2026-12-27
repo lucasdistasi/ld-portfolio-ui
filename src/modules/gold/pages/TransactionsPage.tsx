@@ -79,10 +79,14 @@ export const TransactionsPage = () => {
 
   const handleApply = () => {
     if (Object.keys(validationErrors).length > 0) return;
+    let sortBy: 'DATE' | 'ARS_PRICE' | 'USD_PRICE' = 'USD_PRICE';
+    if (sortField === 'date') sortBy = 'DATE';
+    else if (sortField === 'arsPrice') sortBy = 'ARS_PRICE';
+
     setAppliedFilters({
       page: 0,
       size: pageSize,
-      sortBy: sortField === 'date' ? 'DATE' : sortField === 'arsPrice' ? 'ARS_PRICE' : 'USD_PRICE',
+      sortBy,
       sortOrder: sortDir.toUpperCase() as 'ASC' | 'DESC',
       currency: priceCurrency as 'USD' | 'ARS',
       minPrice: priceMin ? Number(priceMin) : undefined,
@@ -307,15 +311,16 @@ export const TransactionsPage = () => {
         </div>
       </div>
 
-      {isLoading ? (
+      {isLoading && (
         <div role="status" aria-label="Loading gold transactions" className="flex justify-center py-12">
           <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
         </div>
-      ) : error ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : transactions.length === 0 ? (
+      )}
+      {!isLoading && error && <ErrorCard {...getErrorProps(error)} />}
+      {!isLoading && !error && transactions.length === 0 && (
         <p className="text-muted-foreground py-12 text-center">No transactions found</p>
-      ) : (
+      )}
+      {!isLoading && !error && transactions.length > 0 && (
         <div className="border-border bg-card overflow-hidden rounded-lg border">
           <Table>
             <TableHeader>

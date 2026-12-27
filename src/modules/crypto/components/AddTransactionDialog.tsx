@@ -157,16 +157,17 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
     : null;
   const cryptoUnit = selectedCrypto?.symbol ?? (isManualCrypto ? form.coingeckoId : 'crypto');
   const stablecoinUnit = selectedStablecoin?.symbol ?? (form.stablecoinCoingeckoId || 'stablecoin');
-  const cryptoDescription = selectedCrypto
-    ? `${selectedCrypto.name} (${selectedCrypto.symbol})`
-    : isManualCrypto
-      ? `Manual IDs — CoinGecko: ${form.coingeckoId}; CoinMarketCap: ${form.coinmarketcapId}`
-      : '—';
-  const stablecoinDescription = selectedStablecoin
-    ? selectedStablecoin.label
-    : form.stablecoinSelection === 'other'
-      ? `Manual IDs — CoinGecko: ${form.stablecoinCoingeckoId}; CoinMarketCap: ${form.stablecoinCoinmarketcapId}`
-      : '—';
+  let cryptoDescription = '—';
+  if (selectedCrypto) cryptoDescription = `${selectedCrypto.name} (${selectedCrypto.symbol})`;
+  else if (isManualCrypto) {
+    cryptoDescription = `Manual IDs — CoinGecko: ${form.coingeckoId}; CoinMarketCap: ${form.coinmarketcapId}`;
+  }
+
+  let stablecoinDescription = '—';
+  if (selectedStablecoin) stablecoinDescription = selectedStablecoin.label;
+  else if (form.stablecoinSelection === 'other') {
+    stablecoinDescription = `Manual IDs — CoinGecko: ${form.stablecoinCoingeckoId}; CoinMarketCap: ${form.stablecoinCoinmarketcapId}`;
+  }
   const grossReceivedAmount = isBuy ? form.quantity : form.totalAmount;
   const estimatedAmountReceived = form.feeDeductedFromReceivedAmount
     ? subtractDecimalStrings(grossReceivedAmount, form.feeAmount)
@@ -487,7 +488,10 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
     const previousAttempt = previousAttemptRef.current;
     const isRetryOfSameRequest =
       previousAttempt !== null && JSON.stringify(previousAttempt.request) === JSON.stringify(request);
-    const requestKey = isRetryOfSameRequest ? previousAttempt.key : previousAttempt ? createUuidV7() : idempotencyKey;
+    let requestKey = idempotencyKey;
+    if (previousAttempt) {
+      requestKey = isRetryOfSameRequest ? previousAttempt.key : createUuidV7();
+    }
 
     previousAttemptRef.current = { request, key: requestKey };
     setIdempotencyKey(requestKey);
@@ -561,38 +565,39 @@ function OpenAddTransactionDialog({ onClose }: Pick<Props, 'onClose'>) {
                 onRetryHoldings={() => void refetchHoldings()}
               />
             )}
-            {step === 2 &&
-              (isLoadingHoldings ? (
-                <p role="status" className="text-muted-foreground text-sm">
-                  Loading assets for {form.exchange}...
-                </p>
-              ) : hasHoldingsError ? (
-                <div role="alert" className="space-y-2 text-sm">
-                  <p className="text-red-400">Could not load assets for this platform.</p>
-                  <Button type="button" variant="outline" onClick={() => void refetchHoldings()}>
-                    Retry
-                  </Button>
-                </div>
-              ) : (
-                <TransactionTradeStep
-                  form={form}
-                  fieldErrors={fieldErrors}
-                  isBuy={isBuy}
-                  isManualCrypto={isManualCrypto}
-                  cryptoSectionTitle={isBuy ? 'Crypto Bought' : 'Crypto Sold'}
-                  stablecoinSectionTitle={isBuy ? 'Stablecoin Paid' : 'Stablecoin Received'}
-                  quantityInfo="Crypto quantity executed before fees"
-                  totalAmountInfo={
-                    isBuy ? 'Stablecoin amount paid before fees' : 'Stablecoin amount received before fees'
-                  }
-                  unitPriceUnit={unitPriceUnit}
-                  exchangeCryptos={exchangeCryptos}
-                  stablecoinOptions={stablecoinOptions}
-                  onInputChange={handleInputChange}
-                  onCryptoChange={handleCryptoChange}
-                  onStablecoinChange={handleStablecoinChange}
-                />
-              ))}
+            {step === 2 && isLoadingHoldings && (
+              <p role="status" className="text-muted-foreground text-sm">
+                Loading assets for {form.exchange}...
+              </p>
+            )}
+            {step === 2 && !isLoadingHoldings && hasHoldingsError && (
+              <div role="alert" className="space-y-2 text-sm">
+                <p className="text-red-400">Could not load assets for this platform.</p>
+                <Button type="button" variant="outline" onClick={() => void refetchHoldings()}>
+                  Retry
+                </Button>
+              </div>
+            )}
+            {step === 2 && !isLoadingHoldings && !hasHoldingsError && (
+              <TransactionTradeStep
+                form={form}
+                fieldErrors={fieldErrors}
+                isBuy={isBuy}
+                isManualCrypto={isManualCrypto}
+                cryptoSectionTitle={isBuy ? 'Crypto Bought' : 'Crypto Sold'}
+                stablecoinSectionTitle={isBuy ? 'Stablecoin Paid' : 'Stablecoin Received'}
+                quantityInfo="Crypto quantity executed before fees"
+                totalAmountInfo={
+                  isBuy ? 'Stablecoin amount paid before fees' : 'Stablecoin amount received before fees'
+                }
+                unitPriceUnit={unitPriceUnit}
+                exchangeCryptos={exchangeCryptos}
+                stablecoinOptions={stablecoinOptions}
+                onInputChange={handleInputChange}
+                onCryptoChange={handleCryptoChange}
+                onStablecoinChange={handleStablecoinChange}
+              />
+            )}
             {step === 3 && (
               <TransactionFeeDateStep
                 form={form}

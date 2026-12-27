@@ -1,6 +1,5 @@
-import { ArrowLeft } from 'lucide-react';
 import axios from 'axios';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ApiError } from '@/shared/errors/ApiError';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
@@ -11,13 +10,17 @@ import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { CedearBrokersDistributionChart } from '@/modules/cedears/components/CedearBrokersDistributionChart';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
+import { BackToLink } from '@/shared/components/BackNavigation';
 
 const formatAmount = (value: string, locale: string) =>
   Number(value).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const formatChange = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(2)}%`;
-const changeColor = (value: number) =>
-  value > 0 ? 'text-emerald-400' : value < 0 ? 'text-red-400' : 'text-muted-foreground';
+const changeColor = (value: number) => {
+  if (value > 0) return 'text-emerald-400';
+  if (value < 0) return 'text-red-400';
+  return 'text-muted-foreground';
+};
 
 const isNotFoundError = (error: Error | null) =>
   (error instanceof ApiError && error.problem?.status === 404) ||
@@ -34,13 +37,7 @@ export const CedearDetailsPage = () => {
   return (
     <div className="space-y-6">
       <div>
-        <Link
-          to="/cedears"
-          className="text-muted-foreground hover:text-foreground mb-3 inline-flex items-center gap-2 text-sm"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to CEDEARs
-        </Link>
+        <BackToLink fallbackTo="/cedears" fallbackLabel="CEDEARs" />
         <h1 className="text-center text-3xl font-semibold sm:text-4xl">
           {cedearName && cedearName.toUpperCase() !== normalizedTicker
             ? `${cedearName} (${normalizedTicker})`
@@ -48,19 +45,20 @@ export const CedearDetailsPage = () => {
         </h1>
       </div>
 
-      {isLoading ? (
+      {isLoading && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }, (_, index) => (
             <Skeleton key={index} className="h-28 rounded-lg" />
           ))}
         </div>
-      ) : error && !isNotFoundError(error) ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : !details ? (
+      )}
+      {!isLoading && error && !isNotFoundError(error) && <ErrorCard {...getErrorProps(error)} />}
+      {!isLoading && (!error || isNotFoundError(error)) && !details && (
         <p className="text-muted-foreground rounded-lg border py-12 text-center">
           No portfolio data found for {normalizedTicker || 'this CEDEAR'}.
         </p>
-      ) : (
+      )}
+      {!isLoading && (!error || isNotFoundError(error)) && details && (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <Card className="bg-card border-border text-card-foreground">

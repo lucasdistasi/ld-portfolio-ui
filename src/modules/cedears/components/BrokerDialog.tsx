@@ -31,6 +31,8 @@ export function BrokerDialog({ open, onClose, onSave, broker }: Props) {
     resolver: zodResolver(brokerSchema),
     defaultValues: { name: broker?.name ?? '' },
   });
+  let submitButtonLabel = isEditing ? 'Save Changes' : 'Add Broker';
+  if (isSubmitting) submitButtonLabel = isEditing ? 'Saving...' : 'Adding...';
 
   const handleClose = () => {
     setError(null);
@@ -100,7 +102,7 @@ export function BrokerDialog({ open, onClose, onSave, broker }: Props) {
               Cancel
             </Button>
             <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700" disabled={isSubmitting}>
-              {isSubmitting ? (isEditing ? 'Saving...' : 'Adding...') : isEditing ? 'Save Changes' : 'Add Broker'}
+              {submitButtonLabel}
             </Button>
           </DialogFooter>
         </form>

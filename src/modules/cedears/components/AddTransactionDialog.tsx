@@ -63,6 +63,11 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
     onClose();
   };
 
+  let brokerPlaceholder = 'No brokers available';
+  if (brokers?.length) brokerPlaceholder = 'Select a broker';
+  if (brokersError) brokerPlaceholder = 'Brokers unavailable';
+  if (brokersLoading) brokerPlaceholder = 'Loading...';
+
   const onSubmit = async (data: TransactionForm) => {
     setError(null);
     try {
@@ -80,18 +85,19 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
           <DialogTitle>Add Cedear Transaction</DialogTitle>
         </DialogHeader>
 
-        {error?.problem ? (
+        {error?.problem && (
           <div className="shrink-0">
             <DialogError problem={error.problem} />
           </div>
-        ) : error ? (
+        )}
+        {error && !error.problem && (
           <div className="mx-6 mt-6 mb-2 shrink-0 rounded-md border border-red-500/30 bg-red-500/5 p-3">
             <div className="flex items-start gap-2">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
               <p className="text-sm text-red-400">{error.message}</p>
             </div>
           </div>
-        ) : null}
+        )}
 
         <form className="flex min-h-0 flex-1 flex-col" onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
           <div className="dialog-scrollbar flex min-h-0 flex-1 flex-col gap-y-4 overflow-y-auto overscroll-contain px-6 py-4">
@@ -108,17 +114,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                         errors.brokerId ? 'border-red-500 focus-visible:ring-red-500' : ''
                       }`}
                     >
-                      <SelectValue
-                        placeholder={
-                          brokersLoading
-                            ? 'Loading...'
-                            : brokersError
-                              ? 'Brokers unavailable'
-                              : brokers?.length
-                                ? 'Select a broker'
-                                : 'No brokers available'
-                        }
-                      />
+                      <SelectValue placeholder={brokerPlaceholder} />
                     </SelectTrigger>
                     <SelectContent>
                       {brokers?.map((b) => (
@@ -130,7 +126,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                   </Select>
                 )}
               />
-              {brokersError ? (
+              {brokersError && (
                 <div role="alert" className="flex items-center justify-between gap-3 text-xs text-red-400">
                   <span>Unable to load brokers.</span>
                   <Button
@@ -144,11 +140,12 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                     {brokersFetching ? 'Retrying...' : 'Retry brokers'}
                   </Button>
                 </div>
-              ) : !brokersLoading && brokers?.length === 0 ? (
+              )}
+              {!brokersError && !brokersLoading && brokers?.length === 0 && (
                 <p className="text-muted-foreground text-xs">
                   No brokers are available. Add a broker before creating a transaction.
                 </p>
-              ) : null}
+              )}
               {errors.brokerId && <p className="mt-1 text-xs text-red-400">{errors.brokerId.message}</p>}
             </div>
 
