@@ -314,7 +314,6 @@ describe('Gold TransactionsPage', () => {
             title: 'Item not found',
             status: 404,
             detail: 'The gold item could not be found.',
-            instance: '/v1/aurum/gold-1',
             errors: ['The item may have been removed.'],
           },
           { status: 404 },

@@ -110,7 +110,6 @@ describe('PlatformDialog', () => {
         title: 'Conflict',
         status: 409,
         detail: "Platform with name 'BINANCE' already exists",
-        instance: '/v1/platforms',
         errors: ["Platform with name 'BINANCE' already exists"],
       }),
     );

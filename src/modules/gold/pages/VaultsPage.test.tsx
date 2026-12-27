@@ -110,7 +110,6 @@ describe('Gold VaultsPage', () => {
             title: 'Vault already exists',
             status: 409,
             detail: 'A vault with this name already exists.',
-            instance: '/v1/vaults',
             errors: ['Vault names must be unique.'],
           },
           { status: 409 },

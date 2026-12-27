@@ -228,7 +228,6 @@ describe('AddStablecoinDialog', () => {
             title: 'Not Found',
             status: 404,
             detail: 'Platform not found',
-            instance: '/v1/cryptos/stablecoins',
             errors: ['Platform not found'],
           },
           { status: 404, headers: { 'Content-Type': 'application/problem+json' } },

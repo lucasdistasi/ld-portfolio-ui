@@ -68,7 +68,6 @@ describe('AddTransactionDialog', () => {
                 title: 'Service unavailable',
                 status: 503,
                 detail: 'The broker service is temporarily unavailable.',
-                instance: '/v1/brokers',
                 errors: [],
               },
               { status: 503 },

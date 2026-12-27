@@ -26,13 +26,12 @@ function noContentResponse() {
   return new HttpResponse(null, { status: 204 });
 }
 
-function serviceUnavailable(instance: string) {
+function serviceUnavailable(endpoint: string) {
   return HttpResponse.json(
     {
       title: 'Service unavailable',
       status: 503,
-      detail: `The CEDEAR service is unavailable (${instance}).`,
-      instance,
+      detail: `The CEDEAR service is unavailable (${endpoint}).`,
       errors: [],
     },
     { status: 503 },
@@ -97,7 +96,6 @@ describe('Cedears API fallback behavior', () => {
             title: status === 404 ? 'Balance not found' : 'Service unavailable',
             status,
             detail: 'The balance summary could not be loaded.',
-            instance: '/v1/insights/balance',
             errors: [],
           },
           { status },

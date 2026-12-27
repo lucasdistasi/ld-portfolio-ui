@@ -183,7 +183,6 @@ describe('BrokerDetailsPage', () => {
             title: 'Service unavailable',
             status: 503,
             detail: 'The broker details service is temporarily unavailable.',
-            instance: `/brokers/${BROKER_ID}`,
             errors: [],
           },
           { status: 503 },
