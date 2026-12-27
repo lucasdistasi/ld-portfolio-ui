@@ -18,6 +18,8 @@ import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { Eye } from 'lucide-react';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import type { PlatformDetailsResponse } from '@/modules/crypto/types/responses/platformDetailsResponse';
+import { BackToLink } from '@/shared/components/BackNavigation';
+import { useBackToState } from '@/shared/hooks/useBackToState';
 
 export const PlatformDetailsPage = () => {
   const { id = '' } = useParams<{ id: string }>();
@@ -30,13 +32,16 @@ export const PlatformDetailsPage = () => {
 
   return (
     <>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{platformName}</h1>
-        <div className="flex flex-wrap justify-end gap-2">
-          <AddStablecoinButton onClick={() => setStablecoinDialogOpen(true)} />
-          <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
-            Add Crypto Transaction
-          </Button>
+      <div className="mb-6">
+        <BackToLink fallbackTo="/cryptos/platforms" fallbackLabel="Platforms" />
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-semibold">{platformName}</h1>
+          <div className="flex flex-wrap justify-end gap-2">
+            <AddStablecoinButton onClick={() => setStablecoinDialogOpen(true)} />
+            <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
+              Add Crypto Transaction
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -86,6 +91,7 @@ function PlatformDetailsContent({
   platformId: string;
   platformName: string;
 }) {
+  const backToState = useBackToState(platformName);
   const distributionData = toPlatformDetailsCryptoDistributionEntries(details);
 
   return (
@@ -195,7 +201,7 @@ function PlatformDetailsContent({
                         aria-label={`View ${cryptoName} details`}
                         className="hover:bg-accent cursor-pointer gap-1 text-blue-400 hover:text-blue-300"
                       >
-                        <Link to={`/cryptos/${row.coingeckoId}`}>
+                        <Link to={`/cryptos/${row.coingeckoId}`} state={backToState}>
                           <Eye className="h-3.5 w-3.5" />
                           View
                         </Link>

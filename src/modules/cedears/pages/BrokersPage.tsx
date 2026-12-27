@@ -15,12 +15,14 @@ import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import type { BrokerRequest } from '../types/requests/brokerRequest';
 import type { BrokerResponse } from '../types/responses/brokerResponse';
+import { useBackToState } from '@/shared/hooks/useBackToState';
 
 type BrokerDialogState =
   { mode: 'add' } | { mode: 'edit'; broker: BrokerResponse } | { mode: 'delete'; broker: BrokerResponse } | null;
 
 export const BrokersPage = () => {
   useDocumentTitle('CEDEARs | Brokers');
+  const backToState = useBackToState('Brokers');
 
   const [brokerDialog, setBrokerDialog] = useState<BrokerDialogState>(null);
   const { data, isLoading, isFetching, error } = useGetBrokers();
@@ -110,7 +112,7 @@ export const BrokersPage = () => {
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
                         </Button>
-                        <Link to={`/cedears/brokers/${broker.id}`}>
+                        <Link to={`/cedears/brokers/${broker.id}`} state={backToState}>
                           <Button
                             size="sm"
                             variant="ghost"

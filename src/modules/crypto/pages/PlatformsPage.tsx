@@ -16,6 +16,7 @@ import { useGetPlatformsBalanceInsights } from '@/modules/crypto/hooks/useGetPla
 import { useGetPlatforms } from '@/modules/crypto/hooks/useGetPlatforms';
 import type { PlatformRequest } from '@/modules/crypto/types/requests/platformRequest';
 import type { PlatformResponse } from '@/modules/crypto/types/responses/platformResponse';
+import { useBackToState } from '@/shared/hooks/useBackToState';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 
 type PlatformDialogState =
@@ -40,6 +41,7 @@ const formatAllocation = (allocationPercentage: number | null) =>
 
 export const PlatformsPage = () => {
   useDocumentTitle('Cryptos | Platforms');
+  const backToState = useBackToState('Platforms');
 
   const [platformDialog, setPlatformDialog] = useState<PlatformDialogState>(null);
   const { mutateAsync: addPlatform } = usePostPlatform();
@@ -157,7 +159,7 @@ export const PlatformsPage = () => {
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
                         </Button>
-                        <Link to={`/cryptos/platforms/${platform.id}`}>
+                        <Link to={`/cryptos/platforms/${platform.id}`} state={backToState}>
                           <Button
                             size="sm"
                             variant="ghost"

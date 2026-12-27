@@ -1,6 +1,5 @@
-import { ArrowLeft } from 'lucide-react';
 import axios from 'axios';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { ApiError } from '@/shared/errors/ApiError';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
@@ -11,6 +10,7 @@ import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { CedearBrokersDistributionChart } from '@/modules/cedears/components/CedearBrokersDistributionChart';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
+import { BackToLink } from '@/shared/components/BackNavigation';
 
 const formatAmount = (value: string, locale: string) =>
   Number(value).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -37,13 +37,7 @@ export const CedearDetailsPage = () => {
   return (
     <div className="space-y-6">
       <div>
-        <Link
-          to="/cedears"
-          className="text-muted-foreground hover:text-foreground mb-3 inline-flex items-center gap-2 text-sm"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to CEDEARs
-        </Link>
+        <BackToLink fallbackTo="/cedears" fallbackLabel="CEDEARs" />
         <h1 className="text-center text-3xl font-semibold sm:text-4xl">
           {cedearName && cedearName.toUpperCase() !== normalizedTicker
             ? `${cedearName} (${normalizedTicker})`

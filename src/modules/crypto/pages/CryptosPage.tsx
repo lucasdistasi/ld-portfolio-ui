@@ -14,6 +14,7 @@ import { ErrorCard } from '@/shared/components/ErrorCard';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
+import { useBackToState } from '@/shared/hooks/useBackToState';
 import { Eye } from 'lucide-react';
 
 type SortField = 'rank' | 'name' | 'price' | 'change24h' | 'change7d' | 'change30d' | 'balance';
@@ -71,6 +72,7 @@ function getSortValue(crypto: AllCryptoInsightResponse, order: number, field: So
 
 const CryptosPage = () => {
   useDocumentTitle('Cryptos');
+  const backToState = useBackToState('Cryptos');
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [stablecoinDialogOpen, setStablecoinDialogOpen] = useState(false);
@@ -332,7 +334,7 @@ const CryptosPage = () => {
                             aria-label={`View ${cryptoName} details`}
                             className="hover:bg-accent cursor-pointer gap-1 text-blue-400 hover:text-blue-300"
                           >
-                            <Link to={`/cryptos/${crypto.coingeckoId}`}>
+                            <Link to={`/cryptos/${crypto.coingeckoId}`} state={backToState}>
                               <Eye className="h-3.5 w-3.5" />
                               View
                             </Link>
