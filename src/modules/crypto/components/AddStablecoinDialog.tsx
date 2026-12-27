@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Info } from 'lucide-react';
 import { ApiError } from '@/shared/errors/ApiError';
 import { DialogError } from '@/shared/components/DialogError';
 import { Button } from '@/shared/shadcn/components/ui/button';
@@ -55,13 +56,7 @@ function mergeStablecoinChoices(userStablecoins: CryptoCatalogCryptoResponse[]):
 
     const name = crypto.name?.trim();
     const ticker = crypto.ticker?.trim();
-    const label = name
-      ? ticker
-        ? `${name} (${ticker})`
-        : name
-      : ticker
-        ? `${ticker} (${crypto.coinGeckoId})`
-        : crypto.coinGeckoId;
+    const label = getStablecoinChoiceLabel(name, ticker, crypto.coinGeckoId);
 
     choicesByCoinGeckoId.set(key, {
       value: `catalog:${key}`,
@@ -73,6 +68,13 @@ function mergeStablecoinChoices(userStablecoins: CryptoCatalogCryptoResponse[]):
   });
 
   return [...choicesByCoinGeckoId.values()];
+}
+
+function getStablecoinChoiceLabel(name: string | undefined, ticker: string | undefined, coinGeckoId: string): string {
+  if (name && ticker) return `${name} (${ticker})`;
+  if (name) return name;
+  if (ticker) return `${ticker} (${coinGeckoId})`;
+  return coinGeckoId;
 }
 
 const createEmptyForm = (platformId = ''): StablecoinHoldingForm => ({
@@ -172,14 +174,22 @@ export function AddStablecoinDialog({ open, onClose, platformId, platformName }:
           <DialogTitle>Add Stablecoin</DialogTitle>
         </DialogHeader>
 
-        {apiError &&
-          (apiError.problem ? (
-            <DialogError problem={apiError.problem} />
-          ) : (
-            <div className="mx-6 mt-6 mb-2 rounded-md border border-red-500/30 bg-red-500/5 p-3">
-              <p className="text-sm text-red-400">{apiError.message}</p>
-            </div>
-          ))}
+        <div
+          role="note"
+          className="mx-6 mt-4 flex items-center gap-2 rounded-md border border-blue-500/30 bg-blue-500/5 px-3 py-2"
+        >
+          <Info className="h-4 w-4 shrink-0 text-blue-400" aria-hidden="true" />
+          <p className="text-muted-foreground text-xs">
+            This replaces the current balance with the quantity entered instead of adding to it.
+          </p>
+        </div>
+
+        {apiError?.problem && <DialogError problem={apiError.problem} />}
+        {apiError && !apiError.problem && (
+          <div className="mx-6 mt-6 mb-2 rounded-md border border-red-500/30 bg-red-500/5 p-3">
+            <p className="text-sm text-red-400">{apiError.message}</p>
+          </div>
+        )}
 
         <form className="space-y-4 px-6 py-4" onSubmit={(event) => void handleSubmit(onSubmit)(event)}>
           <div className="space-y-4">
@@ -208,13 +218,12 @@ export function AddStablecoinDialog({ open, onClose, platformId, platformName }:
                       }`}
                     >
                       <SelectValue placeholder="Select a stablecoin">
-                        {selectedStablecoin ? (
+                        {selectedStablecoin && (
                           <StablecoinOptionLabel imageUrl={selectedStablecoin.imageUrl}>
                             {selectedStablecoin.label}
                           </StablecoinOptionLabel>
-                        ) : stablecoinSelection === 'other' ? (
-                          'Other'
-                        ) : undefined}
+                        )}
+                        {!selectedStablecoin && stablecoinSelection === 'other' && 'Other'}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
@@ -303,7 +312,7 @@ export function AddStablecoinDialog({ open, onClose, platformId, platformName }:
               <label htmlFor="stablecoin-platform" className="text-muted-foreground text-xs">
                 Platform
               </label>
-              {platformId ? (
+              {platformId && (
                 <>
                   <Input
                     id="stablecoin-platform"
@@ -314,7 +323,8 @@ export function AddStablecoinDialog({ open, onClose, platformId, platformName }:
                   />
                   <input type="hidden" {...register('platformId')} />
                 </>
-              ) : (
+              )}
+              {!platformId && (
                 <Controller
                   control={control}
                   name="platformId"
@@ -337,17 +347,19 @@ export function AddStablecoinDialog({ open, onClose, platformId, platformName }:
                         <SelectValue placeholder="Select a platform" />
                       </SelectTrigger>
                       <SelectContent>
-                        {isLoading ? (
+                        {isLoading && (
                           <SelectItem value="loading" disabled>
                             Loading platforms...
                           </SelectItem>
-                        ) : platforms.length > 0 ? (
+                        )}
+                        {!isLoading &&
+                          platforms.length > 0 &&
                           platforms.map((platform) => (
                             <SelectItem key={platform.id} value={platform.id}>
                               {platform.name}
                             </SelectItem>
-                          ))
-                        ) : (
+                          ))}
+                        {!isLoading && platforms.length === 0 && (
                           <SelectItem value="no-platforms" disabled>
                             No platforms found
                           </SelectItem>

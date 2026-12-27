@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -91,12 +92,40 @@ describe('AddStablecoinDialog', () => {
     expect(screen.getByLabelText('CoinGecko ID')).toBeInTheDocument();
     expect(screen.getByLabelText('CoinMarketCap ID')).toBeInTheDocument();
     expect(screen.getByLabelText('Quantity')).toHaveAttribute('type', 'number');
+    expect(screen.getByRole('note')).toHaveTextContent(
+      'This replaces the current balance with the quantity entered instead of adding to it.',
+    );
     expect(screen.getByText('Total quantity owned on the selected platform.')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Platform' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('combobox', { name: 'Platform' }));
     expect(await screen.findByRole('option', { name: 'Binance' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Ledger' })).toBeInTheDocument();
+  });
+
+  it('shows the balance information when reopened', async () => {
+    const user = userEvent.setup();
+    function DialogToggle() {
+      const [open, setOpen] = useState(false);
+
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open Add Stablecoin
+          </button>
+          <AddStablecoinDialog open={open} onClose={() => setOpen(false)} />
+        </>
+      );
+    }
+
+    renderWithQueryClient(<DialogToggle />);
+
+    await user.click(screen.getByRole('button', { name: 'Open Add Stablecoin' }));
+    expect(await screen.findByRole('note')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(screen.getByRole('button', { name: 'Open Add Stablecoin' }));
+    expect(await screen.findByRole('note')).toBeInTheDocument();
   });
 
   it('uses the fixed platform while loading the unfiltered user stablecoin catalog', async () => {
