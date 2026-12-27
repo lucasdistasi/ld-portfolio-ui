@@ -185,10 +185,6 @@ describe('Crypto privacy mode', () => {
     expect(within(dialog).getByLabelText('Quantity to transfer')).toHaveAttribute('type', 'password');
 
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    const updatedBitcoinRow = screen.getByText('Bitcoin').closest('tr');
-    expect(updatedBitcoinRow).not.toBeNull();
-    await user.click(within(updatedBitcoinRow!).getByRole('button', { name: 'Edit' }));
-    expect(screen.getByLabelText('Quantity')).toHaveAttribute('type', 'password');
   });
 
   it('keeps the transaction table column widths stable when privacy mode is toggled', async () => {

@@ -62,7 +62,7 @@ describe('crypto row view actions', () => {
     );
   });
 
-  it('opens Edit and Transfer with the selected platform and Bitcoin balance', async () => {
+  it('disables Edit and opens Transfer with the selected platform and Bitcoin balance', async () => {
     const user = userEvent.setup();
     let requestedPlatformId: string | null = null;
     let requestedIncludeTracked: string | null = null;
@@ -87,11 +87,10 @@ describe('crypto row view actions', () => {
     const binanceRow = binanceCell.closest('tr');
     expect(binanceRow).not.toBeNull();
 
-    await user.click(within(binanceRow!).getByRole('button', { name: 'Edit' }));
-    const editDialog = screen.getByRole('dialog', { name: 'Edit Bitcoin' });
-    expect(within(editDialog).getByLabelText('Platform')).toHaveValue('Binance');
-    expect(within(editDialog).getByLabelText('Quantity')).toHaveValue(0.1);
-    await user.click(within(editDialog).getByRole('button', { name: 'Cancel' }));
+    const editButton = within(binanceRow!).getByRole('button', { name: 'Edit' });
+    expect(editButton).toBeDisabled();
+    expect(editButton).toHaveAttribute('title', 'Editing crypto holdings is not available yet.');
+    expect(screen.queryByRole('dialog', { name: 'Edit Bitcoin' })).not.toBeInTheDocument();
 
     await user.click(within(binanceRow!).getByRole('button', { name: 'Transfer' }));
     const transferDialog = screen.getByRole('dialog', { name: 'Transfer Bitcoin' });
