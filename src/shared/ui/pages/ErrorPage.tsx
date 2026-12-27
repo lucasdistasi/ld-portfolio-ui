@@ -6,11 +6,9 @@ import { ApiError } from '@/shared/errors/ApiError';
 export default function ErrorPage() {
   const error = useRouteError();
 
-  const status = isRouteErrorResponse(error)
-    ? error.status
-    : error instanceof ApiError
-      ? (error.problem?.status ?? 500)
-      : 500;
+  let status = 500;
+  if (isRouteErrorResponse(error)) status = error.status;
+  else if (error instanceof ApiError) status = error.problem?.status ?? 500;
 
   const title = isRouteErrorResponse(error) ? error.statusText : 'An unknown error has occurred';
 

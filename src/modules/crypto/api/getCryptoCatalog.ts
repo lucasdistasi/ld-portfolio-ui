@@ -33,8 +33,12 @@ export async function getCryptoCatalog({
   platformId,
   stablecoinsOnly = false,
 }: GetCryptoCatalogOptions = {}): Promise<CryptoCatalogResponse> {
+  let params: { stablecoinsOnly: true } | { platformId: string } | { includeTracked: boolean } = { includeTracked };
+  if (platformId) params = { platformId };
+  if (stablecoinsOnly) params = { stablecoinsOnly: true };
+
   const response = await cryptoBalanceTrackerApi.get<unknown>('/v1/cryptos/catalog', {
-    params: stablecoinsOnly ? { stablecoinsOnly: true } : platformId ? { platformId } : { includeTracked },
+    params,
   });
 
   if (!isCryptoCatalogResponse(response.data)) {

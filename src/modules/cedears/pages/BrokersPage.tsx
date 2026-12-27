@@ -69,16 +69,17 @@ export const BrokersPage = () => {
         </>
       )}
 
-      {isLoading ? (
+      {isLoading && (
         <div role="status" aria-label="Loading brokers" className="space-y-4">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-48 w-full rounded-lg" />
         </div>
-      ) : error ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : brokers.length === 0 ? (
+      )}
+      {!isLoading && error && <ErrorCard {...getErrorProps(error)} />}
+      {!isLoading && !error && brokers.length === 0 && (
         <p className="text-muted-foreground py-12 text-center">No brokers found</p>
-      ) : (
+      )}
+      {!isLoading && !error && brokers.length > 0 && (
         <Card className="bg-card border-border text-card-foreground">
           <CardContent className="p-0">
             <Table>

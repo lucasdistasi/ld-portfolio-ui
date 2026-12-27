@@ -21,6 +21,9 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
   const [error, setError] = useState<ApiError | null>(null);
   const { data: vaults, isLoading: vaultsLoading, error: vaultsError } = useGetVaults(open);
   const vaultsReady = !vaultsLoading && !vaultsError && vaults && vaults.length > 0;
+  let vaultPlaceholder = 'Select a vault';
+  if (vaultsError) vaultPlaceholder = 'Vaults unavailable';
+  if (vaultsLoading) vaultPlaceholder = 'Loading vaults...';
 
   const {
     register,
@@ -76,18 +79,19 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
           <DialogTitle>Add Gold Transaction</DialogTitle>
         </DialogHeader>
 
-        {error?.problem ? (
+        {error?.problem && (
           <div className="shrink-0">
             <DialogError problem={error.problem} />
           </div>
-        ) : error ? (
+        )}
+        {error && !error.problem && (
           <div className="mx-6 mt-6 mb-2 shrink-0 rounded-md border border-red-500/30 bg-red-500/5 p-3">
             <div className="flex items-start gap-2">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
               <p className="text-sm text-red-400">{error.message}</p>
             </div>
           </div>
-        ) : null}
+        )}
 
         <form className="flex min-h-0 flex-1 flex-col" onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
           <div className="dialog-scrollbar flex min-h-0 flex-1 flex-col gap-y-4 overflow-y-auto overscroll-contain px-6 py-4">
@@ -104,11 +108,7 @@ export function AddTransactionDialog({ open, onClose, onAdd }: Props) {
                         errors.vaultId ? 'border-red-500 focus-visible:ring-red-500' : ''
                       }`}
                     >
-                      <SelectValue
-                        placeholder={
-                          vaultsLoading ? 'Loading vaults...' : vaultsError ? 'Vaults unavailable' : 'Select a vault'
-                        }
-                      />
+                      <SelectValue placeholder={vaultPlaceholder} />
                     </SelectTrigger>
                     <SelectContent>
                       {vaults?.map((vault) => (

@@ -14,16 +14,18 @@ export const TroyOuncePriceCard = () => {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        {isLoading ? (
+        {isLoading && (
           <div className="space-y-3">
             <Skeleton className="h-8 w-32" />
             <Skeleton className="h-5 w-48" />
           </div>
-        ) : error ? (
+        )}
+        {!isLoading && error && (
           <div className="flex h-24 items-center justify-center">
             <p className="text-sm text-red-400">Error retrieving data</p>
           </div>
-        ) : (
+        )}
+        {!isLoading && !error && (
           <>
             <div>
               <p className="text-muted-foreground text-xs">Price</p>

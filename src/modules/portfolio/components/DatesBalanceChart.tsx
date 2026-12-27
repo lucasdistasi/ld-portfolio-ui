@@ -67,9 +67,8 @@ export function DatesBalanceChart() {
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="text-foreground text-base font-semibold">{RANGE_LABELS[range]}</CardTitle>
-          {isLoading ? (
-            <Skeleton className="h-5 w-24" />
-          ) : trend != null ? (
+          {isLoading && <Skeleton className="h-5 w-24" />}
+          {!isLoading && trend != null && (
             <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
               {trend === 'up' && <TrendingUp className="h-4 w-4" />}
               {trend === 'down' && <TrendingDown className="h-4 w-4" />}
@@ -85,7 +84,7 @@ export function DatesBalanceChart() {
                 {percentChange.toFixed(2)}%)
               </span>
             </span>
-          ) : null}
+          )}
         </div>
 
         {/* Mobile: combobox */}
@@ -126,21 +125,22 @@ export function DatesBalanceChart() {
       </CardHeader>
 
       <CardContent className="pt-2">
-        {isLoading ? (
-          <Skeleton className="h-96 w-full" />
-        ) : error ? (
+        {isLoading && <Skeleton className="h-96 w-full" />}
+        {!isLoading && error && (
           <div className="flex h-96 items-center justify-center">
             <p role="alert" className="text-sm text-red-400">
               Error retrieving data
             </p>
           </div>
-        ) : !response || response.balances.length === 0 ? (
+        )}
+        {!isLoading && !error && (!response || response.balances.length === 0) && (
           <div className="flex h-96 items-center justify-center">
             <p className="text-muted-foreground text-sm">
               Not enough data for this time range. Try selecting a different range.
             </p>
           </div>
-        ) : (
+        )}
+        {!isLoading && !error && response && response.balances.length > 0 && (
           <ChartContainer config={chartConfig} className="h-96 w-full">
             <AreaChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
               <defs>

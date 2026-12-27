@@ -321,15 +321,15 @@ export const InsightsPage = () => {
 
       <MarketTicker ariaLabel="Crypto price changes" assets={tickerAssets} />
 
-      {isLoading && !summary ? (
+      {isLoading && !summary && (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-5">
           {Array.from({ length: 5 }, (_, index) => (
             <Skeleton key={index} className="h-44 w-full rounded-lg" />
           ))}
         </div>
-      ) : error && !summary ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : summary ? (
+      )}
+      {!isLoading && error && !summary && <ErrorCard {...getErrorProps(error)} />}
+      {summary && (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-5">
           <TotalHoldingsCard summary={summary} />
           <BitcoinValueCard summary={summary} />
@@ -337,32 +337,36 @@ export const InsightsPage = () => {
           <PerformerCard title="Best 24h Performer" performer={summary.topPerformers24h.best} />
           <PerformerCard title="Worst 24h Performer" performer={summary.topPerformers24h.worst} />
         </div>
-      ) : null}
+      )}
 
       <DailyBalanceChart />
       <DailyBtcBalanceChart />
 
       <div className="flex flex-col gap-6 xl:flex-row">
-        {cryptoDistributionQuery.data ? (
+        {cryptoDistributionQuery.data && (
           <DistributionChart
             title="Crypto Distribution"
             data={toCryptoDistributionEntries(cryptoDistributionQuery.data)}
           />
-        ) : cryptoDistributionQuery.isLoading ? (
+        )}
+        {!cryptoDistributionQuery.data && cryptoDistributionQuery.isLoading && (
           <Skeleton className="h-[26rem] flex-1 rounded-lg" />
-        ) : cryptoDistributionQuery.error ? (
+        )}
+        {!cryptoDistributionQuery.data && !cryptoDistributionQuery.isLoading && cryptoDistributionQuery.error && (
           <ErrorCard {...getErrorProps(cryptoDistributionQuery.error)} />
-        ) : null}
-        {platformDistributionQuery.data ? (
+        )}
+        {platformDistributionQuery.data && (
           <DistributionChart
             title="Platform Distribution"
             data={toPlatformDistributionEntries(platformDistributionQuery.data)}
           />
-        ) : platformDistributionQuery.isLoading ? (
+        )}
+        {!platformDistributionQuery.data && platformDistributionQuery.isLoading && (
           <Skeleton className="h-[26rem] flex-1 rounded-lg" />
-        ) : platformDistributionQuery.error ? (
+        )}
+        {!platformDistributionQuery.data && !platformDistributionQuery.isLoading && platformDistributionQuery.error && (
           <ErrorCard {...getErrorProps(platformDistributionQuery.error)} />
-        ) : null}
+        )}
       </div>
     </div>
   );

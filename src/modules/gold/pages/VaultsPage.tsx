@@ -34,15 +34,16 @@ export const VaultsPage = () => {
         }}
       />
 
-      {isLoading ? (
+      {isLoading && (
         <div role="status" aria-label="Loading vaults" className="flex justify-center py-12">
           <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
         </div>
-      ) : error ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : vaults.length === 0 ? (
+      )}
+      {!isLoading && error && <ErrorCard {...getErrorProps(error)} />}
+      {!isLoading && !error && vaults.length === 0 && (
         <p className="text-muted-foreground py-12 text-center">No vaults found</p>
-      ) : (
+      )}
+      {!isLoading && !error && vaults.length > 0 && (
         <Card className="bg-card border-border text-card-foreground">
           <CardContent className="p-0">
             <Table>

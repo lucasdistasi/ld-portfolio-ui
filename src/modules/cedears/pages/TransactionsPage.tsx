@@ -320,7 +320,7 @@ export const TransactionsPage = () => {
         </div>
       </div>
 
-      {isLoading ? (
+      {isLoading && (
         <div
           role="status"
           aria-label="Loading transactions"
@@ -366,11 +366,12 @@ export const TransactionsPage = () => {
             </div>
           </div>
         </div>
-      ) : error ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : transactions.length === 0 ? (
+      )}
+      {!isLoading && error && <ErrorCard {...getErrorProps(error)} />}
+      {!isLoading && !error && transactions.length === 0 && (
         <p className="text-muted-foreground py-12 text-center">No transactions found</p>
-      ) : (
+      )}
+      {!isLoading && !error && transactions.length > 0 && (
         <div className="border-border bg-card overflow-hidden rounded-lg border">
           <Table>
             <TableHeader>

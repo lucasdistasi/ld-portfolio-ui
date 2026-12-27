@@ -28,8 +28,11 @@ const formatBalance = (val: string | null | undefined, locale: string) =>
 const formatSensitivePnl = (val: string | null | undefined, locale: string) =>
   val != null && val.trim() !== '' ? <SensitiveValue>{formatPrice(val, locale)}</SensitiveValue> : '-';
 
-const changeColor = (val: number) =>
-  val > 0 ? 'text-emerald-400' : val < 0 ? 'text-red-400' : 'text-muted-foreground';
+const changeColor = (val: number) => {
+  if (val > 0) return 'text-emerald-400';
+  if (val < 0) return 'text-red-400';
+  return 'text-muted-foreground';
+};
 
 const changeSign = (val: number) => (val > 0 ? '+' : '');
 

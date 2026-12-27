@@ -105,16 +105,17 @@ export const PlatformsPage = () => {
         </Button>
       </div>
 
-      {isLoading ? (
+      {isLoading && (
         <div className="space-y-4">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-48 w-full rounded-lg" />
         </div>
-      ) : error ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : platforms.length === 0 ? (
+      )}
+      {!isLoading && error && <ErrorCard {...getErrorProps(error)} />}
+      {!isLoading && !error && platforms.length === 0 && (
         <p className="text-muted-foreground py-12 text-center">No platforms found</p>
-      ) : (
+      )}
+      {!isLoading && !error && platforms.length > 0 && (
         <Card className="bg-card border-border text-card-foreground">
           <CardContent className="p-0">
             <Table>

@@ -52,7 +52,7 @@ const PortfolioHomePage = () => {
       ) : null}
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-        {isLoadingTotalBalancesData ? (
+        {isLoadingTotalBalancesData && (
           <>
             {[0, 1, 2, 3].map((i) => (
               <div key={i}>
@@ -77,14 +77,16 @@ const PortfolioHomePage = () => {
               </div>
             ))}
           </>
-        ) : totalBalancesError ? (
+        )}
+        {!isLoadingTotalBalancesData && totalBalancesError && (
           <div
             role="alert"
             className="bg-card border-border rounded-lg border p-4 text-sm text-red-400 sm:col-span-2 xl:col-span-4"
           >
             Unable to load portfolio balances.
           </div>
-        ) : (
+        )}
+        {!isLoadingTotalBalancesData && !totalBalancesError && (
           <>
             <PortfolioCard key="Total" {...toCardProps(totalBalancesData?.all, 'Total')} />
             <PortfolioCard key="Crypto" {...toCardProps(totalBalancesData?.crypto, 'Crypto')} />
@@ -102,19 +104,21 @@ const PortfolioHomePage = () => {
         <AllocationChart />
         <TopAssetsChart />
         <div className="flex flex-col gap-6 md:grid md:grid-cols-2 2xl:flex 2xl:flex-col">
-          {isLoadingFGData ? (
+          {isLoadingFGData && (
             <>
               <Skeleton className="h-64 w-full rounded-xl" />
               <Skeleton className="h-64 w-full rounded-xl" />
             </>
-          ) : fearGreedError ? (
+          )}
+          {!isLoadingFGData && fearGreedError && (
             <Card
               role="alert"
               className="bg-card border-border flex min-h-64 items-center justify-center text-sm text-red-400 md:col-span-2 2xl:col-span-1"
             >
               <CardContent>Unable to load fear and greed indexes.</CardContent>
             </Card>
-          ) : (
+          )}
+          {!isLoadingFGData && !fearGreedError && (
             <>
               <CryptoFearAndGreedCard data={cryptoData} />
               <StockFearAndGreedCard data={stocksData} />

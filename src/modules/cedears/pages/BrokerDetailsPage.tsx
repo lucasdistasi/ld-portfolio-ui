@@ -53,7 +53,7 @@ export const BrokerDetailsPage = () => {
         <h1 className="text-center text-3xl font-semibold sm:text-4xl">{details?.broker.name ?? 'Broker details'}</h1>
       </div>
 
-      {isLoading ? (
+      {isLoading && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <Skeleton className="h-32 rounded-lg" />
@@ -61,13 +61,15 @@ export const BrokerDetailsPage = () => {
           </div>
           <Skeleton className="h-96 rounded-lg" />
         </div>
-      ) : error ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : !id ? (
+      )}
+      {!isLoading && error && <ErrorCard {...getErrorProps(error)} />}
+      {!isLoading && !error && !id && (
         <p className="text-muted-foreground py-12 text-center">A broker ID is required to view details.</p>
-      ) : details === undefined ? (
+      )}
+      {!isLoading && !error && id && details === undefined && (
         <ErrorCard title="No broker data" detail="The broker details could not be loaded." />
-      ) : (
+      )}
+      {!isLoading && !error && id && details !== undefined && (
         <>
           <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
             <StatCard
@@ -80,13 +82,15 @@ export const BrokerDetailsPage = () => {
             />
           </div>
 
-          {details === null ? (
+          {details === null && (
             <p className="text-muted-foreground rounded-lg border py-12 text-center">
               No CEDEARs found for this broker.
             </p>
-          ) : cedears.length === 0 ? (
+          )}
+          {details !== null && cedears.length === 0 && (
             <p className="text-muted-foreground rounded-lg border py-12 text-center">No CEDEAR positions found.</p>
-          ) : (
+          )}
+          {details !== null && cedears.length > 0 && (
             <>
               <div className="mb-6">
                 <BrokerCedearsDistributionChart

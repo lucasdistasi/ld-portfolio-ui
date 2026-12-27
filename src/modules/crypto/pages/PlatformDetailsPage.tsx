@@ -40,7 +40,7 @@ export const PlatformDetailsPage = () => {
         </div>
       </div>
 
-      {isLoading && !data ? (
+      {isLoading && !data && (
         <div role="status" aria-label="Loading platform details" className="space-y-6">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <Skeleton className="h-28 w-full rounded-lg" />
@@ -49,11 +49,9 @@ export const PlatformDetailsPage = () => {
           <Skeleton className="h-[26rem] w-full rounded-lg" />
           <Skeleton className="h-72 w-full rounded-lg" />
         </div>
-      ) : error && !data ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : data ? (
-        <PlatformDetailsContent details={data} platformId={id} platformName={platformName} />
-      ) : null}
+      )}
+      {!isLoading && error && !data && <ErrorCard {...getErrorProps(error)} />}
+      {data && <PlatformDetailsContent details={data} platformId={id} platformName={platformName} />}
 
       <AddTransactionDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
       <AddStablecoinDialog

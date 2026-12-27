@@ -68,25 +68,25 @@ export function DailyBalanceChart() {
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="text-foreground text-base font-semibold">{RANGE_LABELS[range]}</CardTitle>
-          {isLoading ? (
-            <Skeleton className="h-5 w-28" />
-          ) : response && hasData && trend ? (
+          {isLoading && <Skeleton className="h-5 w-28" />}
+          {!isLoading && response && hasData && trend && (
             <span className={`flex items-center gap-1 text-sm font-medium ${trendColor}`}>
               {trend === 'up' && <TrendingUp className="h-4 w-4" />}
               {trend === 'down' && <TrendingDown className="h-4 w-4" />}
               <SensitiveValue>
-                {trend === 'up' ? '+' : trend === 'down' ? '-' : ''}$
+                {trend === 'up' && '+'}
+                {trend === 'down' && '-'}$
                 {Math.abs(Number(response.absoluteChange)).toLocaleString('en-US', {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })}
               </SensitiveValue>
               <span className="text-xs opacity-75">
-                ({trend === 'up' ? '+' : ''}
+                ({trend === 'up' && '+'}
                 {response.percentageChange.toFixed(2)}%)
               </span>
             </span>
-          ) : null}
+          )}
         </div>
 
         <div className="md:hidden">
@@ -125,21 +125,22 @@ export function DailyBalanceChart() {
       </CardHeader>
 
       <CardContent className="pt-2">
-        {isLoading ? (
-          <Skeleton className="h-96 w-full" />
-        ) : error ? (
+        {isLoading && <Skeleton className="h-96 w-full" />}
+        {!isLoading && error && (
           <div className="flex h-96 items-center justify-center">
             <p role="alert" className="text-sm text-red-400">
               Error retrieving data
             </p>
           </div>
-        ) : !hasData ? (
+        )}
+        {!isLoading && !error && !hasData && (
           <div className="flex h-96 items-center justify-center">
             <p className="text-muted-foreground text-sm">
               Not enough data for this time range. Try selecting a different range.
             </p>
           </div>
-        ) : (
+        )}
+        {!isLoading && !error && hasData && (
           <ChartContainer config={chartConfig} className="h-96 w-full">
             <AreaChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
               <defs>

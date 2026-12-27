@@ -53,7 +53,7 @@ export function LatestTransactions() {
         <CardTitle className="text-foreground text-base font-semibold">Latest Transactions</CardTitle>
       </CardHeader>
       <CardContent className="p-0">
-        {isLoading ? (
+        {isLoading && (
           <Table
             aria-label="Latest portfolio transactions"
             aria-busy="true"
@@ -99,15 +99,18 @@ export function LatestTransactions() {
               ))}
             </TableBody>
           </Table>
-        ) : error ? (
+        )}
+        {!isLoading && error && (
           <div role="alert" className="flex h-40 items-center justify-center">
             <p className="text-sm text-red-400">Unable to load latest transactions.</p>
           </div>
-        ) : latestTransactions.length === 0 ? (
+        )}
+        {!isLoading && !error && latestTransactions.length === 0 && (
           <div className="flex h-40 items-center justify-center">
             <p className="text-muted-foreground text-sm">No transactions found</p>
           </div>
-        ) : (
+        )}
+        {!isLoading && !error && latestTransactions.length > 0 && (
           <Table
             aria-label="Latest portfolio transactions"
             className="[&_td:first-child]:pl-6 [&_td:last-child]:pr-6 [&_th:first-child]:pl-6 [&_th:last-child]:pr-6"

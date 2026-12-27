@@ -79,13 +79,12 @@ export function TransactionTradeStep({
                 }`}
               >
                 <SelectValue placeholder="Select a crypto">
-                  {selectedCrypto ? (
+                  {selectedCrypto && (
                     <AssetOptionLabel imageUrl={selectedCrypto.imageUrl}>
                       {selectedCrypto.name} ({selectedCrypto.symbol})
                     </AssetOptionLabel>
-                  ) : form.cryptoSelection === 'other' ? (
-                    'Other — enter IDs manually'
-                  ) : undefined}
+                  )}
+                  {!selectedCrypto && form.cryptoSelection === 'other' && 'Other — enter IDs manually'}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -205,11 +204,10 @@ export function TransactionTradeStep({
               }`}
             >
               <SelectValue placeholder="Select a stablecoin">
-                {selectedStablecoin ? (
+                {selectedStablecoin && (
                   <AssetOptionLabel imageUrl={selectedStablecoin.imageUrl}>{selectedStablecoin.label}</AssetOptionLabel>
-                ) : form.stablecoinSelection === 'other' ? (
-                  'Other — enter IDs manually'
-                ) : undefined}
+                )}
+                {!selectedStablecoin && form.stablecoinSelection === 'other' && 'Other — enter IDs manually'}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>

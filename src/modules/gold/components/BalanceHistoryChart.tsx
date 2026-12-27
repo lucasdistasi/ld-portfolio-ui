@@ -104,19 +104,20 @@ export const BalanceHistoryChart = () => {
       </CardHeader>
 
       <CardContent className="pt-2">
-        {isLoading ? (
-          <Skeleton className="h-96 w-full" />
-        ) : error ? (
+        {isLoading && <Skeleton className="h-96 w-full" />}
+        {!isLoading && error && (
           <div className="flex h-96 items-center justify-center">
             <p className="text-sm text-red-400">Error retrieving data</p>
           </div>
-        ) : !data || !Array.isArray(data.balances) || data.balances.length === 0 ? (
+        )}
+        {!isLoading && !error && (!data || !Array.isArray(data.balances) || data.balances.length === 0) && (
           <div className="flex h-96 items-center justify-center">
             <p className="text-muted-foreground text-sm">
               Not enough data for this time range. Try selecting a different range.
             </p>
           </div>
-        ) : (
+        )}
+        {!isLoading && !error && data && Array.isArray(data.balances) && data.balances.length > 0 && (
           <ChartContainer config={chartConfig} className="h-96 w-full">
             <AreaChart
               data={data.balances.map((b) => ({ date: b.date, balance: Number(b.balance) }))}

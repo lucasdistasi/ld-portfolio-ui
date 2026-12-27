@@ -59,15 +59,16 @@ export const ItemsPage = () => {
 
       <ItemTransactionsDialog item={selectedItem} onClose={() => setSelectedItem(null)} />
 
-      {isLoading ? (
+      {isLoading && (
         <div role="status" aria-label="Loading gold items" className="flex justify-center py-12">
           <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
         </div>
-      ) : error ? (
-        <ErrorCard {...getErrorProps(error)} />
-      ) : items.length === 0 ? (
+      )}
+      {!isLoading && error && <ErrorCard {...getErrorProps(error)} />}
+      {!isLoading && !error && items.length === 0 && (
         <p className="text-muted-foreground py-12 text-center">No items found</p>
-      ) : (
+      )}
+      {!isLoading && !error && items.length > 0 && (
         <div className="border-border bg-card overflow-hidden rounded-lg border">
           <Table>
             <TableHeader>

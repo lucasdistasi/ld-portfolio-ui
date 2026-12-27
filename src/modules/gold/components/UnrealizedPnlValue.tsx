@@ -8,13 +8,16 @@ interface Props {
 
 const formatSignedValue = (value: string, suffix: '$' | '%') => {
   const numericValue = Number(value);
-  const sign = numericValue > 0 ? '+' : numericValue < 0 ? '-' : '';
+  let sign = '';
+  if (numericValue > 0) sign = '+';
+  else if (numericValue < 0) sign = '-';
   const formattedValue = Math.abs(numericValue).toLocaleString('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: suffix === '%' ? 4 : 2,
   });
 
-  return suffix === '$' ? `${sign}$${formattedValue}` : `${sign}${formattedValue}%`;
+  if (suffix === '$') return `${sign}$${formattedValue}`;
+  return `${sign}${formattedValue}%`;
 };
 
 export function UnrealizedPnlValue({ value, align = 'right' }: Props) {
@@ -23,7 +26,9 @@ export function UnrealizedPnlValue({ value, align = 'right' }: Props) {
   }
 
   const netPnl = Number(value.netUnrealizedPnl);
-  const colorClass = netPnl > 0 ? 'text-emerald-400' : netPnl < 0 ? 'text-red-400' : 'text-muted-foreground';
+  let colorClass = 'text-muted-foreground';
+  if (netPnl > 0) colorClass = 'text-emerald-400';
+  else if (netPnl < 0) colorClass = 'text-red-400';
 
   return (
     <div className={`flex flex-col gap-0.5 ${align === 'left' ? 'items-start' : 'items-end'} ${colorClass}`}>

@@ -78,16 +78,16 @@ export function PriceTargetsPage() {
         </Button>
       </div>
 
-      {isLoading ? (
-        <PriceTargetsTableSkeleton />
-      ) : error && !data ? (
+      {isLoading && <PriceTargetsTableSkeleton />}
+      {!isLoading && error && !data && (
         <div className="space-y-3">
           <ErrorCard {...getErrorProps(error)} />
           <Button variant="outline" onClick={() => void refetch()}>
             Retry
           </Button>
         </div>
-      ) : (
+      )}
+      {!isLoading && (!error || data) && (
         <>
           {error && (
             <div className="mb-4 space-y-3">

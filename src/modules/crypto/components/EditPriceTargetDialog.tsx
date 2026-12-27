@@ -30,7 +30,7 @@ export function EditPriceTargetDialog({ priceTarget, onClose }: Props) {
           <DialogTitle>Edit price target</DialogTitle>
         </DialogHeader>
 
-        {priceTargetDetails ? (
+        {priceTargetDetails && (
           <PriceTargetEditForm
             priceTarget={priceTargetDetails}
             onClose={onClose}
@@ -42,21 +42,23 @@ export function EditPriceTargetDialog({ priceTarget, onClose }: Props) {
               })
             }
           />
-        ) : (
+        )}
+        {!priceTargetDetails && (
           <div className="space-y-4 px-6 py-4">
-            {isLoading ? (
+            {isLoading && (
               <div role="status" aria-label="Loading price target details" className="space-y-4">
                 <Skeleton className="h-10 w-48" />
                 <Skeleton className="h-10 w-full" />
               </div>
-            ) : error ? (
+            )}
+            {!isLoading && error && (
               <div className="space-y-3">
                 <ErrorCard {...getErrorProps(error)} />
                 <Button type="button" variant="outline" onClick={() => void refetch()}>
                   Retry
                 </Button>
               </div>
-            ) : null}
+            )}
             <DialogFooter className="gap-2 p-0">
               <Button type="button" variant="ghost" className="text-muted-foreground hover:bg-accent" onClick={onClose}>
                 Cancel

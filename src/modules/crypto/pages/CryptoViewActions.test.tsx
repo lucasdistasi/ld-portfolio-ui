@@ -158,7 +158,10 @@ describe('crypto row view actions', () => {
     server.use(
       http.get(BITCOIN_DETAILS_URL, () => {
         detailsRequests += 1;
-        const quantity = detailsRequests === 1 ? '0.1' : detailsRequests === 2 ? '0.2' : '0.3';
+        let quantity = '0.3';
+        if (detailsRequests === 1) quantity = '0.1';
+        else if (detailsRequests === 2) quantity = '0.2';
+
         return HttpResponse.json({
           ...cryptoBitcoinDetails,
           platforms: cryptoBitcoinDetails.platforms.map((platform) =>

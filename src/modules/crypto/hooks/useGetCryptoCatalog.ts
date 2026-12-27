@@ -15,7 +15,9 @@ export function useGetCryptoCatalog({
   platformId,
   stablecoinsOnly = false,
 }: UseGetCryptoCatalogOptions = {}) {
-  const params = stablecoinsOnly ? { stablecoinsOnly: true } : platformId ? { platformId } : { includeTracked };
+  let params: { stablecoinsOnly: true } | { platformId: string } | { includeTracked: boolean } = { includeTracked };
+  if (platformId) params = { platformId };
+  if (stablecoinsOnly) params = { stablecoinsOnly: true };
 
   return useQuery<CryptoCatalogResponse>({
     queryKey: ['getCryptoCatalog', params],

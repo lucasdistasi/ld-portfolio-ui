@@ -186,19 +186,21 @@ const CryptosPage = () => {
         </Button>
       </div>
 
-      {isLoading ? (
+      {isLoading && (
         <div role="status" aria-label="Loading crypto holdings" className="space-y-4">
           <Skeleton className="h-8 w-32" />
           <Skeleton className="h-72 w-full rounded-lg" />
         </div>
-      ) : error && !data ? (
+      )}
+      {!isLoading && error && !data && (
         <div className="space-y-3">
           <ErrorCard {...getErrorProps(error)} />
           <Button variant="outline" onClick={() => void refetch()}>
             Retry
           </Button>
         </div>
-      ) : (
+      )}
+      {!isLoading && (!error || data) && (
         <>
           {error && data && (
             <div className="mb-4 space-y-3">
