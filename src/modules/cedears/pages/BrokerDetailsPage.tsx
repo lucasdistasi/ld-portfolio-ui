@@ -93,7 +93,7 @@ export const BrokerDetailsPage = () => {
                   onCurrencyChange={setChartCurrency}
                 />
               </div>
-              <BrokerHoldingsTable cedears={cedears} colorByTicker={colorByTicker} />
+              <BrokerHoldingsTable cedears={cedears} colorByTicker={colorByTicker} brokerName={details.broker.name} />
             </>
           )}
         </>

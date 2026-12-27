@@ -1,10 +1,13 @@
 import { Fragment, useState } from 'react';
+import { Eye } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/shared/shadcn/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import type { CedearsCurrency } from '@/modules/cedears/types/responses/topCedearResponse';
 import type { BrokerDetailsResponse } from '@/modules/cedears/types/responses/brokerDetailsResponse';
 import { sortByBalance } from '@/modules/cedears/utils/sortByBalance';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
+import { useBackToState } from '@/shared/hooks/useBackToState';
 
 type BrokerCedear = BrokerDetailsResponse['cedears'][number];
 type TableCurrency = CedearsCurrency | 'ALL';
@@ -21,16 +24,10 @@ const CURRENCY_COLUMNS = [
 
 const ACCENT_CLASSES = {
   blue: {
-    headerBg: 'bg-blue-500/10',
     headerText: 'text-blue-400',
-    cellBg: 'bg-blue-500/5',
-    cellText: 'text-blue-400',
   },
   emerald: {
-    headerBg: 'bg-emerald-500/10',
     headerText: 'text-emerald-400',
-    cellBg: 'bg-emerald-500/5',
-    cellText: 'text-emerald-400',
   },
 };
 
@@ -43,9 +40,10 @@ const BUTTON_ACTIVE_CLASSES: Record<TableCurrency, string> = {
 type Props = {
   cedears: BrokerCedear[];
   colorByTicker: Map<string, string>;
+  brokerName: string;
 };
 
-export const BrokerHoldingsTable = ({ cedears, colorByTicker }: Props) => {
+export const BrokerHoldingsTable = ({ cedears, colorByTicker, brokerName }: Props) => {
   const [tableCurrency, setTableCurrency] = useState<TableCurrency>('ALL');
 
   const showCurrencyColors = tableCurrency === 'ALL';
@@ -56,12 +54,12 @@ export const BrokerHoldingsTable = ({ cedears, colorByTicker }: Props) => {
     ({ key }) => tableCurrency === 'ALL' || tableCurrency === key.toUpperCase(),
   );
 
-  const tickerWidth = showCurrencyColors ? 'w-[22%]' : 'w-[26%]';
-  const quantityWidth = showCurrencyColors ? 'w-[14%]' : 'w-[19%]';
-  const percentageWidth = showCurrencyColors ? 'w-[12%]' : 'w-[20%]';
-  const balanceWidth = showCurrencyColors ? 'w-[20%]' : 'w-[35%]';
-
-  const isLastColumn = (index: number) => index === visibleColumns.length - 1;
+  const tickerWidth = showCurrencyColors ? 'w-[20%]' : 'w-[22%]';
+  const quantityWidth = showCurrencyColors ? 'w-[12%]' : 'w-[16%]';
+  const percentageWidth = showCurrencyColors ? 'w-[10%]' : 'w-[18%]';
+  const balanceWidth = showCurrencyColors ? 'w-[17%]' : 'w-[28%]';
+  const actionsWidth = showCurrencyColors ? 'w-[14%]' : 'w-[16%]';
+  const backToState = useBackToState(brokerName);
 
   return (
     <div className="border-border bg-card overflow-x-auto rounded-lg border">
@@ -91,19 +89,19 @@ export const BrokerHoldingsTable = ({ cedears, colorByTicker }: Props) => {
         <TableHeader>
           <TableRow className="border-border hover:bg-transparent">
             <TableHead className={`text-muted-foreground pl-6 ${tickerWidth}`}>Ticker</TableHead>
-            <TableHead className={`text-muted-foreground text-center ${quantityWidth}`}>Quantity</TableHead>
-            {visibleColumns.map(({ key, label, accentColor }, index) => {
+            <TableHead className={`border-border text-muted-foreground border-l text-center ${quantityWidth}`}>
+              Quantity
+            </TableHead>
+            {visibleColumns.map(({ key, label, accentColor }) => {
               const accent = ACCENT_CLASSES[accentColor];
-              const paddingRight = isLastColumn(index) ? 'pr-6' : '';
               return (
                 <Fragment key={key}>
-                  <TableHead
-                    className={`${showCurrencyColors ? `${accent.headerBg} ${accent.headerText}` : 'text-muted-foreground'} text-center ${percentageWidth}`}
-                  >
-                    % ({label})
+                  <TableHead className={`border-border text-muted-foreground border-l text-center ${percentageWidth}`}>
+                    <span className="text-muted-foreground">%</span>{' '}
+                    <span className={showCurrencyColors ? accent.headerText : 'text-muted-foreground'}>({label})</span>
                   </TableHead>
                   <TableHead
-                    className={`${showCurrencyColors ? accent.headerBg : ''} text-center ${balanceWidth} ${paddingRight}`}
+                    className={`${showCurrencyColors ? accent.headerText : 'text-muted-foreground'} border-border border-l text-center ${balanceWidth}`}
                   >
                     <span
                       className={showCurrencyColors ? `font-semibold ${accent.headerText}` : 'text-muted-foreground'}
@@ -115,6 +113,7 @@ export const BrokerHoldingsTable = ({ cedears, colorByTicker }: Props) => {
                 </Fragment>
               );
             })}
+            <TableHead className={`text-muted-foreground pr-6 text-right ${actionsWidth}`} />
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -122,39 +121,44 @@ export const BrokerHoldingsTable = ({ cedears, colorByTicker }: Props) => {
             <TableRow key={cedear.ticker} className="border-border hover:bg-accent/50">
               <TableCell className="pl-6">
                 <div className="flex items-center gap-2">
-                  {showCurrencyColors && (
-                    <span
-                      className="h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: colorByTicker.get(cedear.ticker) }}
-                    />
-                  )}
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: colorByTicker.get(cedear.ticker) }}
+                  />
                   <span className="leading-tight font-medium">{cedear.ticker}</span>
                 </div>
               </TableCell>
-              <TableCell className="text-center font-mono text-sm">
+              <TableCell className="border-border border-l text-center font-mono text-sm">
                 <SensitiveValue>{cedear.quantity.toLocaleString('en-US', { maximumFractionDigits: 4 })}</SensitiveValue>
               </TableCell>
-              {visibleColumns.map(({ key, prefix, accentColor }, index) => {
-                const accent = ACCENT_CLASSES[accentColor];
-                const paddingRight = isLastColumn(index) ? 'pr-6' : '';
+              {visibleColumns.map(({ key, prefix }) => {
                 return (
                   <Fragment key={key}>
-                    <TableCell
-                      className={`${showCurrencyColors ? `${accent.cellBg} ${accent.cellText}` : 'text-muted-foreground'} text-center`}
-                    >
+                    <TableCell className="border-border border-l text-center">
                       {cedear.percentageAllocation[key].toFixed(1)}%
                     </TableCell>
-                    <TableCell
-                      className={`${showCurrencyColors ? accent.cellBg : ''} text-center font-semibold ${paddingRight}`}
-                    >
+                    <TableCell className="border-border border-l text-center font-semibold">
                       <SensitiveValue>
-                        {prefix}
-                        {formatAmount(cedear.balance[key])}
+                        {prefix} {formatAmount(cedear.balance[key])}
                       </SensitiveValue>
                     </TableCell>
                   </Fragment>
                 );
               })}
+              <TableCell className="pr-6 text-right">
+                <Button
+                  asChild
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`View ${cedear.ticker} details`}
+                  className="hover:bg-accent cursor-pointer gap-1 text-blue-400 hover:text-blue-300"
+                >
+                  <Link to={`/cedears/${cedear.ticker}`} state={backToState}>
+                    <Eye className="h-3.5 w-3.5" />
+                    View
+                  </Link>
+                </Button>
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
