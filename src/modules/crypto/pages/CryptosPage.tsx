@@ -226,9 +226,9 @@ const CryptosPage = () => {
                 <TableRow className="border-border hover:bg-transparent">
                   <TableHead className="text-muted-foreground w-12 pl-6 text-center">#</TableHead>
                   <TableHead className="text-muted-foreground min-w-48 pl-4">Crypto</TableHead>
+                  <TableHead className="border-border text-muted-foreground border-l text-center">Holdings</TableHead>
                   <TableHead className="text-muted-foreground text-center">%</TableHead>
                   <TableHead className="text-muted-foreground text-center">Balance</TableHead>
-                  <TableHead className="text-muted-foreground text-center">Holdings</TableHead>
                   <TableHead className="border-border text-muted-foreground border-l text-center">Price</TableHead>
                   <TableHead className="text-muted-foreground text-center">24h change</TableHead>
                   <TableHead className="text-muted-foreground text-center">7d change</TableHead>
@@ -237,7 +237,7 @@ const CryptosPage = () => {
                   <TableHead className="text-muted-foreground text-center">Avg Sell</TableHead>
                   <TableHead className="text-muted-foreground text-center">Realized PnL</TableHead>
                   <TableHead className="text-muted-foreground text-center">Unrealized PnL</TableHead>
-                  <TableHead className="text-muted-foreground pr-6 text-center" />
+                  <TableHead className="border-border text-muted-foreground border-l pr-6 text-center" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -273,14 +273,14 @@ const CryptosPage = () => {
                             </div>
                           </div>
                         </TableCell>
+                        <TableCell className="border-border border-l text-center tabular-nums">
+                          <SensitiveValue>{formatQuantity(crypto.quantity)}</SensitiveValue>
+                        </TableCell>
                         <TableCell className="text-center tabular-nums">
                           {crypto.allocationPercentage === null ? '—' : `${crypto.allocationPercentage.toFixed(2)}%`}
                         </TableCell>
                         <TableCell className="text-center font-semibold tabular-nums">
                           <SensitiveValue>{formatCurrency(crypto.balances.usd)}</SensitiveValue>
-                        </TableCell>
-                        <TableCell className="text-center tabular-nums">
-                          <SensitiveValue>{formatQuantity(crypto.quantity)}</SensitiveValue>
                         </TableCell>
                         <TableCell className="border-border border-l text-center tabular-nums">
                           {formatCurrency(crypto.price.usd)}
@@ -326,7 +326,7 @@ const CryptosPage = () => {
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell className="pr-6 text-center">
+                        <TableCell className="border-border border-l pr-6 text-center">
                           <Button
                             asChild
                             size="sm"

@@ -118,15 +118,15 @@ describe('BrokerDetailsPage', () => {
     const aaplRow = screen.getByRole('cell', { name: 'AAPL' }).closest('tr');
     expect(aaplRow).not.toBeNull();
     expect(within(aaplRow!).getByText('10')).toBeInTheDocument();
-    expect(within(aaplRow!).getByText('U$D1,000.00')).toBeInTheDocument();
-    expect(within(aaplRow!).getByText('AR$800,000.00')).toBeInTheDocument();
+    expect(within(aaplRow!).getByText('U$D 1,000.00')).toBeInTheDocument();
+    expect(within(aaplRow!).getByText('AR$ 800,000.00')).toBeInTheDocument();
     expect(within(aaplRow!).getByText('80.0%')).toBeInTheDocument();
 
     const msftRow = screen.getByRole('cell', { name: 'MSFT' }).closest('tr');
     expect(msftRow).not.toBeNull();
     expect(within(msftRow!).getByText('5')).toBeInTheDocument();
-    expect(within(msftRow!).getByText('U$D800.75')).toBeInTheDocument();
-    expect(within(msftRow!).getByText('AR$100,000.25')).toBeInTheDocument();
+    expect(within(msftRow!).getByText('U$D 800.75')).toBeInTheDocument();
+    expect(within(msftRow!).getByText('AR$ 100,000.25')).toBeInTheDocument();
     expect(within(msftRow!).getByText('20.0%')).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: '% (ARS)' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: '80.0%' })).toBeInTheDocument();

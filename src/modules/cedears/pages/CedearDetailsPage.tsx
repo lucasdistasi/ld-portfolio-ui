@@ -1,16 +1,20 @@
 import axios from 'axios';
-import { useParams } from 'react-router-dom';
+import { Eye } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
 import { ApiError } from '@/shared/errors/ApiError';
 import { ErrorCard } from '@/shared/components/ErrorCard';
 import { getErrorProps } from '@/shared/utils/getErrorProps';
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle';
 import { useGetCedearDetails } from '@/modules/cedears/hooks/useGetCedearDetails';
+import { useGetBrokers } from '@/modules/cedears/hooks/useGetBrokers';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { Skeleton } from '@/shared/shadcn/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/shadcn/components/ui/table';
 import { CedearBrokersDistributionChart } from '@/modules/cedears/components/CedearBrokersDistributionChart';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
 import { BackToLink } from '@/shared/components/BackNavigation';
+import { Button } from '@/shared/shadcn/components/ui/button';
+import { useBackToState } from '@/shared/hooks/useBackToState';
 
 const formatAmount = (value: string, locale: string) =>
   Number(value).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -30,6 +34,10 @@ export const CedearDetailsPage = () => {
   const { ticker = '' } = useParams<{ ticker: string }>();
   const normalizedTicker = ticker.toUpperCase();
   const { data: details, isLoading, error } = useGetCedearDetails(normalizedTicker);
+  // TODO: Remove the extra brokers query once CEDEAR details includes broker.id.
+  const { data: brokers } = useGetBrokers();
+  const brokerIdsByName = new Map((brokers ?? []).map(({ id, name }) => [name, id]));
+  const backToState = useBackToState(normalizedTicker || 'CEDEAR');
   const cedearName = details?.cedearInfo.name;
 
   useDocumentTitle(normalizedTicker ? `CEDEARs | ${normalizedTicker}` : 'CEDEARs | Details');
@@ -127,45 +135,70 @@ export const CedearDetailsPage = () => {
 
           <CedearBrokersDistributionChart brokers={details.brokers} />
 
-          <Card className="bg-card border-border text-card-foreground">
+          <Card className="bg-card border-border text-card-foreground pb-0">
             <CardHeader>
               <CardTitle>Brokers</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table className="min-w-[960px] table-fixed">
                 <TableHeader>
                   <TableRow className="border-border hover:bg-transparent">
-                    <TableHead className="text-muted-foreground pl-6">Broker</TableHead>
-                    <TableHead className="text-muted-foreground text-center">Quantity</TableHead>
-                    <TableHead className="bg-blue-500/5 text-center">
+                    <TableHead className="text-muted-foreground w-[20%] pl-6">Broker</TableHead>
+                    <TableHead className="border-border text-muted-foreground w-[12%] border-l text-center">
+                      Quantity
+                    </TableHead>
+                    <TableHead className="border-border w-[18%] border-l text-center">
                       <span className="font-semibold text-blue-400">ARS</span>{' '}
                       <span className="text-muted-foreground">Balance</span>
                     </TableHead>
-                    <TableHead className="bg-emerald-500/5 text-center">
+                    <TableHead className="border-border w-[18%] border-l text-center">
                       <span className="font-semibold text-emerald-400">USD</span>{' '}
                       <span className="text-muted-foreground">Balance</span>
                     </TableHead>
-                    <TableHead className="text-muted-foreground pr-6 text-center">Allocation</TableHead>
+                    <TableHead className="border-border text-muted-foreground w-[16%] border-l pr-6 text-center">
+                      Allocation
+                    </TableHead>
+                    <TableHead className="text-muted-foreground w-[16%] pr-6 text-right" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {details.brokers.map((broker) => (
-                    <TableRow key={broker.name} className="border-border hover:bg-accent/50">
-                      <TableCell className="pl-6 font-medium">{broker.name}</TableCell>
-                      <TableCell className="text-muted-foreground text-center">
-                        <SensitiveValue>{broker.quantity.toLocaleString('en-US')}</SensitiveValue>
-                      </TableCell>
-                      <TableCell className="bg-blue-500/5 text-center font-semibold">
-                        <SensitiveValue>AR$ {formatAmount(broker.balance.ars, 'es-AR')}</SensitiveValue>
-                      </TableCell>
-                      <TableCell className="bg-emerald-500/5 text-center font-semibold">
-                        <SensitiveValue>U$D {formatAmount(broker.balance.usd, 'en-US')}</SensitiveValue>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground pr-6 text-center">
-                        {broker.percentage.toFixed(1)}%
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {details.brokers.map((broker) => {
+                    const brokerId = brokerIdsByName.get(broker.name);
+
+                    return (
+                      <TableRow key={broker.name} className="border-border hover:bg-accent/50">
+                        <TableCell className="pl-6 font-medium">{broker.name}</TableCell>
+                        <TableCell className="border-border text-muted-foreground border-l text-center">
+                          <SensitiveValue>{broker.quantity.toLocaleString('en-US')}</SensitiveValue>
+                        </TableCell>
+                        <TableCell className="border-border border-l text-center font-semibold">
+                          <SensitiveValue>AR$ {formatAmount(broker.balance.ars, 'es-AR')}</SensitiveValue>
+                        </TableCell>
+                        <TableCell className="border-border border-l text-center font-semibold">
+                          <SensitiveValue>U$D {formatAmount(broker.balance.usd, 'en-US')}</SensitiveValue>
+                        </TableCell>
+                        <TableCell className="border-border text-muted-foreground border-l pr-6 text-center">
+                          {broker.percentage.toFixed(1)}%
+                        </TableCell>
+                        <TableCell className="pr-6 text-right">
+                          {brokerId && (
+                            <Button
+                              asChild
+                              size="sm"
+                              variant="ghost"
+                              aria-label={`View ${broker.name} details`}
+                              className="hover:bg-accent cursor-pointer gap-1 text-blue-400 hover:text-blue-300"
+                            >
+                              <Link to={`/cedears/brokers/${brokerId}`} state={backToState}>
+                                <Eye className="h-3.5 w-3.5" />
+                                View
+                              </Link>
+                            </Button>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </CardContent>

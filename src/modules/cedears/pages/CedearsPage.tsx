@@ -162,8 +162,8 @@ const CedearsPage = () => {
                 <TableRow className="border-border hover:bg-transparent">
                   <TableHead className="text-muted-foreground w-8 pl-6 text-center">#</TableHead>
                   <TableHead className="text-muted-foreground pl-6">Ticker</TableHead>
-                  <TableHead className="text-muted-foreground text-center">% Alloc</TableHead>
-                  <TableHead className="text-muted-foreground text-center">Qty</TableHead>
+                  <TableHead className="border-border text-muted-foreground border-l text-center">Holdings</TableHead>
+                  <TableHead className="text-muted-foreground text-center">%</TableHead>
                   <TableHead className={amountColumnClass}>
                     <span className="text-muted-foreground">Balance</span>
                   </TableHead>
@@ -185,8 +185,8 @@ const CedearsPage = () => {
                   <TableHead className={amountColumnClass}>
                     <span className="text-muted-foreground">Unrealized PnL</span>
                   </TableHead>
-                  <TableHead className="text-muted-foreground text-center">Ratio</TableHead>
-                  <TableHead className="text-muted-foreground pr-6 text-center" />
+                  <TableHead className="border-border text-muted-foreground border-l text-center">Ratio</TableHead>
+                  <TableHead className="border-border text-muted-foreground border-l pr-6 text-center" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -207,11 +207,11 @@ const CedearsPage = () => {
                       <TableRow key={cedear.ticker} className="border-border hover:bg-accent/50">
                         <TableCell className="text-muted-foreground pl-6 text-center text-xs">{index + 1}</TableCell>
                         <TableCell className="pl-6 font-medium">{cedear.ticker}</TableCell>
-                        <TableCell className="text-muted-foreground text-center">
-                          {cedear.percentage[currencyKey].toFixed(1)}%
+                        <TableCell className="border-border text-muted-foreground border-l text-center">
+                          <SensitiveValue>{cedear.quantity}</SensitiveValue>
                         </TableCell>
                         <TableCell className="text-muted-foreground text-center">
-                          <SensitiveValue>{cedear.quantity}</SensitiveValue>
+                          {cedear.percentage[currencyKey].toFixed(1)}%
                         </TableCell>
                         <TableCell className={`${amountColumnClass} font-semibold`}>
                           <SensitiveValue>{formatBalance(cedear.balance[currencyKey], locale)}</SensitiveValue>
@@ -249,10 +249,10 @@ const CedearsPage = () => {
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell className="text-muted-foreground text-center">
+                        <TableCell className="border-border text-muted-foreground border-l text-center">
                           {cedear.ratio != null ? `${cedear.ratio}:1` : '-'}
                         </TableCell>
-                        <TableCell className="pr-6 text-center">
+                        <TableCell className="border-border border-l pr-6 text-center">
                           <Link to={`/cedears/${cedear.ticker}`} state={backToState}>
                             <Button
                               size="sm"
