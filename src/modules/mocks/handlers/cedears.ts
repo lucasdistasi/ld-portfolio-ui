@@ -15,6 +15,8 @@ import { getHistoryDates } from '../data/utils.ts';
 import type { BrokerDetailsResponse } from '@/modules/cedears/types/responses/brokerDetailsResponse.ts';
 
 const api = env.api.cedearsBalanceTrackerApiBaseUrl;
+// TEMPORARY: remove after manual close-during-submit checks.
+const MANUAL_TRANSACTION_SUBMIT_DELAY_MS = 60_000;
 
 export const cedearHandlers = [
   http.post(`${api}/v1/brokers`, async ({ request }) => {
@@ -30,7 +32,13 @@ export const cedearHandlers = [
       { status: 201 },
     );
   }),
-  http.post(`${api}/v1/transactions`, () => new HttpResponse(null, { status: 204 })),
+  http.post(`${api}/v1/transactions`, async () => {
+    if (import.meta.env.MODE === 'mock' && !import.meta.env.VITEST) {
+      await new Promise<void>((resolve) => setTimeout(resolve, MANUAL_TRANSACTION_SUBMIT_DELAY_MS));
+    }
+
+    return new HttpResponse(null, { status: 204 });
+  }),
   http.get(`${api}/brokers/:brokerId`, ({ params }) => {
     const broker = brokers.find(({ id }) => id === String(params.brokerId));
 

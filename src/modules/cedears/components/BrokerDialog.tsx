@@ -76,35 +76,37 @@ export function BrokerDialog({ open, onClose, onSave, broker }: Props) {
           ))}
 
         <form onSubmit={(e) => void handleSubmit(onSubmit)(e)}>
-          <div className="px-6 py-4">
-            <p className="text-muted-foreground mb-1 text-xs">Broker Name</p>
-            <Input
-              aria-label="Broker Name"
-              placeholder="e.g. Balanz"
-              autoComplete="off"
-              maxLength={32}
-              {...register('name')}
-              className={`bg-background border-border ${
-                errors.name ? 'border-red-500 focus-visible:ring-red-500' : ''
-              }`}
-            />
-            {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name.message}</p>}
-          </div>
+          <fieldset disabled={isSubmitting} className="m-0 min-w-0 border-0 p-0">
+            <div className="px-6 py-4">
+              <p className="text-muted-foreground mb-1 text-xs">Broker Name</p>
+              <Input
+                aria-label="Broker Name"
+                placeholder="e.g. Balanz"
+                autoComplete="off"
+                maxLength={32}
+                {...register('name')}
+                className={`bg-background border-border ${
+                  errors.name ? 'border-red-500 focus-visible:ring-red-500' : ''
+                }`}
+              />
+              {errors.name && <p className="mt-1 text-xs text-red-400">{errors.name.message}</p>}
+            </div>
 
-          <DialogFooter className="gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              className="text-muted-foreground hover:bg-accent"
-              onClick={handleClose}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700" disabled={isSubmitting}>
-              {submitButtonLabel}
-            </Button>
-          </DialogFooter>
+            <DialogFooter className="gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                className="text-muted-foreground hover:bg-accent"
+                onClick={handleClose}
+                disabled={isSubmitting}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700" disabled={isSubmitting}>
+                {submitButtonLabel}
+              </Button>
+            </DialogFooter>
+          </fieldset>
         </form>
       </DialogContent>
     </Dialog>

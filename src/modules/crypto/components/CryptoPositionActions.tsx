@@ -239,234 +239,241 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
             </div>
           )}
 
-          <form className="space-y-4 px-6 py-4" onSubmit={(event) => void handleTransferSubmit(event)}>
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center justify-between">
-                <label htmlFor="transfer-quantity" className="text-muted-foreground text-xs">
-                  Quantity to transfer
-                </label>
-                <Button
-                  type="button"
-                  variant="link"
-                  size="xs"
-                  className="h-auto p-0 text-xs"
-                  disabled={isTransferPending || isRefreshingSourceBalance}
-                  onClick={() => {
-                    setTransferQuantity(position.quantity);
-                    setTransferError(null);
-                  }}
-                >
-                  Max
-                </Button>
-              </div>
-              <Input
-                id="transfer-quantity"
-                type={isPrivacyModeEnabled ? 'password' : 'number'}
-                inputMode={isPrivacyModeEnabled ? 'decimal' : undefined}
-                min={isPrivacyModeEnabled ? undefined : '0'}
-                max={isPrivacyModeEnabled ? undefined : position.quantity}
-                step={isPrivacyModeEnabled ? undefined : 'any'}
-                value={transferQuantity}
-                onChange={(event) => {
-                  setTransferQuantity(event.target.value);
-                  setTransferError(null);
-                }}
-                disabled={isTransferPending || isRefreshingSourceBalance}
-                aria-invalid={hasTransferQuantity && !isTransferQuantityValid}
-                aria-describedby="transfer-quantity-hint"
-                className="bg-background border-border"
-              />
-              <div className="flex items-center justify-between">
-                <p id="transfer-quantity-hint" className="text-muted-foreground text-xs">
-                  Available: <SensitiveValue>{position.quantity}</SensitiveValue>
-                </p>
-                <Button
-                  type="button"
-                  variant="link"
-                  size="xs"
-                  className="h-auto p-0 text-xs"
-                  disabled={isTransferPending || isRefreshingSourceBalance}
-                  onClick={() => void refreshSourceBalance()}
-                >
-                  Refresh balance
-                </Button>
-              </div>
-              {transferQuantityError && <p className="text-xs text-red-400">{transferQuantityError}</p>}
-              {isRefreshingSourceBalance && (
-                <p role="status" className="text-muted-foreground text-xs">
-                  Refreshing source balance…
-                </p>
-              )}
-            </div>
-            <div className="flex flex-col gap-1">
-              <p className="text-muted-foreground text-xs">Network fee</p>
-              <div className="flex gap-2">
-                <Input
-                  id="transfer-network-fee"
-                  type={isPrivacyModeEnabled ? 'password' : 'number'}
-                  inputMode={isPrivacyModeEnabled ? 'decimal' : undefined}
-                  min={isPrivacyModeEnabled ? undefined : '0'}
-                  step={isPrivacyModeEnabled ? undefined : 'any'}
-                  value={networkFee}
-                  onChange={(event) => {
-                    setNetworkFee(event.target.value);
-                    setTransferError(null);
-                  }}
-                  disabled={isTransferPending || isRefreshingSourceBalance}
-                  aria-invalid={hasNetworkFee && !isNetworkFeeValid}
-                  aria-label="Network fee amount"
-                  className="bg-background border-border min-w-0 flex-1"
-                />
-                <Select
-                  value={networkFeeCryptoId}
-                  onValueChange={(value) => {
-                    setNetworkFeeCryptoId(value);
-                    setTransferError(null);
-                  }}
-                  disabled={
-                    isTransferPending ||
-                    isRefreshingSourceBalance ||
-                    cryptoCatalogQuery.isLoading ||
-                    feeCryptos.length === 0
-                  }
-                >
-                  <SelectTrigger
-                    id="transfer-network-fee-crypto"
-                    aria-label="Network fee crypto"
-                    className="bg-background border-border w-auto min-w-32"
-                  >
-                    <SelectValue placeholder="Select crypto" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {cryptoCatalogQuery.isLoading && (
-                      <SelectItem value="catalog-loading" disabled>
-                        Loading cryptos…
-                      </SelectItem>
-                    )}
-                    {cryptoCatalogQuery.isError && (
-                      <SelectItem value="catalog-error" disabled>
-                        Could not load cryptos
-                      </SelectItem>
-                    )}
-                    {!cryptoCatalogQuery.isLoading && !cryptoCatalogQuery.isError && feeCryptos.length === 0 && (
-                      <SelectItem value="catalog-empty" disabled>
-                        No cryptos available on this platform
-                      </SelectItem>
-                    )}
-                    {feeCryptos.map((crypto) => (
-                      <SelectItem key={crypto.coinGeckoId} value={crypto.coinGeckoId}>
-                        <CryptoCatalogOption crypto={crypto} />
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              {cryptoCatalogQuery.isError && (
-                <p role="alert" className="text-xs text-red-400">
-                  Could not load cryptos for this platform.
-                </p>
-              )}
-              {networkFeeError && <p className="text-xs text-red-400">{networkFeeError}</p>}
-            </div>
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="send-full-quantity"
-                checked={sendFullQuantity}
-                disabled={isTransferPending || isRefreshingSourceBalance}
-                onCheckedChange={(checked) => {
-                  setSendFullQuantity(checked === true);
-                  setTransferError(null);
-                }}
-              />
-              <label htmlFor="send-full-quantity" className="text-sm">
-                Send full quantity
-              </label>
-              <span
-                className="text-muted-foreground inline-flex"
-                role="img"
-                aria-label="If checked, the receiver gets the full quantity entered and the network fee is added on top. If unchecked, the receiver gets the entered quantity minus the network fee."
-                title="If checked, the receiver gets the full quantity entered and the network fee is added on top. If unchecked, the receiver gets the entered quantity minus the network fee."
-              >
-                <CircleHelp className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </div>
-            <hr className="border-border" />
-            <div className="flex flex-col gap-1">
-              <label htmlFor="transfer-from-platform" className="text-muted-foreground text-xs">
-                From platform
-              </label>
-              <Input id="transfer-from-platform" value={platformName} readOnly className="bg-muted/40 border-border" />
-            </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="transfer-to-platform" className="text-muted-foreground text-xs">
-                To platform
-              </label>
-              <Select
-                value={destinationPlatformId}
-                onValueChange={(value) => {
-                  setDestinationPlatformId(value);
-                  setTransferError(null);
-                }}
-                disabled={
-                  isTransferPending ||
-                  isRefreshingSourceBalance ||
-                  platformsQuery.isLoading ||
-                  destinationPlatforms.length === 0
-                }
-              >
-                <SelectTrigger
-                  id="transfer-to-platform"
-                  aria-label="To platform"
-                  className="bg-background border-border w-full"
-                >
-                  <SelectValue placeholder={platformsQuery.isLoading ? 'Loading platforms…' : 'Select a platform'} />
-                </SelectTrigger>
-                <SelectContent>
-                  {destinationPlatforms.map((platform) => (
-                    <SelectItem key={platform.id} value={platform.id}>
-                      {platform.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {platformsQuery.isError && (
-                <p role="alert" className="text-xs text-red-400">
-                  Could not load platforms.{' '}
+          <form onSubmit={(event) => void handleTransferSubmit(event)}>
+            <fieldset disabled={isTransferPending} className="m-0 min-w-0 space-y-4 border-0 px-6 py-4">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center justify-between">
+                  <label htmlFor="transfer-quantity" className="text-muted-foreground text-xs">
+                    Quantity to transfer
+                  </label>
                   <Button
                     type="button"
                     variant="link"
                     size="xs"
                     className="h-auto p-0 text-xs"
-                    onClick={() => void platformsQuery.refetch()}
+                    disabled={isTransferPending || isRefreshingSourceBalance}
+                    onClick={() => {
+                      setTransferQuantity(position.quantity);
+                      setTransferError(null);
+                    }}
                   >
-                    Retry
+                    Max
                   </Button>
-                </p>
-              )}
-              {!platformsQuery.isLoading && !platformsQuery.isError && destinationPlatforms.length === 0 && (
-                <p role="status" className="text-muted-foreground text-xs">
-                  No destination platforms available.
-                </p>
-              )}
-            </div>
-            <DialogFooter className="gap-2 p-0">
-              <Button
-                type="button"
-                variant="ghost"
-                className="text-muted-foreground hover:bg-accent"
-                disabled={isTransferPending || isRefreshingSourceBalance}
-                onClick={closeTransferDialog}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                className="bg-blue-600 text-white hover:bg-blue-700"
-                disabled={!isTransferValid || isTransferPending || isRefreshingSourceBalance}
-              >
-                {isTransferPending ? 'Transferring…' : 'Transfer'}
-              </Button>
-            </DialogFooter>
+                </div>
+                <Input
+                  id="transfer-quantity"
+                  type={isPrivacyModeEnabled ? 'password' : 'number'}
+                  inputMode={isPrivacyModeEnabled ? 'decimal' : undefined}
+                  min={isPrivacyModeEnabled ? undefined : '0'}
+                  max={isPrivacyModeEnabled ? undefined : position.quantity}
+                  step={isPrivacyModeEnabled ? undefined : 'any'}
+                  value={transferQuantity}
+                  onChange={(event) => {
+                    setTransferQuantity(event.target.value);
+                    setTransferError(null);
+                  }}
+                  disabled={isTransferPending || isRefreshingSourceBalance}
+                  aria-invalid={hasTransferQuantity && !isTransferQuantityValid}
+                  aria-describedby="transfer-quantity-hint"
+                  className="bg-background border-border"
+                />
+                <div className="flex items-center justify-between">
+                  <p id="transfer-quantity-hint" className="text-muted-foreground text-xs">
+                    Available: <SensitiveValue>{position.quantity}</SensitiveValue>
+                  </p>
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="xs"
+                    className="h-auto p-0 text-xs"
+                    disabled={isTransferPending || isRefreshingSourceBalance}
+                    onClick={() => void refreshSourceBalance()}
+                  >
+                    Refresh balance
+                  </Button>
+                </div>
+                {transferQuantityError && <p className="text-xs text-red-400">{transferQuantityError}</p>}
+                {isRefreshingSourceBalance && (
+                  <p role="status" className="text-muted-foreground text-xs">
+                    Refreshing source balance…
+                  </p>
+                )}
+              </div>
+              <div className="flex flex-col gap-1">
+                <p className="text-muted-foreground text-xs">Network fee</p>
+                <div className="flex gap-2">
+                  <Input
+                    id="transfer-network-fee"
+                    type={isPrivacyModeEnabled ? 'password' : 'number'}
+                    inputMode={isPrivacyModeEnabled ? 'decimal' : undefined}
+                    min={isPrivacyModeEnabled ? undefined : '0'}
+                    step={isPrivacyModeEnabled ? undefined : 'any'}
+                    value={networkFee}
+                    onChange={(event) => {
+                      setNetworkFee(event.target.value);
+                      setTransferError(null);
+                    }}
+                    disabled={isTransferPending || isRefreshingSourceBalance}
+                    aria-invalid={hasNetworkFee && !isNetworkFeeValid}
+                    aria-label="Network fee amount"
+                    className="bg-background border-border min-w-0 flex-1"
+                  />
+                  <Select
+                    value={networkFeeCryptoId}
+                    onValueChange={(value) => {
+                      setNetworkFeeCryptoId(value);
+                      setTransferError(null);
+                    }}
+                    disabled={
+                      isTransferPending ||
+                      isRefreshingSourceBalance ||
+                      cryptoCatalogQuery.isLoading ||
+                      feeCryptos.length === 0
+                    }
+                  >
+                    <SelectTrigger
+                      id="transfer-network-fee-crypto"
+                      aria-label="Network fee crypto"
+                      className="bg-background border-border w-auto min-w-32"
+                    >
+                      <SelectValue placeholder="Select crypto" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {cryptoCatalogQuery.isLoading && (
+                        <SelectItem value="catalog-loading" disabled>
+                          Loading cryptos…
+                        </SelectItem>
+                      )}
+                      {cryptoCatalogQuery.isError && (
+                        <SelectItem value="catalog-error" disabled>
+                          Could not load cryptos
+                        </SelectItem>
+                      )}
+                      {!cryptoCatalogQuery.isLoading && !cryptoCatalogQuery.isError && feeCryptos.length === 0 && (
+                        <SelectItem value="catalog-empty" disabled>
+                          No cryptos available on this platform
+                        </SelectItem>
+                      )}
+                      {feeCryptos.map((crypto) => (
+                        <SelectItem key={crypto.coinGeckoId} value={crypto.coinGeckoId}>
+                          <CryptoCatalogOption crypto={crypto} />
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {cryptoCatalogQuery.isError && (
+                  <p role="alert" className="text-xs text-red-400">
+                    Could not load cryptos for this platform.
+                  </p>
+                )}
+                {networkFeeError && <p className="text-xs text-red-400">{networkFeeError}</p>}
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="send-full-quantity"
+                  checked={sendFullQuantity}
+                  disabled={isTransferPending || isRefreshingSourceBalance}
+                  onCheckedChange={(checked) => {
+                    setSendFullQuantity(checked === true);
+                    setTransferError(null);
+                  }}
+                />
+                <label htmlFor="send-full-quantity" className="text-sm">
+                  Send full quantity
+                </label>
+                <span
+                  className="text-muted-foreground inline-flex"
+                  role="img"
+                  aria-label="If checked, the receiver gets the full quantity entered and the network fee is added on top. If unchecked, the receiver gets the entered quantity minus the network fee."
+                  title="If checked, the receiver gets the full quantity entered and the network fee is added on top. If unchecked, the receiver gets the entered quantity minus the network fee."
+                >
+                  <CircleHelp className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </div>
+              <hr className="border-border" />
+              <div className="flex flex-col gap-1">
+                <label htmlFor="transfer-from-platform" className="text-muted-foreground text-xs">
+                  From platform
+                </label>
+                <Input
+                  id="transfer-from-platform"
+                  value={platformName}
+                  readOnly
+                  className="bg-muted/40 border-border"
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label htmlFor="transfer-to-platform" className="text-muted-foreground text-xs">
+                  To platform
+                </label>
+                <Select
+                  value={destinationPlatformId}
+                  onValueChange={(value) => {
+                    setDestinationPlatformId(value);
+                    setTransferError(null);
+                  }}
+                  disabled={
+                    isTransferPending ||
+                    isRefreshingSourceBalance ||
+                    platformsQuery.isLoading ||
+                    destinationPlatforms.length === 0
+                  }
+                >
+                  <SelectTrigger
+                    id="transfer-to-platform"
+                    aria-label="To platform"
+                    className="bg-background border-border w-full"
+                  >
+                    <SelectValue placeholder={platformsQuery.isLoading ? 'Loading platforms…' : 'Select a platform'} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {destinationPlatforms.map((platform) => (
+                      <SelectItem key={platform.id} value={platform.id}>
+                        {platform.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {platformsQuery.isError && (
+                  <p role="alert" className="text-xs text-red-400">
+                    Could not load platforms.{' '}
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="xs"
+                      className="h-auto p-0 text-xs"
+                      onClick={() => void platformsQuery.refetch()}
+                    >
+                      Retry
+                    </Button>
+                  </p>
+                )}
+                {!platformsQuery.isLoading && !platformsQuery.isError && destinationPlatforms.length === 0 && (
+                  <p role="status" className="text-muted-foreground text-xs">
+                    No destination platforms available.
+                  </p>
+                )}
+              </div>
+              <DialogFooter className="gap-2 p-0">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="text-muted-foreground hover:bg-accent"
+                  disabled={isTransferPending || isRefreshingSourceBalance}
+                  onClick={closeTransferDialog}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="bg-blue-600 text-white hover:bg-blue-700"
+                  disabled={!isTransferValid || isTransferPending || isRefreshingSourceBalance}
+                >
+                  {isTransferPending ? 'Transferring…' : 'Transfer'}
+                </Button>
+              </DialogFooter>
+            </fieldset>
           </form>
         </DialogContent>
       </Dialog>
