@@ -123,13 +123,45 @@ describe('Crypto privacy mode', () => {
     await screen.findByText('Total Quantity');
     expect(screen.queryByText('$10,000.00')).not.toBeInTheDocument();
     expect(screen.queryByText('0.5')).not.toBeInTheDocument();
+    expect(screen.queryByText('0.5 BTC')).not.toBeInTheDocument();
     expect(screen.queryByText('$18,202.40')).not.toBeInTheDocument();
     expect(screen.queryByText('₿ 0.2917')).not.toBeInTheDocument();
 
     const binanceRow = screen.getByRole('cell', { name: 'Binance' }).closest('tr');
     expect(binanceRow).not.toBeNull();
-    expect(within(binanceRow!).getAllByText('••••••')).toHaveLength(2);
+    expect(within(binanceRow!).getAllByText('••••••')).toHaveLength(3);
     expect(within(binanceRow!).getByText('20.0%')).toBeInTheDocument();
+  });
+
+  it('keeps crypto detail table column widths stable when privacy mode is toggled', async () => {
+    renderCryptoDetails('/cryptos/bitcoin');
+
+    const table = await screen.findByRole('table');
+    const quantityHeader = within(table).getByRole('columnheader', { name: 'Quantity' });
+    const usdHeader = within(table).getByRole('columnheader', { name: 'USD Balance' });
+    const btcHeader = within(table).getByRole('columnheader', { name: 'BTC Balance' });
+    const actionsHeader = within(table).getAllByRole('columnheader').at(-1);
+    const binanceRow = within(table).getByRole('row', { name: /Binance/ });
+
+    expect(table).toHaveClass('table-fixed');
+    expect(quantityHeader).toHaveClass('w-[13%]');
+    expect(usdHeader).toHaveClass('w-[15%]');
+    expect(btcHeader).toHaveClass('w-[15%]');
+    expect(actionsHeader).toHaveClass('w-[27%]');
+    expect(within(binanceRow).getByText('0.1 BTC')).toBeInTheDocument();
+
+    act(() => usePrivacyMode.getState().toggle());
+
+    expect(within(binanceRow).getAllByText('••••••')).toHaveLength(3);
+    expect(within(binanceRow).queryByText('0.1 BTC')).not.toBeInTheDocument();
+    expect(quantityHeader).toHaveClass('w-[13%]');
+    expect(usdHeader).toHaveClass('w-[15%]');
+    expect(btcHeader).toHaveClass('w-[15%]');
+    expect(actionsHeader).toHaveClass('w-[27%]');
+
+    act(() => usePrivacyMode.getState().toggle());
+    expect(within(binanceRow).getByText('0.1 BTC')).toBeInTheDocument();
+    expect(btcHeader).toHaveClass('w-[15%]');
   });
 
   it('masks platform balances, holdings, and available transfer quantity', async () => {

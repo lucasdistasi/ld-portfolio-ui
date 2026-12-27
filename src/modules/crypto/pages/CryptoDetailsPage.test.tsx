@@ -36,10 +36,17 @@ describe('CryptoDetailsPage', () => {
     const usdCard = screen.getByText('Total Value (USD)').closest<HTMLElement>('[data-slot="card"]');
     expect(usdCard?.querySelector('img')).toHaveAttribute('alt', 'Tether');
     expect(screen.getByText('Total Quantity')).toBeInTheDocument();
+
+    const btcCard = screen.getByText('Total Value (BTC)').closest<HTMLElement>('[data-slot="card"]');
+    expect(btcCard?.querySelector('img')).toHaveAttribute('alt', 'Bitcoin');
     expect(screen.getByText('$10,000.00')).toBeInTheDocument();
     expect(screen.getByText('0.5')).toBeInTheDocument();
+    expect(screen.getByText('0.5 BTC')).toBeInTheDocument();
 
     const table = await screen.findByRole('table');
+    expect(within(table).getByRole('columnheader', { name: 'BTC Balance' })).toBeInTheDocument();
+    expect(within(table).getByText('0.1 BTC')).toBeInTheDocument();
+
     const tableRows = within(table).getAllByRole('row').slice(1);
     expect(tableRows).toHaveLength(12);
     expect(within(table).getByText('Gemini')).toBeInTheDocument();
@@ -49,9 +56,11 @@ describe('CryptoDetailsPage', () => {
     const chart = screen.getByText('Platform Distribution').closest<HTMLElement>('[data-slot="card"]');
     expect(chart).not.toBeNull();
     expect(within(chart!).getAllByText(/^\d+\.\d{2}%$/)).toHaveLength(11);
+
     for (const platform of cryptoBitcoinDetails.platforms.slice(0, 10)) {
       expect(within(chart!).getByText(platform.platformName)).toBeInTheDocument();
     }
+
     expect(within(chart!).getByText('Others')).toBeInTheDocument();
     expect(within(chart!).queryByText('Gemini')).not.toBeInTheDocument();
     expect(within(chart!).queryByText('Crypto.com')).not.toBeInTheDocument();
@@ -86,7 +95,8 @@ describe('CryptoDetailsPage', () => {
 
     const walletRow = screen.getByRole('row', { name: /Unpriced Wallet/ });
     expect(within(walletRow).getByText('0.5')).toBeInTheDocument();
-    expect(within(walletRow).getAllByText('—')).toHaveLength(2);
+    expect(within(walletRow).getAllByText('—')).toHaveLength(3);
+    expect(screen.getByText('Total Value (BTC)').closest('[data-slot="card"]')).toHaveTextContent('—');
   });
 
   it('keeps the existing page layout visible while the detail request is loading', async () => {

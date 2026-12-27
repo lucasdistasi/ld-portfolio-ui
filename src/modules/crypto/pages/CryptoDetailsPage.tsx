@@ -80,6 +80,16 @@ function formatUsdBalance(value: string | null) {
   }).format(Number(value));
 }
 
+function formatBtcBalance(value: string | null) {
+  if (value === null) return '—';
+
+  const formattedValue = new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: 8,
+  }).format(Number(value));
+
+  return `${formattedValue} BTC`;
+}
+
 function formatAllocation(value: number | null) {
   return value === null ? '—' : `${value.toFixed(1)}%`;
 }
@@ -99,7 +109,7 @@ function CryptoDetailsContent({
 
   return (
     <>
-      <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
         <Card className="bg-card border-border text-card-foreground">
           <CardHeader className="pb-2">
             <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium tracking-wide uppercase">
@@ -130,6 +140,24 @@ function CryptoDetailsContent({
             </p>
           </CardContent>
         </Card>
+
+        <Card className="bg-card border-border text-card-foreground">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-muted-foreground flex items-center gap-2 text-sm font-medium tracking-wide uppercase">
+              <BalanceCurrencyIcon currency="BTC" />
+              Total Value (BTC)
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-semibold">
+              {details.balances.btc === null ? (
+                '—'
+              ) : (
+                <SensitiveValue>{formatBtcBalance(details.balances.btc)}</SensitiveValue>
+              )}
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
       <div className="mb-6">
@@ -137,14 +165,15 @@ function CryptoDetailsContent({
       </div>
 
       <div className="border-border bg-card overflow-hidden rounded-lg border">
-        <Table>
+        <Table className="min-w-[960px] table-fixed">
           <TableHeader>
             <TableRow className="border-border hover:bg-transparent">
-              <TableHead className="text-muted-foreground pl-6">Platform</TableHead>
-              <TableHead className="text-muted-foreground text-right">Quantity</TableHead>
-              <TableHead className="text-muted-foreground text-right">%</TableHead>
-              <TableHead className="text-muted-foreground text-right">USD Balance</TableHead>
-              <TableHead className="text-muted-foreground pr-6 text-right" />
+              <TableHead className="text-muted-foreground w-[22%] pl-6">Platform</TableHead>
+              <TableHead className="text-muted-foreground w-[13%] text-right">Quantity</TableHead>
+              <TableHead className="text-muted-foreground w-[8%] text-right">%</TableHead>
+              <TableHead className="text-muted-foreground w-[15%] text-right">USD Balance</TableHead>
+              <TableHead className="text-muted-foreground w-[15%] text-right">BTC Balance</TableHead>
+              <TableHead className="text-muted-foreground w-[27%] pr-6 text-right" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -170,6 +199,13 @@ function CryptoDetailsContent({
                     '—'
                   ) : (
                     <SensitiveValue>{formatUsdBalance(row.balances.usd)}</SensitiveValue>
+                  )}
+                </TableCell>
+                <TableCell className="text-right font-semibold">
+                  {row.balances.btc === null ? (
+                    '—'
+                  ) : (
+                    <SensitiveValue>{formatBtcBalance(row.balances.btc)}</SensitiveValue>
                   )}
                 </TableCell>
                 <TableCell className="pr-6 text-right">
