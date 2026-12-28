@@ -17,6 +17,7 @@ export interface CedearDetailsResponse {
     usd: string;
   };
   brokers: {
+    brokerId: string;
     name: string;
     quantity: number;
     balance: {

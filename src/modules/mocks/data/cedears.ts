@@ -125,6 +125,7 @@ export const cedearDetails: CedearDetailsResponse[] = positionBalances.map((cede
   },
   brokers: [
     {
+      brokerId: '1',
       name: 'Balanz',
       quantity: cedear.quantity,
       balance: {
