@@ -9,6 +9,12 @@ import eslintConfigPrettier from 'eslint-config-prettier';
 
 import { defineConfig, globalIgnores } from 'eslint/config';
 
+// TODO: drop the TypeScript 6 alias once typescript-eslint supports TypeScript 7 on its own:
+// https://github.com/typescript-eslint/typescript-eslint/issues/13496
+// Until then, `tsc` is TypeScript 7 (`@typescript/native` in package.json) and is used to type-check,
+// while `typescript` resolves to TypeScript 6 (`@typescript/typescript6`) for typed linting.
+// To undo it, point `typescript` back to TypeScript 7 and remove `@typescript/native`.
+
 export default defineConfig([
   globalIgnores(['coverage', 'dist', 'node_modules', 'src/shared/shadcn/**/*']),
   {
