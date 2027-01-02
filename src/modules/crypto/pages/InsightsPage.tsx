@@ -363,6 +363,8 @@ export const InsightsPage = () => {
             title="Crypto Distribution"
             data={toCryptoDistributionEntries(cryptoDistributionQuery.data)}
             compact
+            centerContent
+            visualization="bars"
           />
         )}
         {!cryptoDistributionQuery.data && cryptoDistributionQuery.isLoading && (
@@ -376,6 +378,8 @@ export const InsightsPage = () => {
             title="Platform Distribution"
             data={toPlatformDistributionEntries(platformDistributionQuery.data)}
             compact
+            centerContent
+            visualization="bars"
           />
         )}
         {!platformDistributionQuery.data && platformDistributionQuery.isLoading && (
