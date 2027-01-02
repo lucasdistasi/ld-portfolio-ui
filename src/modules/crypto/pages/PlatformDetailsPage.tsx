@@ -34,9 +34,9 @@ export const PlatformDetailsPage = () => {
     <>
       <div className="mb-6">
         <BackToLink fallbackTo="/cryptos/platforms" fallbackLabel="Platforms" />
-        <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-semibold">{platformName}</h1>
-          <div className="flex flex-wrap justify-end gap-2">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
+          <h1 className="text-center text-4xl font-semibold sm:col-start-2 sm:row-start-1">{platformName}</h1>
+          <div className="flex flex-wrap justify-center gap-2 sm:col-start-3 sm:row-start-1 sm:justify-end">
             <AddStablecoinButton onClick={() => setStablecoinDialogOpen(true)} />
             <Button className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => setDialogOpen(true)}>
               Add Crypto Transaction
