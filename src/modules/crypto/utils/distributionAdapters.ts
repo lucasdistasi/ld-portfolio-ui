@@ -1,6 +1,7 @@
 import type { DistributionEntry } from '@/modules/crypto/components/DistributionChart.tsx';
 import type { CryptoDetailsResponse } from '@/modules/crypto/types/responses/cryptoDetailsResponse.ts';
 import type { CryptoDistributionResponse } from '@/modules/crypto/types/responses/cryptoDistributionResponse.ts';
+import type { AssetAllocationResponse } from '@/modules/crypto/types/responses/assetAllocationResponse.ts';
 import type { PlatformDetailsResponse } from '@/modules/crypto/types/responses/platformDetailsResponse.ts';
 import type { PlatformDistributionResponse } from '@/modules/crypto/types/responses/platformDistributionResponse.ts';
 
@@ -19,8 +20,31 @@ const DISTRIBUTION_COLORS = [
 
 export const OTHERS_DISTRIBUTION_COLOR = '#94a3b8';
 
+const ASSET_ALLOCATION_CATEGORIES = {
+  bitcoin: { name: 'Bitcoin', color: '#f59e0b' },
+  stablecoins: { name: 'Stablecoins', color: '#34d399' },
+  altcoins: { name: 'Altcoins', color: '#60a5fa' },
+} as const;
+
 export function getDistributionColor(index: number) {
   return DISTRIBUTION_COLORS[index % DISTRIBUTION_COLORS.length];
+}
+
+export function toAssetAllocationEntries(allocation: AssetAllocationResponse): DistributionEntry[] {
+  return allocation.assets.flatMap((asset) => {
+    const category = ASSET_ALLOCATION_CATEGORIES[asset.type];
+    if (asset.allocationPercentage === null) return [];
+
+    return [
+      {
+        id: asset.type,
+        name: category.name,
+        value: asset.allocationPercentage,
+        balanceUsd: asset.balanceUsd,
+        color: category.color,
+      },
+    ];
+  });
 }
 
 interface DistributionSource {

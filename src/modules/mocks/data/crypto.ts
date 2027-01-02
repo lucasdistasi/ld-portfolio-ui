@@ -3,6 +3,7 @@ import type { PlatformsBalanceInsightsResponse } from '@/modules/crypto/types/re
 import type { CryptoInsightsSummaryResponse } from '@/modules/crypto/types/responses/cryptoInsightsSummaryResponse.ts';
 import type { CryptoChangesResponse } from '@/modules/crypto/types/responses/cryptoChangesResponse.ts';
 import type { CryptoDistributionResponse } from '@/modules/crypto/types/responses/cryptoDistributionResponse.ts';
+import type { AssetAllocationResponse } from '@/modules/crypto/types/responses/assetAllocationResponse.ts';
 import type { PlatformDistributionResponse } from '@/modules/crypto/types/responses/platformDistributionResponse.ts';
 import type { CryptoDetailsResponse } from '@/modules/crypto/types/responses/cryptoDetailsResponse.ts';
 import type { PlatformDetailsResponse } from '@/modules/crypto/types/responses/platformDetailsResponse.ts';
@@ -356,6 +357,33 @@ export const cryptoBalanceDistribution: CryptoDistributionResponse = {
     },
     allocationPercentage: 7.5,
     cryptoCount: 4,
+  },
+};
+
+export const cryptoAssetAllocation: AssetAllocationResponse = {
+  assets: [
+    {
+      type: 'bitcoin',
+      balanceUsd: '8000.00',
+      balanceBtc: '0.16',
+      allocationPercentage: 40,
+    },
+    {
+      type: 'stablecoins',
+      balanceUsd: '2100.00',
+      balanceBtc: '0.042',
+      allocationPercentage: 10.5,
+    },
+    {
+      type: 'altcoins',
+      balanceUsd: '9900.00',
+      balanceBtc: '0.198',
+      allocationPercentage: 49.5,
+    },
+  ],
+  valuation: {
+    complete: true,
+    unpricedCryptoCount: 0,
   },
 };
 

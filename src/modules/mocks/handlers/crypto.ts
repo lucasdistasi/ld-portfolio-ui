@@ -3,6 +3,7 @@ import { env } from '@/shared/config/env.ts';
 import type { PlatformType } from '@/modules/crypto/types/requests/platformRequest.ts';
 import {
   cryptoBalanceDistribution,
+  cryptoAssetAllocation,
   cryptoChanges,
   cryptoBitcoinDetails,
   cryptoEthereumDetails,
@@ -114,6 +115,7 @@ export const cryptoHandlers = [
   http.get(`${api}/v1/insights/dates-balances`, () => HttpResponse.json(cryptoDatesBalance)),
   http.get(`${api}/v1/insights/btc-dates-balances`, () => HttpResponse.json(cryptoBtcDatesBalance)),
   http.get(`${api}/v1/insights/cryptos/balances`, () => HttpResponse.json(cryptoBalanceDistribution)),
+  http.get(`${api}/v1/insights/assets/allocation`, () => HttpResponse.json(cryptoAssetAllocation)),
   http.get(`${api}/v1/cryptos/change`, () => HttpResponse.json(cryptoChanges)),
   http.get(`${api}/v1/insights/cryptos/:coingeckoCryptoId`, ({ params }) => {
     const detailsById = {

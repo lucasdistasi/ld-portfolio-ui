@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   cryptoBalanceDistribution,
+  cryptoAssetAllocation,
   cryptoChanges,
   cryptoDatesBalance,
   cryptoBtcDatesBalance,
@@ -28,6 +29,7 @@ const CRYPTO_DATES_BALANCE_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/i
 const CRYPTO_BTC_DATES_BALANCE_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/btc-dates-balances`;
 const CRYPTO_CHANGES_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/change`;
 const CRYPTO_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/cryptos/balances`;
+const ASSET_ALLOCATION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/assets/allocation`;
 const PLATFORM_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/platforms/balances`;
 
 function enablePrivacyMode() {
@@ -85,6 +87,7 @@ describe('Crypto privacy mode', () => {
       http.get(CRYPTO_BTC_DATES_BALANCE_URL, () => HttpResponse.json(cryptoBtcDatesBalance)),
       http.get(CRYPTO_CHANGES_URL, () => HttpResponse.json(cryptoChanges)),
       http.get(CRYPTO_DISTRIBUTION_URL, () => HttpResponse.json(cryptoBalanceDistribution)),
+      http.get(ASSET_ALLOCATION_URL, () => HttpResponse.json(cryptoAssetAllocation)),
       http.get(PLATFORM_DISTRIBUTION_URL, () => HttpResponse.json(cryptoPlatformDistribution)),
     );
     enablePrivacyMode();

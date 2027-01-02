@@ -6,6 +6,7 @@ import { DailyBalanceChart } from '@/modules/crypto/components/DailyBalanceChart
 import { DailyBtcBalanceChart } from '@/modules/crypto/components/DailyBtcBalanceChart';
 import { DistributionChart } from '@/modules/crypto/components/DistributionChart';
 import { useGetCryptoInsightsSummary } from '@/modules/crypto/hooks/useGetCryptoInsightsSummary';
+import { useGetAssetAllocation } from '@/modules/crypto/hooks/useGetAssetAllocation';
 import { useGetCryptoDistribution } from '@/modules/crypto/hooks/useGetCryptoDistribution';
 import { useGetPlatformDistribution } from '@/modules/crypto/hooks/useGetPlatformDistribution';
 import type {
@@ -13,6 +14,7 @@ import type {
   TopPerformerResponse,
 } from '@/modules/crypto/types/responses/cryptoInsightsSummaryResponse';
 import {
+  toAssetAllocationEntries,
   toCryptoDistributionEntries,
   toPlatformDistributionEntries,
 } from '@/modules/crypto/utils/distributionAdapters';
@@ -293,6 +295,7 @@ export const InsightsPage = () => {
   useDocumentTitle('Cryptos | Insights');
 
   const { data: summary, isLoading, error } = useGetCryptoInsightsSummary();
+  const assetAllocationQuery = useGetAssetAllocation();
   const cryptoDistributionQuery = useGetCryptoDistribution();
   const platformDistributionQuery = useGetPlatformDistribution();
   const { data: cryptoChanges } = useGetCryptoChanges();
@@ -339,11 +342,27 @@ export const InsightsPage = () => {
       <DailyBalanceChart />
       <DailyBtcBalanceChart />
 
-      <div className="flex flex-col gap-6 xl:flex-row">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        {assetAllocationQuery.data && (
+          <DistributionChart
+            title="Asset Allocation"
+            data={toAssetAllocationEntries(assetAllocationQuery.data)}
+            compact
+            centerContent
+            legendPosition="bottom"
+          />
+        )}
+        {!assetAllocationQuery.data && assetAllocationQuery.isLoading && (
+          <Skeleton className="h-[26rem] flex-1 rounded-lg" />
+        )}
+        {!assetAllocationQuery.data && !assetAllocationQuery.isLoading && assetAllocationQuery.error && (
+          <ErrorCard {...getErrorProps(assetAllocationQuery.error)} />
+        )}
         {cryptoDistributionQuery.data && (
           <DistributionChart
             title="Crypto Distribution"
             data={toCryptoDistributionEntries(cryptoDistributionQuery.data)}
+            compact
           />
         )}
         {!cryptoDistributionQuery.data && cryptoDistributionQuery.isLoading && (
@@ -356,6 +375,7 @@ export const InsightsPage = () => {
           <DistributionChart
             title="Platform Distribution"
             data={toPlatformDistributionEntries(platformDistributionQuery.data)}
+            compact
           />
         )}
         {!platformDistributionQuery.data && platformDistributionQuery.isLoading && (
