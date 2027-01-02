@@ -137,7 +137,7 @@ function TotalHoldingsCard({ summary }: { summary: CryptoInsightsSummaryResponse
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div>
+        <div className="flex min-h-10 items-center">
           <p className="text-2xl font-semibold">
             <SensitiveUsdValue value={summary.balances.total.usd} />
           </p>

@@ -257,7 +257,7 @@ const CryptosPage = () => {
                       <TableRow key={crypto.coingeckoId} className="border-border hover:bg-accent/50">
                         <TableCell className="text-muted-foreground pl-6 text-center">{index + 1}</TableCell>
                         <TableCell className="pl-4">
-                          <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-3" title={cryptoName}>
                             <img
                               src={crypto.image ?? '/crypto-placeholder.svg'}
                               alt=""
@@ -267,9 +267,11 @@ const CryptosPage = () => {
                                 event.currentTarget.src = '/crypto-placeholder.svg';
                               }}
                             />
-                            <div className="flex flex-col">
+                            <div className="flex min-w-0 flex-col">
                               <span className="font-semibold">{cryptoTicker}</span>
-                              <span className="text-muted-foreground text-xs">{cryptoName}</span>
+                              <span className="text-muted-foreground max-w-32 truncate text-xs">
+                                {cryptoName}
+                              </span>
                             </div>
                           </div>
                         </TableCell>
