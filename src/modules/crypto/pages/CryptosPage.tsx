@@ -269,9 +269,7 @@ const CryptosPage = () => {
                             />
                             <div className="flex min-w-0 flex-col">
                               <span className="font-semibold">{cryptoTicker}</span>
-                              <span className="text-muted-foreground max-w-32 truncate text-xs">
-                                {cryptoName}
-                              </span>
+                              <span className="text-muted-foreground max-w-32 truncate text-xs">{cryptoName}</span>
                             </div>
                           </div>
                         </TableCell>

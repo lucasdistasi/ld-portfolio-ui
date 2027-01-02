@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Bar, BarChart, Cell, LabelList, Pie, PieChart, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, LabelList, Pie, PieChart, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
@@ -113,9 +113,6 @@ export function DistributionChart({
               <YAxis dataKey="label" type="category" width={96} tickLine={false} axisLine={false} interval={0} />
               <Tooltip content={<CustomTooltip />} cursor={false} />
               <Bar dataKey="value" radius={4} maxBarSize={16}>
-                {barData.map((entry) => (
-                  <Cell key={entry.id ?? entry.name} fill={entry.color} />
-                ))}
                 <LabelList
                   dataKey="value"
                   position="right"
