@@ -3,6 +3,7 @@ import { PieChart, Pie, Tooltip } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
+import { cn } from '@/shared/shadcn/lib/utils';
 
 export interface DistributionEntry {
   id?: string;
@@ -55,12 +56,23 @@ interface DistributionChartProps {
   title: string;
   data: DistributionEntry[];
   headerAction?: ReactNode;
+  compact?: boolean;
+  centerContent?: boolean;
+  legendPosition?: 'side' | 'bottom';
 }
 
-export function DistributionChart({ title, data, headerAction }: DistributionChartProps) {
+export function DistributionChart({
+  title,
+  data,
+  headerAction,
+  compact = false,
+  centerContent = false,
+  legendPosition = 'side',
+}: DistributionChartProps) {
   const chartConfig = Object.fromEntries(data.map((d) => [d.name, { label: d.name, color: d.color }]));
 
   const enriched = data.map((d) => ({ ...d, fill: d.color }));
+  const chartClassName = compact ? 'h-44 w-44 shrink-0 xl:h-40 xl:w-40 2xl:h-48 2xl:w-48' : 'h-72 w-72 shrink-0';
 
   return (
     <Card className="bg-card border-border text-card-foreground flex-1">
@@ -68,12 +80,19 @@ export function DistributionChart({ title, data, headerAction }: DistributionCha
         <CardTitle className="text-muted-foreground text-sm font-medium tracking-wide uppercase">{title}</CardTitle>
         {headerAction}
       </CardHeader>
-      <CardContent className="flex flex-col items-center gap-4 px-6 py-4 min-[500px]:flex-row min-[500px]:justify-center">
+      <CardContent
+        className={cn(
+          'flex flex-col items-center gap-4 px-6 py-4',
+          legendPosition === 'side' && 'min-[500px]:flex-row min-[500px]:justify-center',
+          centerContent && 'flex-1',
+          centerContent && 'justify-center',
+        )}
+      >
         {enriched.length === 0 ? (
           <p className="text-muted-foreground py-20 text-sm">No distribution data available.</p>
         ) : (
           <>
-            <ChartContainer config={chartConfig} className="h-72 w-72 shrink-0">
+            <ChartContainer config={chartConfig} className={chartClassName}>
               <PieChart>
                 <Pie
                   data={enriched}
@@ -89,7 +108,12 @@ export function DistributionChart({ title, data, headerAction }: DistributionCha
               </PieChart>
             </ChartContainer>
 
-            <div className="flex w-full min-w-0 flex-col gap-2 min-[500px]:w-auto min-[500px]:gap-3">
+            <div
+              className={cn(
+                'flex w-full min-w-0 flex-col gap-2 min-[500px]:gap-3',
+                legendPosition === 'side' && 'min-[500px]:w-auto',
+              )}
+            >
               {enriched.map((entry) => (
                 <div key={entry.id ?? entry.name} className="flex min-w-0 items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2">

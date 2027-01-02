@@ -7,6 +7,7 @@ import { renderWithQueryClient } from '@/test/renderWithQueryClient';
 import { server } from '@/test/server';
 import {
   cryptoBalanceDistribution,
+  cryptoAssetAllocation,
   cryptoBtcDatesBalance,
   cryptoChanges,
   cryptoDatesBalance,
@@ -20,6 +21,7 @@ const CRYPTO_CHANGES_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos
 const CRYPTO_DATES_BALANCE_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/dates-balances`;
 const CRYPTO_BTC_DATES_BALANCE_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/btc-dates-balances`;
 const CRYPTO_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/cryptos/balances`;
+const ASSET_ALLOCATION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/assets/allocation`;
 const PLATFORM_DISTRIBUTION_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insights/platforms/balances`;
 
 const renderInsightsPage = () => {
@@ -28,6 +30,7 @@ const renderInsightsPage = () => {
     http.get(CRYPTO_BTC_DATES_BALANCE_URL, () => HttpResponse.json(cryptoBtcDatesBalance)),
     http.get(CRYPTO_CHANGES_URL, () => HttpResponse.json(cryptoChanges)),
     http.get(CRYPTO_DISTRIBUTION_URL, () => HttpResponse.json(cryptoBalanceDistribution)),
+    http.get(ASSET_ALLOCATION_URL, () => HttpResponse.json(cryptoAssetAllocation)),
     http.get(PLATFORM_DISTRIBUTION_URL, () => HttpResponse.json(cryptoPlatformDistribution)),
   );
 
@@ -188,6 +191,29 @@ describe('Crypto InsightsPage', () => {
     expect(within(distributionCard!).getByText('7.50%')).toBeInTheDocument();
     expect(within(distributionCard!).queryByText('Bitcoin')).not.toBeInTheDocument();
     expect(within(distributionCard!).queryByText('$8,000.00')).not.toBeInTheDocument();
+  });
+
+  it('renders asset allocation before crypto distribution in the three-chart row', async () => {
+    server.use(http.get(INSIGHTS_URL, () => HttpResponse.json(cryptoInsightsSummary)));
+    renderInsightsPage();
+
+    const allocationCard = (await screen.findByText('Asset Allocation')).closest<HTMLElement>('[data-slot="card"]');
+    const cryptoCard = screen.getByText('Crypto Distribution').closest<HTMLElement>('[data-slot="card"]');
+    const platformCard = screen.getByText('Platform Distribution').closest<HTMLElement>('[data-slot="card"]');
+
+    expect(allocationCard).not.toBeNull();
+    expect(cryptoCard).not.toBeNull();
+    expect(platformCard).not.toBeNull();
+    expect(allocationCard!.parentElement).toHaveClass('xl:grid-cols-3');
+    expect(allocationCard!.parentElement).toBe(cryptoCard!.parentElement);
+    expect(allocationCard!.parentElement).toBe(platformCard!.parentElement);
+    expect(allocationCard!.compareDocumentPosition(cryptoCard!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(allocationCard!).getByText('Bitcoin')).toBeInTheDocument();
+    expect(within(allocationCard!).getByText('Stablecoins')).toBeInTheDocument();
+    expect(within(allocationCard!).getByText('Altcoins')).toBeInTheDocument();
+    expect(within(allocationCard!).getByText('40.00%')).toBeInTheDocument();
+    expect(within(allocationCard!).getByText('10.50%')).toBeInTheDocument();
+    expect(within(allocationCard!).getByText('49.50%')).toBeInTheDocument();
   });
 
   it('renders the platform distribution fields, including the backend-provided Others aggregate', async () => {
