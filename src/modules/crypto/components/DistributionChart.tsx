@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { PieChart, Pie, Tooltip } from 'recharts';
+import { Bar, BarChart, LabelList, Pie, PieChart, Tooltip, XAxis, YAxis } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/shadcn/components/ui/card';
 import { ChartContainer } from '@/shared/shadcn/components/ui/chart';
 import { SensitiveValue } from '@/shared/components/SensitiveValue';
@@ -58,6 +58,7 @@ interface DistributionChartProps {
   headerAction?: ReactNode;
   compact?: boolean;
   centerContent?: boolean;
+  visualization?: 'donut' | 'bars';
   legendPosition?: 'side' | 'bottom';
 }
 
@@ -67,11 +68,22 @@ export function DistributionChart({
   headerAction,
   compact = false,
   centerContent = false,
+  visualization = 'donut',
   legendPosition = 'side',
 }: DistributionChartProps) {
   const chartConfig = Object.fromEntries(data.map((d) => [d.name, { label: d.name, color: d.color }]));
 
   const enriched = data.map((d) => ({ ...d, fill: d.color }));
+  const barData = [...enriched]
+    .sort((a, b) => {
+      const aIsOthers = a.aggregateCount !== undefined;
+      const bIsOthers = b.aggregateCount !== undefined;
+
+      if (aIsOthers !== bIsOthers) return aIsOthers ? 1 : -1;
+
+      return b.value - a.value;
+    })
+    .map((entry) => ({ ...entry, label: entry.ticker ?? entry.name }));
   const chartClassName = compact ? 'h-44 w-44 shrink-0 xl:h-40 xl:w-40 2xl:h-48 2xl:w-48' : 'h-72 w-72 shrink-0';
 
   return (
@@ -83,13 +95,34 @@ export function DistributionChart({
       <CardContent
         className={cn(
           'flex flex-col items-center gap-4 px-6 py-4',
-          legendPosition === 'side' && 'min-[500px]:flex-row min-[500px]:justify-center',
+          visualization === 'donut' && legendPosition === 'side' && 'min-[500px]:flex-row min-[500px]:justify-center',
           centerContent && 'flex-1',
           centerContent && 'justify-center',
         )}
       >
         {enriched.length === 0 ? (
           <p className="text-muted-foreground py-20 text-sm">No distribution data available.</p>
+        ) : visualization === 'bars' ? (
+          <ChartContainer
+            config={chartConfig}
+            className="aspect-auto w-full"
+            style={{ height: `${Math.max(160, barData.length * 34)}px` }}
+          >
+            <BarChart data={barData} layout="vertical" margin={{ top: 4, right: 60, bottom: 4, left: 0 }}>
+              <XAxis type="number" domain={[0, 100]} hide />
+              <YAxis dataKey="label" type="category" width={96} tickLine={false} axisLine={false} interval={0} />
+              <Tooltip content={<CustomTooltip />} cursor={false} />
+              <Bar dataKey="value" radius={4} maxBarSize={16}>
+                <LabelList
+                  dataKey="value"
+                  position="right"
+                  formatter={(value) => `${Number(value).toFixed(2)}%`}
+                  fill="currentColor"
+                  fontSize={12}
+                />
+              </Bar>
+            </BarChart>
+          </ChartContainer>
         ) : (
           <>
             <ChartContainer config={chartConfig} className={chartClassName}>

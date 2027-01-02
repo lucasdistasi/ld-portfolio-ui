@@ -21,6 +21,10 @@ const BITCOIN_DETAILS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/insigh
 const PLATFORMS_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/platforms`;
 const TRANSFER_URL = `${env.api.cryptoBalanceTrackerApiBaseUrl}/v1/cryptos/transfers`;
 
+// The balance is nested in spans (refresh spinner), so match the whole hint's text.
+const hasAvailableBalance = (text: string) => (_: string, element: Element | null) =>
+  element?.id === 'transfer-quantity-hint' && element.textContent === text;
+
 describe('crypto row view actions', () => {
   beforeEach(() => {
     server.use(...cryptoHandlers, ...transactionHandlers);
@@ -189,14 +193,14 @@ describe('crypto row view actions', () => {
       expect(detailsRequests).toBe(2);
       expect(within(dialog).getByLabelText('Quantity to transfer')).toHaveAttribute('max', '0.2');
     });
-    expect(within(dialog).getByText('Available: 0.2')).toBeInTheDocument();
+    expect(within(dialog).getByText(hasAvailableBalance('Available: 0.2'))).toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('button', { name: 'Refresh balance' }));
     await waitFor(() => {
       expect(detailsRequests).toBe(3);
       expect(within(dialog).getByLabelText('Quantity to transfer')).toHaveAttribute('max', '0.3');
     });
-    expect(within(dialog).getByText('Available: 0.3')).toBeInTheDocument();
+    expect(within(dialog).getByText(hasAvailableBalance('Available: 0.3'))).toBeInTheDocument();
   });
 
   it('prevents a same-asset fee from making the destination quantity zero or the source debit exceed balance', async () => {
@@ -294,7 +298,7 @@ describe('crypto row view actions', () => {
     expect(await screen.findByText('Bad Request (400)')).toBeInTheDocument();
     await waitFor(() => {
       expect(detailsRequests).toBeGreaterThanOrEqual(3);
-      expect(within(dialog).getByText('Available: 0.04')).toBeInTheDocument();
+      expect(within(dialog).getByText(hasAvailableBalance('Available: 0.04'))).toBeInTheDocument();
       expect(within(dialog).getByText('Quantity cannot exceed the available amount.')).toBeInTheDocument();
     });
     expect(screen.getByRole('dialog', { name: 'Transfer Bitcoin' })).toBeInTheDocument();

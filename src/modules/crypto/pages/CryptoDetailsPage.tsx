@@ -31,23 +31,25 @@ export const CryptoDetailsPage = () => {
     <>
       <div className="mb-6">
         <BackToLink fallbackTo="/cryptos" fallbackLabel="Cryptos" />
-        <h1 className="flex items-center gap-3 text-2xl font-semibold">
+        <h1 className="mt-4 flex flex-wrap items-center justify-center gap-3 text-center text-4xl font-semibold">
           {data && (
             <img
               src={data.cryptoInfo.image ?? '/crypto-placeholder.svg'}
               alt=""
               aria-hidden="true"
-              className="size-9 shrink-0 rounded-full object-cover"
+              className="size-12 shrink-0 rounded-full object-cover"
               onError={(event) => {
                 event.currentTarget.onerror = null;
                 event.currentTarget.src = '/crypto-placeholder.svg';
               }}
             />
           )}
-          <span>{title}</span>
-          {data?.cryptoInfo.symbol && (
-            <span className="text-muted-foreground text-lg font-medium">({data.cryptoInfo.symbol})</span>
-          )}
+          <span className="inline-flex flex-wrap items-baseline justify-center gap-x-2">
+            <span>{title}</span>
+            {data?.cryptoInfo.symbol && (
+              <span className="text-muted-foreground text-2xl font-medium">({data.cryptoInfo.symbol})</span>
+            )}
+          </span>
         </h1>
       </div>
 

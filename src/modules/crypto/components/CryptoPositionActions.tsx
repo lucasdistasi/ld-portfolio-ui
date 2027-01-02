@@ -1,5 +1,5 @@
 import { useRef, useState, type SubmitEvent } from 'react';
-import { ArrowLeftRight, CircleHelp, Pencil } from 'lucide-react';
+import { ArrowLeftRight, CircleHelp, Loader2, Pencil } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/shared/errors/ApiError';
 import { DialogError } from '@/shared/components/DialogError';
@@ -279,7 +279,24 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                 />
                 <div className="flex items-center justify-between">
                   <p id="transfer-quantity-hint" className="text-muted-foreground text-xs">
-                    Available: <SensitiveValue>{position.quantity}</SensitiveValue>
+                    Available:{' '}
+                    <span className="relative inline-flex min-w-[0.875rem] items-center justify-center align-middle">
+                      <span
+                        className={isRefreshingSourceBalance ? 'invisible' : undefined}
+                        aria-hidden={isRefreshingSourceBalance}
+                      >
+                        <SensitiveValue>{position.quantity}</SensitiveValue>
+                      </span>
+                      {isRefreshingSourceBalance && (
+                        <span
+                          className="absolute inset-0 inline-flex items-center justify-center"
+                          role="status"
+                          aria-label="Refreshing source balance"
+                        >
+                          <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
+                        </span>
+                      )}
+                    </span>
                   </p>
                   <Button
                     type="button"
@@ -293,11 +310,6 @@ export function CryptoPositionActions({ position, platformId, platformName }: Pr
                   </Button>
                 </div>
                 {transferQuantityError && <p className="text-xs text-red-400">{transferQuantityError}</p>}
-                {isRefreshingSourceBalance && (
-                  <p role="status" className="text-muted-foreground text-xs">
-                    Refreshing source balance…
-                  </p>
-                )}
               </div>
               <div className="flex flex-col gap-1">
                 <p className="text-muted-foreground text-xs">Network fee</p>
